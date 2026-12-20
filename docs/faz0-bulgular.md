@@ -39,7 +39,16 @@ Asistanın "gözleri" hangi kaynaklardan ne görebilir? Hepsi bu tarihte doğrul
   - `BuildPassive`: `id` (örn. `strength89`), `level_interval?` (sayı ya da [min,max]), `weapon_set?` (0–2), `additional_text?`
   - `BuildSkill`: `id` (BaseItemTypes yolu), `level_interval?`, `additional_text?`, `support_skills[]`
   - `BuildInventorySlot`: `inventory_id` (örn. `Weapon1`, `Ring1`), `slot_x?`, `slot_y?`, `level_interval?`, `unique_name?`, `additional_text?`
-- Kullanıcının dosyaları "9SKY Overlay" adlı açık kaynak bir araçla PoB'dan üretilmiş (06 = "İlk haritalar, seviye 76–100").
+- Kullanıcının dosyaları "9SKY Overlay" ile üretilmiş (06 = "İlk haritalar, seviye 76–100"). Aşağıya bkz.
+
+## En yakın rakip: 9SKY Overlay (Ninth Sky Games)
+https://ninthskygames.com/en/poe2/overlay — ücretsiz, Windows, Türkçe arayüzlü. Kullanıcı şu an bunu kullanıyor.
+- Yapabildikleri (üreticinin beyanı): Ctrl+C ile eşyayı build'in o slot için hedefleriyle karşılaştırma ve giyili eşyayla kıyas, fiyat tahmini + trade ilanları, rehber build'leri akt akt takip (level/bölge Client.txt'den), PoB/pobb.in/maxroll/poe.ninja import'u ve oyunun Build Planner'ına gönderme, trade penceresi, loot filter araçları, craft simülatörü, regex üretici, waystone kontrolü.
+- Veri kaynakları: Client.txt + pano. Bellek okuma yok, ekran okuma yok.
+- **Yapay zeka yok**: öneriler ve fiyat seçimi kural tabanlı.
+- Kaynak kodu sayfalarda yayımlanmamış (açık kaynak olduğu doğrulanamadı).
+
+**Sonuç — farkımız ne olmalı:** "Eşya build'e uyar mı + fiyatı" özelliğini 9SKY zaten kural tabanlı yapıyor. Bizim değerimiz **akıl yürütme**: neden uyduğunu/uymadığını açıklamak, takası tartmak ("bu yüzük hasarı artırır ama resist açığını büyütür, önce şunu çöz"), soru sorulabilen sohbet, kendiliğinden öneri, build'i oyuncunun gidişatına göre uyarlamak, craft'ta durum değerlendiren koçluk. Kural tabanlı kısımları (eşya ayrıştırma, fiyat) sağlam ama sade tut; emeği yapay zeka katmanına harca.
 
 ## GGG kuralları (developer docs, Third-Party Policy)
 - Ekran/pano okuma: **tuşa basma başına bir kez**, kullanıcı tetiklemeli.

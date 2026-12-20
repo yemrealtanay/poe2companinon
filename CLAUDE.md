@@ -11,6 +11,8 @@ Fiyat aracı ya da craft hesaplayıcı değil: oyuncunun karakterini, hedef buil
 - Adım adım craft koçu
 - Build'e özel loot filter üretimi
 
+**Rakip:** 9SKY Overlay (ücretsiz, Türkçe) Ctrl+C eşya kontrolü, fiyat, build takibi ve loot filter araçlarını zaten kural tabanlı yapıyor; yapay zekası yok. Farkımız akıl yürütme ve açıklama katmanı — ayrıntı `docs/faz0-bulgular.md`.
+
 ## Geliştirme düzeni
 - Kullanıcının bilgisayarında geliştirme ortamı **yok**. Kod bulutta yazılır, test edilir, push'lanır.
 - Uygulama kullanıcının **Windows** bilgisayarında çalışır. Her push'ta GitHub Actions (windows-latest) kurulum dosyası/portable exe üretir ve artifact olarak yükler; kullanıcı oradan indirir.
