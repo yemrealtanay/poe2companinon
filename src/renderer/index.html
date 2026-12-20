@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'"
+    />
+    <title>PoE2 Companion</title>
+    <link rel="stylesheet" href="./src/style.css" />
+  </head>
+  <body>
+    <div id="frame">
+      <header id="titlebar">
+        <span class="brand">PoE2 Companion</span>
+        <span id="hotkey-hint" class="muted"></span>
+        <span class="spacer"></span>
+        <button id="btn-clickthrough" class="icon" title="Tıklama geçirgenliği (tepsi menüsünden de kapatılabilir)">⇄</button>
+        <button id="btn-hide" class="icon" title="Gizle (kısayol ile geri aç)">✕</button>
+      </header>
+      <nav id="tabs">
+        <button data-tab="status" class="active">Durum</button>
+        <button data-tab="reads">Ne okuyorum?</button>
+        <button data-tab="market">Market</button>
+        <button data-tab="settings">Ayarlar</button>
+      </nav>
+      <main id="content"></main>
+      <footer id="disclaimer">This product isn't affiliated with or endorsed by Grinding Gear Games in any way.</footer>
+    </div>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

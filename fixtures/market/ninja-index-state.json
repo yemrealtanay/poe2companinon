@@ -1,0 +1,1709 @@
+{
+  "recordedAt": "2026-12-20T10:30:45.207Z",
+  "url": "https://poe.ninja/poe2/api/data/index-state",
+  "status": 200,
+  "headers": {
+    "age": "51",
+    "cache-control": "public, max-age=300, stale-while-revalidate=300, stale-if-error=86400",
+    "content-type": "application/json",
+    "date": "Sun, 20 Dec 2026 10:30:45 GMT"
+  },
+  "body": {
+    "economyLeagues": [
+      {
+        "name": "Conquerors of Wraeclast",
+        "url": "conquerorsofwraeclast",
+        "displayName": "Conquerors of Wraeclast",
+        "hardcore": false,
+        "indexed": true,
+        "isPrivate": false
+      },
+      {
+        "name": "HC Conquerors of Wraeclast",
+        "url": "conquerorsofwraeclasthc",
+        "displayName": "HC Conquerors of Wraeclast",
+        "hardcore": true,
+        "indexed": false,
+        "isPrivate": false
+      },
+      {
+        "name": "Standard",
+        "url": "standard",
+        "displayName": "Standard",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": false
+      },
+      {
+        "name": "Hardcore",
+        "url": "hardcore",
+        "displayName": "Hardcore",
+        "hardcore": true,
+        "indexed": false,
+        "isPrivate": false
+      },
+      {
+        "name": "Early Access",
+        "url": "earlyaccess",
+        "displayName": "Early Access",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": false
+      },
+      {
+        "name": "HC Early Access",
+        "url": "earlyaccesshc",
+        "displayName": "HC Early Access",
+        "hardcore": true,
+        "indexed": false,
+        "isPrivate": false
+      }
+    ],
+    "oldEconomyLeagues": [
+      {
+        "name": "Forbidden Rites",
+        "url": "forbiddenrites",
+        "displayName": "Forbidden Rites",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": false
+      },
+      {
+        "name": "Runes of Aldur",
+        "url": "runesofaldur",
+        "displayName": "Runes of Aldur",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": false
+      },
+      {
+        "name": "HC Forbidden Rites",
+        "url": "forbiddenriteshc",
+        "displayName": "HC Forbidden Rites",
+        "hardcore": true,
+        "indexed": false,
+        "isPrivate": false
+      },
+      {
+        "name": "HC Runes of Aldur",
+        "url": "runesofaldurhc",
+        "displayName": "HC Runes of Aldur",
+        "hardcore": true,
+        "indexed": false,
+        "isPrivate": false
+      }
+    ],
+    "buildLeagues": [
+      {
+        "name": "Conquerors of Wraeclast",
+        "url": "conquerorsofwraeclast",
+        "displayName": "Conquerors of Wraeclast",
+        "hardcore": false,
+        "indexed": true,
+        "isPrivate": false
+      },
+      {
+        "name": "HC Conquerors of Wraeclast",
+        "url": "conquerorsofwraeclasthc",
+        "displayName": "HC Conquerors of Wraeclast",
+        "hardcore": true,
+        "indexed": false,
+        "isPrivate": false
+      },
+      {
+        "name": "SSF Conquerors of Wraeclast",
+        "url": "conquerorsofwraeclastssf",
+        "displayName": "SSF Conquerors of Wraeclast",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": false
+      },
+      {
+        "name": "HC SSF Conquerors of Wraeclast",
+        "url": "conquerorsofwraeclasthcssf",
+        "displayName": "HC SSF Conquerors of Wraeclast",
+        "hardcore": true,
+        "indexed": false,
+        "isPrivate": false
+      },
+      {
+        "name": "Standard",
+        "url": "standard",
+        "displayName": "Standard",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": false
+      },
+      {
+        "name": "GladniGadovi (PL89624)",
+        "url": "pl89624",
+        "displayName": "GladniGadovi",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "KYUUBIS SEWER (PL89720)",
+        "url": "pl89720",
+        "displayName": "KYUUBIS SEWER",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "Reverse SAO League (PL89419)",
+        "url": "pl89419",
+        "displayName": "Reverse SAO League",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "JJ No Life (PL89519)",
+        "url": "pl89519",
+        "displayName": "JJ No Life",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "Sweepy Pwincess League (PL88845)",
+        "url": "pl88845",
+        "displayName": "Sweepy Pwincess League",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "AKOYBALHTOI AGAIN (PL89452)",
+        "url": "pl89452",
+        "displayName": "AKOYBALHTOI AGAIN",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "PathOfKelbar (PL89086)",
+        "url": "pl89086",
+        "displayName": "PathOfKelbar",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "GroupBroFound (PL89547)",
+        "url": "pl89547",
+        "displayName": "GroupBroFound",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "Revenge of Roland (PL89197)",
+        "url": "pl89197",
+        "displayName": "Revenge of Roland",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "TouristLeague (PL89344)",
+        "url": "pl89344",
+        "displayName": "TouristLeague",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "ITS FINALLY HERE REJOICE (PL89342)",
+        "url": "pl89342",
+        "displayName": "ITS FINALLY HERE REJOICE",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "NT GSF Conquerors (PL89305)",
+        "url": "pl89305",
+        "displayName": "NT GSF Conquerors",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "Vaal or No Ball (PL89588)",
+        "url": "pl89588",
+        "displayName": "Vaal or No Ball",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "Morman Jones (PL89219)",
+        "url": "pl89219",
+        "displayName": "Morman Jones",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "Conquistidors de Wraeclasto (PL89506)",
+        "url": "pl89506",
+        "displayName": "Conquistidors de Wraeclasto",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "BROSF Povo Gobbos Full Release (PL89293)",
+        "url": "pl89293",
+        "displayName": "BROSF Povo Gobbos Full Release",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "Heroes of Vollversion (PL88917)",
+        "url": "pl88917",
+        "displayName": "Heroes of Vollversion",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "The Ruggles Reckoning (PL89079)",
+        "url": "pl89079",
+        "displayName": "The Ruggles Reckoning",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "Genderbent Luffy (PL89383)",
+        "url": "pl89383",
+        "displayName": "Genderbent Luffy",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "Prog For One (PL88809)",
+        "url": "pl88809",
+        "displayName": "Prog For One",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "KhalasGSF (PL89122)",
+        "url": "pl89122",
+        "displayName": "KhalasGSF",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "Broileru vistas (PL89381)",
+        "url": "pl89381",
+        "displayName": "Broileru vistas",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "The Hobo Collective (PL89185)",
+        "url": "pl89185",
+        "displayName": "The Hobo Collective",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "GIVE US MEGABLOODS (PL89330)",
+        "url": "pl89330",
+        "displayName": "GIVE US MEGABLOODS",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "Discount Conquerors (PL89101)",
+        "url": "pl89101",
+        "displayName": "Discount Conquerors",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "Hardkorowa Chatka Puchatka (PL88892)",
+        "url": "pl88892",
+        "displayName": "Hardkorowa Chatka Puchatka",
+        "hardcore": true,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "Gated Lootbürger Community (PL89291)",
+        "url": "pl89291",
+        "displayName": "Gated Lootbürger Community",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "Henri Launch League (PL88929)",
+        "url": "pl88929",
+        "displayName": "Henri Launch League",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "Chickens of Wraeclast (PL89115)",
+        "url": "pl89115",
+        "displayName": "Chickens of Wraeclast",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "Lahnaliiga (PL89480)",
+        "url": "pl89480",
+        "displayName": "Lahnaliiga",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "Biba And Boba BROSF (PL89270)",
+        "url": "pl89270",
+        "displayName": "Biba And Boba BROSF",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "wow for a while poe now login (PL89407)",
+        "url": "pl89407",
+        "displayName": "wow for a while poe now login",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "Might and Magic (PL88989)",
+        "url": "pl88989",
+        "displayName": "Might and Magic",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "Monkey Slammed me Twice (PL89647)",
+        "url": "pl89647",
+        "displayName": "Monkey Slammed me Twice",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "OrkzWillConquer (PL89191)",
+        "url": "pl89191",
+        "displayName": "OrkzWillConquer",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "Paabordet League HYPE (PL89031)",
+        "url": "pl89031",
+        "displayName": "Paabordet League HYPE",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "alabamabeachmouseJAM (PL88906)",
+        "url": "pl88906",
+        "displayName": "alabamabeachmouseJAM",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "Lil Looters Lil League (PL89486)",
+        "url": "pl89486",
+        "displayName": "Lil Looters Lil League",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "Conquerors (PL89669)",
+        "url": "pl89669",
+        "displayName": "Conquerors",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "Premium League II (PL89177)",
+        "url": "pl89177",
+        "displayName": "Premium League II",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "LIGA DRYZEI (PL89333)",
+        "url": "pl89333",
+        "displayName": "LIGA DRYZEI",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "The Toe League (PL88913)",
+        "url": "pl88913",
+        "displayName": "The Toe League",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "Jonathans Backdoor (PL89415)",
+        "url": "pl89415",
+        "displayName": "Jonathans Backdoor",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "rat swarm (PL89856)",
+        "url": "pl89856",
+        "displayName": "rat swarm",
+        "hardcore": true,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "Conquerors Private League (PL89362)",
+        "url": "pl89362",
+        "displayName": "Conquerors Private League",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "THE GREAT CRUSADE (PL88834)",
+        "url": "pl88834",
+        "displayName": "THE GREAT CRUSADE",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "Gay Cruising Cáceres (PL89641)",
+        "url": "pl89641",
+        "displayName": "Gay Cruising Cáceres",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "Conquerors Ambitions BroSF (PL89235)",
+        "url": "pl89235",
+        "displayName": "Conquerors Ambitions BroSF",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "Ethical Helgeland League (PL89046)",
+        "url": "pl89046",
+        "displayName": "Ethical Helgeland League",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "Octavian Stronghold Where (PL88968)",
+        "url": "pl88968",
+        "displayName": "Octavian Stronghold Where",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "shrode and friends launch hype (PL89374)",
+        "url": "pl89374",
+        "displayName": "shrode and friends launch hype",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "Road to immortal (PL88887)",
+        "url": "pl88887",
+        "displayName": "Road to immortal",
+        "hardcore": true,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "Content Conquerors (PL89218)",
+        "url": "pl89218",
+        "displayName": "Content Conquerors",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "kmoney (PL89198)",
+        "url": "pl89198",
+        "displayName": "kmoney",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "poe forever (PL89016)",
+        "url": "pl89016",
+        "displayName": "poe forever",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "Биба и Боба тонут в кале (PL89382)",
+        "url": "pl89382",
+        "displayName": "Биба и Боба тонут в кале",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "Bonkerors (PL89090)",
+        "url": "pl89090",
+        "displayName": "Bonkerors",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "Blaze and Glory (PL88996)",
+        "url": "pl88996",
+        "displayName": "Blaze and Glory",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "Сосун и Ебун спецоперация ШМЕГМА (PL89035)",
+        "url": "pl89035",
+        "displayName": "Сосун и Ебун спецоперация ШМЕГМА",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "Disciples of Prospero (PL88961)",
+        "url": "pl88961",
+        "displayName": "Disciples of Prospero",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "OBC (PL89400)",
+        "url": "pl89400",
+        "displayName": "OBC",
+        "hardcore": true,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "CyberTrolls (PL88976)",
+        "url": "pl88976",
+        "displayName": "CyberTrolls",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "Lepiej gonic niz zlapac o (PL89099)",
+        "url": "pl89099",
+        "displayName": "Lepiej gonic niz zlapac o",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "Exileville (PL88939)",
+        "url": "pl88939",
+        "displayName": "Exileville",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "Dads and Non Dads Conquerors (PL89184)",
+        "url": "pl89184",
+        "displayName": "Dads and Non Dads Conquerors",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "crazy friday vivo fifty (PL88876)",
+        "url": "pl88876",
+        "displayName": "crazy friday vivo fifty",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "HongLeagueTwo (PL89106)",
+        "url": "pl89106",
+        "displayName": "HongLeagueTwo",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "Conquering your mom (PL89238)",
+        "url": "pl89238",
+        "displayName": "Conquering your mom",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "Primal Purgatory (PL89161)",
+        "url": "pl89161",
+        "displayName": "Primal Purgatory",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "Aben and his Scallywags (PL88868)",
+        "url": "pl88868",
+        "displayName": "Aben and his Scallywags",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "StauderPL (PL89246)",
+        "url": "pl89246",
+        "displayName": "StauderPL",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "HoMM with the Boyz (PL89328)",
+        "url": "pl89328",
+        "displayName": "HoMM with the Boyz",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "GSF Conquerors of Wraeclast (PL88883)",
+        "url": "pl88883",
+        "displayName": "GSF Conquerors of Wraeclast",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "Heroes of Might and Boobies (PL89296)",
+        "url": "pl89296",
+        "displayName": "Heroes of Might and Boobies",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "Easily Ten (PL89155)",
+        "url": "pl89155",
+        "displayName": "Easily Ten",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "Fih Sugma Dih II (PL89417)",
+        "url": "pl89417",
+        "displayName": "Fih Sugma Dih II",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "Let me sharpen that (PL89182)",
+        "url": "pl89182",
+        "displayName": "Let me sharpen that",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "Trynet Ditt (PL88881)",
+        "url": "pl88881",
+        "displayName": "Trynet Ditt",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "bumSF (PL88885)",
+        "url": "pl88885",
+        "displayName": "bumSF",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "Conquer the Exit (PL88880)",
+        "url": "pl88880",
+        "displayName": "Conquer the Exit",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "URAZ AND THE GANG (PL89054)",
+        "url": "pl89054",
+        "displayName": "URAZ AND THE GANG",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "Gooners of Wraeclast (PL88938)",
+        "url": "pl88938",
+        "displayName": "Gooners of Wraeclast",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "garrys wonderland (PL88833)",
+        "url": "pl88833",
+        "displayName": "garrys wonderland",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "Traitors BroSF Conquerors (PL88978)",
+        "url": "pl88978",
+        "displayName": "Traitors BroSF Conquerors",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "OuiOui League (PL89397)",
+        "url": "pl89397",
+        "displayName": "OuiOui League",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "Thugs Only (PL89253)",
+        "url": "pl89253",
+        "displayName": "Thugs Only",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "RPLT Warslaught (PL89114)",
+        "url": "pl89114",
+        "displayName": "RPLT Warslaught",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "ScrungilyDoinkus LLC (PL89041)",
+        "url": "pl89041",
+        "displayName": "ScrungilyDoinkus LLC",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "ISSA AND BAHATI WAITING ROOM (PL89189)",
+        "url": "pl89189",
+        "displayName": "ISSA AND BAHATI WAITING ROOM",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "HeißePanzerAchtundsechzigFlotte (PL89067)",
+        "url": "pl89067",
+        "displayName": "HeißePanzerAchtundsechzigFlotte",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "Maraketh Milkers (PL88858)",
+        "url": "pl88858",
+        "displayName": "Maraketh Milkers",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "PoETwo (PL89420)",
+        "url": "pl89420",
+        "displayName": "PoETwo",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "skkConquerorsSC (PL89568)",
+        "url": "pl89568",
+        "displayName": "skkConquerorsSC",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "BillyFansScammedTwice (PL89412)",
+        "url": "pl89412",
+        "displayName": "BillyFansScammedTwice",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "DSF vers (PL89567)",
+        "url": "pl89567",
+        "displayName": "DSF vers",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "Zdobywcy psychiatryka (PL89124)",
+        "url": "pl89124",
+        "displayName": "Zdobywcy psychiatryka",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "Die Edelsteingrotte (PL89065)",
+        "url": "pl89065",
+        "displayName": "Die Edelsteingrotte",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "Copium Rat League (PL89048)",
+        "url": "pl89048",
+        "displayName": "Copium Rat League",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "JuJu Conquerors (PL89076)",
+        "url": "pl89076",
+        "displayName": "JuJu Conquerors",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "Anti Minion Alliance (PL88902)",
+        "url": "pl88902",
+        "displayName": "Anti Minion Alliance",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "Petryk (PL89515)",
+        "url": "pl89515",
+        "displayName": "Petryk",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "Just Open Your Eyes (PL88982)",
+        "url": "pl88982",
+        "displayName": "Just Open Your Eyes",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "FULL RELEASE LETS FKIN GO MUGA (PL89358)",
+        "url": "pl89358",
+        "displayName": "FULL RELEASE LETS FKIN GO MUGA",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "BONGOLEAGUE III (PL88995)",
+        "url": "pl88995",
+        "displayName": "BONGOLEAGUE III",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "EAST NPC COMPANY (PL89085)",
+        "url": "pl89085",
+        "displayName": "EAST NPC COMPANY",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "Toe Tasters (PL88829)",
+        "url": "pl88829",
+        "displayName": "Toe Tasters",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "Friends and Family Found (PL89393)",
+        "url": "pl89393",
+        "displayName": "Friends and Family Found",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "cubegivesusfreestuffleague (PL89165)",
+        "url": "pl89165",
+        "displayName": "cubegivesusfreestuffleague",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "Rise of the Planet of the Monke (PL88928)",
+        "url": "pl88928",
+        "displayName": "Rise of the Planet of the Monke",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "Mooooooooo (PL89070)",
+        "url": "pl89070",
+        "displayName": "Mooooooooo",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "Folan BroSF II (PL88905)",
+        "url": "pl88905",
+        "displayName": "Folan BroSF II",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "Polska Prywatka (PL88942)",
+        "url": "pl88942",
+        "displayName": "Polska Prywatka",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "Combo Connoisseurs (PL89119)",
+        "url": "pl89119",
+        "displayName": "Combo Connoisseurs",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "Rudis Hideout (PL88920)",
+        "url": "pl88920",
+        "displayName": "Rudis Hideout",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "DadSelfFound Conquerors (PL88884)",
+        "url": "pl88884",
+        "displayName": "DadSelfFound Conquerors",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "Swords vs Chuds (PL89470)",
+        "url": "pl89470",
+        "displayName": "Swords vs Chuds",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "Noselings of Wraeclast (PL88831)",
+        "url": "pl88831",
+        "displayName": "Noselings of Wraeclast",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "League Name einsetzen (PL88925)",
+        "url": "pl88925",
+        "displayName": "League Name einsetzen",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "SGF Conquerors of Wraeclast (PL88819)",
+        "url": "pl88819",
+        "displayName": "SGF Conquerors of Wraeclast",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "sLightly Fat (PL88825)",
+        "url": "pl88825",
+        "displayName": "sLightly Fat",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "Conflonquerors (PL89210)",
+        "url": "pl89210",
+        "displayName": "Conflonquerors",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "Yo Can I Conquer That (PL89004)",
+        "url": "pl89004",
+        "displayName": "Yo Can I Conquer That",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "GPL Conquerors (PL88882)",
+        "url": "pl88882",
+        "displayName": "GPL Conquerors",
+        "hardcore": true,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "Femboys only (PL89479)",
+        "url": "pl89479",
+        "displayName": "Femboys only",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "Path od Danos (PL89240)",
+        "url": "pl89240",
+        "displayName": "Path od Danos",
+        "hardcore": true,
+        "indexed": false,
+        "isPrivate": true
+      }
+    ],
+    "oldBuildLeagues": [
+      {
+        "name": "Forbidden Rites",
+        "url": "forbiddenrites",
+        "displayName": "Forbidden Rites",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": false
+      },
+      {
+        "name": "Runes of Aldur",
+        "url": "runesofaldur",
+        "displayName": "Runes of Aldur",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": false
+      },
+      {
+        "name": "HC Forbidden Rites",
+        "url": "forbiddenriteshc",
+        "displayName": "HC Forbidden Rites",
+        "hardcore": true,
+        "indexed": false,
+        "isPrivate": false
+      },
+      {
+        "name": "HC Runes of Aldur",
+        "url": "runesofaldurhc",
+        "displayName": "HC Runes of Aldur",
+        "hardcore": true,
+        "indexed": false,
+        "isPrivate": false
+      },
+      {
+        "name": "SSF Forbidden Rites",
+        "url": "forbiddenritesssf",
+        "displayName": "SSF Forbidden Rites",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": false
+      },
+      {
+        "name": "SSF Runes of Aldur",
+        "url": "runesofaldurssf",
+        "displayName": "SSF Runes of Aldur",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": false
+      },
+      {
+        "name": "HC SSF Forbidden Rites",
+        "url": "forbiddenriteshcssf",
+        "displayName": "HC SSF Forbidden Rites",
+        "hardcore": true,
+        "indexed": false,
+        "isPrivate": false
+      },
+      {
+        "name": "HC SSF Runes of Aldur",
+        "url": "runesofaldurhcssf",
+        "displayName": "HC SSF Runes of Aldur",
+        "hardcore": true,
+        "indexed": false,
+        "isPrivate": false
+      },
+      {
+        "name": "Exilecon 2026 PoE2 Qualifier #4",
+        "url": "exilecon2026poe2qualifier4ssf",
+        "displayName": "Exilecon 2026 PoE2 Qualifier #4",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": false
+      },
+      {
+        "name": "Exilecon 2026 PoE2 Qualifier #3",
+        "url": "exilecon2026poe2qualifier3ssf",
+        "displayName": "Exilecon 2026 PoE2 Qualifier #3",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": false
+      },
+      {
+        "name": "Exilecon 2026 PoE2 Qualifier #2",
+        "url": "exilecon2026poe2qualifier2ssf",
+        "displayName": "Exilecon 2026 PoE2 Qualifier #2",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": false
+      },
+      {
+        "name": "Exilecon 2026 PoE2 Qualifier #1",
+        "url": "exilecon2026poe2qualifier1ssf",
+        "displayName": "Exilecon 2026 PoE2 Qualifier #1",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": false
+      },
+      {
+        "name": "Early Access",
+        "url": "earlyaccess",
+        "displayName": "Early Access",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": false
+      },
+      {
+        "name": "PoEasy Eve of Exile Full Release (PL88735)",
+        "url": "pl88735",
+        "displayName": "PoEasy Eve of Exile Full Release",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "DESAFIO DOS NOOBS (PL88716)",
+        "url": "pl88716",
+        "displayName": "DESAFIO DOS NOOBS",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "NadanBro can trust you (PL88535)",
+        "url": "pl88535",
+        "displayName": "NadanBro can trust you",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "Full Release Stallathon (PL88398)",
+        "url": "pl88398",
+        "displayName": "Full Release Stallathon",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "EsquentaDaPastrusParaUmPontoZero (PL88294)",
+        "url": "pl88294",
+        "displayName": "EsquentaDaPastrusParaUmPontoZero",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "Worlds End Dance Hall suikunlea (PL87432)",
+        "url": "pl87432",
+        "displayName": "Worlds End Dance Hall suikunlea",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "UraLigaVDecember (PL87422)",
+        "url": "pl87422",
+        "displayName": "UraLigaVDecember",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "Epic family time im gonna goon (PL87409)",
+        "url": "pl87409",
+        "displayName": "Epic family time im gonna goon",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "The Harbingers (PL87386)",
+        "url": "pl87386",
+        "displayName": "The Harbingers",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "TTV StillSaneSami (PL87362)",
+        "url": "pl87362",
+        "displayName": "TTV StillSaneSami",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "NeonLeaguee (PL87338)",
+        "url": "pl87338",
+        "displayName": "NeonLeaguee",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "Revolution of the Ancients (PL87227)",
+        "url": "pl87227",
+        "displayName": "Revolution of the Ancients",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "LIGA VIITERO (PL87216)",
+        "url": "pl87216",
+        "displayName": "LIGA VIITERO",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "The Unchosen Ones suikunlerguell (PL87085)",
+        "url": "pl87085",
+        "displayName": "The Unchosen Ones suikunlerguell",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "Beekeepers (PL87148)",
+        "url": "pl87148",
+        "displayName": "Beekeepers",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "Chiba league (PL87141)",
+        "url": "pl87141",
+        "displayName": "Chiba league",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "Paszowce (PL87103)",
+        "url": "pl87103",
+        "displayName": "Paszowce",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "The Unchosen Ones suikunlergue (PL87051)",
+        "url": "pl87051",
+        "displayName": "The Unchosen Ones suikunlergue",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "The Dyck Bois (PL86814)",
+        "url": "pl86814",
+        "displayName": "The Dyck Bois",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "Qazxsw (PL87055)",
+        "url": "pl87055",
+        "displayName": "Qazxsw",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "League Over Meta (PL88346)",
+        "url": "pl88346",
+        "displayName": "League Over Meta",
+        "hardcore": true,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "Zielsko Biala (PL86974)",
+        "url": "pl86974",
+        "displayName": "Zielsko Biala",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "Delirious Deliriums (PL86944)",
+        "url": "pl86944",
+        "displayName": "Delirious Deliriums",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "A New Blap (PL86937)",
+        "url": "pl86937",
+        "displayName": "A New Blap",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "Fortnite Gang (PL87091)",
+        "url": "pl87091",
+        "displayName": "Fortnite Gang",
+        "hardcore": true,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "merde a la fin (PL87366)",
+        "url": "pl87366",
+        "displayName": "merde a la fin",
+        "hardcore": true,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "ZERO RNG (PL86917)",
+        "url": "pl86917",
+        "displayName": "ZERO RNG",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "Ritual dos Macacos (PL86909)",
+        "url": "pl86909",
+        "displayName": "Ritual dos Macacos",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "KoumAckeyHCPL (PL87206)",
+        "url": "pl87206",
+        "displayName": "KoumAckeyHCPL",
+        "hardcore": true,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "RiverBank Ⅳ (PL87198)",
+        "url": "pl87198",
+        "displayName": "RiverBank Ⅳ",
+        "hardcore": true,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "THC IV Forbidden Rites (PL86433)",
+        "url": "pl86433",
+        "displayName": "THC IV Forbidden Rites",
+        "hardcore": true,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "SSnF Part One (PL86688)",
+        "url": "pl86688",
+        "displayName": "SSnF Part One",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "Jonathans Toes (PL86443)",
+        "url": "pl86443",
+        "displayName": "Jonathans Toes",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "The Forbidden Rites of Conflux (PL86619)",
+        "url": "pl86619",
+        "displayName": "The Forbidden Rites of Conflux",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "Eldrehjemmet (PL86656)",
+        "url": "pl86656",
+        "displayName": "Eldrehjemmet",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "CITADEL RUN (PL86429)",
+        "url": "pl86429",
+        "displayName": "CITADEL RUN",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "trying our best (PL86662)",
+        "url": "pl86662",
+        "displayName": "trying our best",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "Snail moo moo (PL86418)",
+        "url": "pl86418",
+        "displayName": "Snail moo moo",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "JeetTTV PL Runes of Aldur (PL83142)",
+        "url": "pl83142",
+        "displayName": "JeetTTV PL Runes of Aldur",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "Wheel of Wraeclast (PL85817)",
+        "url": "pl85817",
+        "displayName": "Wheel of Wraeclast",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "Skladic Rune Recipe League (PL85477)",
+        "url": "pl85477",
+        "displayName": "Skladic Rune Recipe League",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "Take It All suikun league (PL83280)",
+        "url": "pl83280",
+        "displayName": "Take It All suikun league",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "TAWERNA Runes of Aldur (PL83006)",
+        "url": "pl83006",
+        "displayName": "TAWERNA Runes of Aldur",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "Loot Goblin League Two (PL81609)",
+        "url": "pl81609",
+        "displayName": "Loot Goblin League Two",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "Verisium RotA (PL81544)",
+        "url": "pl81544",
+        "displayName": "Verisium RotA",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "GPL Forbidden Rites (PL86573)",
+        "url": "pl86573",
+        "displayName": "GPL Forbidden Rites",
+        "hardcore": true,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "Jagodki Nadina (PL81655)",
+        "url": "pl81655",
+        "displayName": "Jagodki Nadina",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "Die Doppelten EinundDreißiger (PL81612)",
+        "url": "pl81612",
+        "displayName": "Die Doppelten EinundDreißiger",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "HC FRites League by Cardiff (PL86503)",
+        "url": "pl86503",
+        "displayName": "HC FRites League by Cardiff",
+        "hardcore": true,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "A chorus of the damned suileague (PL85428)",
+        "url": "pl85428",
+        "displayName": "A chorus of the damned suileague",
+        "hardcore": true,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "THC League IV (PL83388)",
+        "url": "pl83388",
+        "displayName": "THC League IV",
+        "hardcore": true,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "River of the Ancients (PL83181)",
+        "url": "pl83181",
+        "displayName": "River of the Ancients",
+        "hardcore": true,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "Requiem HC V (PL81683)",
+        "url": "pl81683",
+        "displayName": "Requiem HC V",
+        "hardcore": true,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "chibatest (PL87136)",
+        "url": "pl87136",
+        "displayName": "chibatest",
+        "hardcore": false,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "mina me lâche pas (PL87365)",
+        "url": "pl87365",
+        "displayName": "mina me lâche pas",
+        "hardcore": true,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "YunWarriorsVI (PL87061)",
+        "url": "pl87061",
+        "displayName": "YunWarriorsVI",
+        "hardcore": true,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "DDO League S II (PL86886)",
+        "url": "pl86886",
+        "displayName": "DDO League S II",
+        "hardcore": true,
+        "indexed": false,
+        "isPrivate": true
+      },
+      {
+        "name": "Not For All League (PL82677)",
+        "url": "pl82677",
+        "displayName": "Not For All League",
+        "hardcore": true,
+        "indexed": false,
+        "isPrivate": true
+      }
+    ]
+  }
+}

@@ -1,0 +1,33 @@
+appId: com.poe2companion.app
+productName: PoE2 Companion
+copyright: "Not affiliated with or endorsed by Grinding Gear Games."
+directories:
+  output: release
+  buildResources: resources
+files:
+  - out/**
+  - package.json
+extraResources:
+  - from: resources/icon.png
+    to: icon.png
+  - from: resources/tray.png
+    to: tray.png
+asar: true
+npmRebuild: false
+win:
+  icon: resources/icon.png
+  target:
+    - target: nsis
+      arch: [x64]
+    - target: portable
+      arch: [x64]
+  # No code signing (Faz 0). Windows SmartScreen will warn on first run.
+  signAndEditExecutable: true
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  artifactName: PoE2-Companion-Setup-${version}.${ext}
+portable:
+  artifactName: PoE2-Companion-Portable-${version}.${ext}

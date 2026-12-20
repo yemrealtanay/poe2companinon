@@ -57,5 +57,10 @@ https://ninthskygames.com/en/poe2/overlay — ücretsiz, Windows, Türkçe aray�
 - API kullanırken User-Agent: `OAuth {clientId}/{version} (contact: …)`; rate-limit header'larına (`X-Rate-Limit-*`, `Retry-After`) uyulmalı; 4xx sayısını düşük tut.
 - Uygulamada şu ifade bulunmalı: "This product isn't affiliated with or endorsed by Grinding Gear Games in any way."
 
+## Faz 0 uygulama notları (2026-12-20)
+- poe.ninja yanıtları buluttan kaydedildi (`fixtures/market/ninja-*.json`); şema beklendiği gibi: `core.rates` 1 Divine'ın diğer currency karşılığını, `lines[].primaryValue` Divine cinsinden değeri verir.
+- trade2 `data/leagues` buluttaki makineye **403** (`{"error":{"code":6,"message":"Forbidden"}}`) döndü — büyük olasılıkla veri merkezi IP'si engeli. Tekrar denenmedi (4xx'i düşük tut). trade2 testleri şimdilik elle yazılmış (`*.synthetic.json`) yanıtlarla; ev bağlantısından kayıt alınmalı.
+- Pano ayrıştırıcısı geçici: yalnızca sentetik örneklerle test edildi (`fixtures/clipboard-items/README.md`).
+
 ## Sonuç
 Resmi API kapalı olsa da asistanın hedef build'i (Build Planner), anlık durumu (Client.txt), eşyaları (Ctrl+C) ve marketi (trade2 + poe.ninja) görebiliyoruz. Eksik: giyili ekipmanın otomatik okunması → geçici çözüm: kullanıcı giyili eşyalarını Ctrl+C ile bir kez "tanıtır" ya da PoB kodu yapıştırır.

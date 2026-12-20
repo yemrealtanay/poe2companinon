@@ -1,0 +1,17 @@
+Item Class: Skill Gems
+Rarity: Gem
+Explosive Shot
+--------
+Crossbow, Projectile, AoE, Fire, Ammunition
+Level: 15
+Quality: +12% (augmented)
+Reload Time: 0.60 sec
+--------
+Requires: Level 66, 98 Str, 48 Dex
+--------
+Loads an explosive bolt that detonates on impact, dealing fire damage in an area.
+--------
+Converts 80% of Physical Damage to Fire Damage
+Explosion has 40% more Area of Effect
+--------
+Place into an empty socket in your skill tree to use this gem.

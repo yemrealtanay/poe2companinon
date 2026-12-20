@@ -1,0 +1,62 @@
+name: CI
+
+on:
+  push:
+    branches: ['**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Lint, typecheck, test (ubuntu)
+    runs-on: ubuntu-latest
+    env:
+      ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+
+  windows:
+    name: Windows build (portable + installer)
+    needs: check
+    runs-on: windows-latest
+    env:
+      # No code signing.
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - run: npx electron-builder --win --publish never
+      - name: Upload portable exe
+        uses: actions/upload-artifact@v7
+        with:
+          name: PoE2-Companion-Portable
+          path: release/PoE2-Companion-Portable-*.exe
+          if-no-files-found: error
+          retention-days: 30
+      - name: Upload installer
+        uses: actions/upload-artifact@v7
+        with:
+          name: PoE2-Companion-Setup
+          path: release/PoE2-Companion-Setup-*.exe
+          if-no-files-found: error
+          retention-days: 30

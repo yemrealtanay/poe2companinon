@@ -1,0 +1,16 @@
+{
+  "recordedAt": "2026-12-20T10:30:45.609Z",
+  "url": "https://www.pathofexile.com/api/trade2/data/leagues",
+  "status": 403,
+  "headers": {
+    "cache-control": "private, max-age=0, no-store, no-cache, must-revalidate, post-check=0, pre-check=0",
+    "content-type": "application/json",
+    "date": "Sun, 20 Dec 2026 10:30:45 GMT"
+  },
+  "body": {
+    "error": {
+      "code": 6,
+      "message": "Forbidden"
+    }
+  }
+}

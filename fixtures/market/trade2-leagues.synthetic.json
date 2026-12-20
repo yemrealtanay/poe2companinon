@@ -1,0 +1,20 @@
+{
+  "_note": "SYNTHETIC: hand-written in the documented trade2 shape. The real endpoint returned 403 to the cloud build machine (see trade2-leagues-403-cloud.json). Replace with a recording from a home connection.",
+  "url": "https://www.pathofexile.com/api/trade2/data/leagues",
+  "status": 200,
+  "headers": {
+    "content-type": "application/json",
+    "x-rate-limit-policy": "trade-data-request-limit",
+    "x-rate-limit-rules": "Ip",
+    "x-rate-limit-ip": "10:5:10,30:60:300",
+    "x-rate-limit-ip-state": "1:5:0,1:60:0"
+  },
+  "body": {
+    "result": [
+      { "id": "Conquerors of Wraeclast", "realm": "poe2", "text": "Conquerors of Wraeclast" },
+      { "id": "HC Conquerors of Wraeclast", "realm": "poe2", "text": "Hardcore Conquerors of Wraeclast" },
+      { "id": "Standard", "realm": "poe2", "text": "Standard" },
+      { "id": "Hardcore", "realm": "poe2", "text": "Hardcore" }
+    ]
+  }
+}
