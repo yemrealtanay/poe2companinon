@@ -1,6 +1,9 @@
 import { parseRateLimitHeaders, RateLimiter, realClock, type Clock } from './ratelimit';
 
-export type FetchLike = (url: string, init?: { headers?: Record<string, string>; signal?: AbortSignal }) => Promise<{
+export type FetchLike = (
+  url: string,
+  init?: { method?: string; headers?: Record<string, string>; body?: string; signal?: AbortSignal },
+) => Promise<{
   status: number;
   ok: boolean;
   headers: { get(name: string): string | null };
@@ -101,24 +104,35 @@ export class HttpClient {
     this.cache.clear();
   }
 
-  async getJson<T>(url: string, options: GetOptions = {}): Promise<T> {
+  getJson<T>(url: string, options: GetOptions = {}): Promise<T> {
+    return this.request<T>('GET', url, undefined, options);
+  }
+
+  /** POST a JSON body. Cached like GET, keyed by URL and body (use a short TTL). */
+  postJson<T>(url: string, body: unknown, options: GetOptions = {}): Promise<T> {
+    return this.request<T>('POST', url, JSON.stringify(body), options);
+  }
+
+  private request<T>(method: 'GET' | 'POST', url: string, body: string | undefined, options: GetOptions): Promise<T> {
+    const key = body === undefined ? url : `${method} ${url} ${body}`;
     const now = this.clock.now();
-    const cached = this.cache.get(url);
-    if (cached && cached.expires > now) return cached.value as T;
-    const pending = this.inflight.get(url);
+    const cached = this.cache.get(key);
+    if (cached && cached.expires > now) return Promise.resolve(cached.value as T);
+    const pending = this.inflight.get(key);
     if (pending) return pending as Promise<T>;
 
-    const p = this.fetchJson<T>(url, options)
+    const p = this.fetchJson<T>(method, url, body, options)
       .then((value) => {
-        this.store(url, value, options.ttlMs ?? this.opts.defaultTtlMs);
+        const ttl = options.ttlMs ?? this.opts.defaultTtlMs;
+        if (ttl > 0) this.store(key, value, ttl);
         return value;
       })
       .catch((err: unknown) => {
         if ((options.staleOnError ?? true) && cached) return cached.value as T;
         throw err;
       })
-      .finally(() => this.inflight.delete(url));
-    this.inflight.set(url, p);
+      .finally(() => this.inflight.delete(key));
+    this.inflight.set(key, p);
     return p;
   }
 
@@ -132,16 +146,16 @@ export class HttpClient {
     }
   }
 
-  private async fetchJson<T>(url: string, options: GetOptions): Promise<T> {
+  private async fetchJson<T>(method: string, url: string, body: string | undefined, options: GetOptions): Promise<T> {
     const key = options.limiterKey ?? new URL(url).host;
     const limiter = this.limiter(key);
     for (let attempt = 0; ; attempt++) {
       const restrictedFor = Math.ceil((limiter.restrictedUntil - this.clock.now()) / 1000);
       if (restrictedFor > this.opts.maxWaitSec) throw new RateLimitedError(url, restrictedFor);
       await limiter.acquire();
-      const res = await this.fetchImpl(url, {
-        headers: { 'User-Agent': this.opts.userAgent, Accept: 'application/json' },
-      });
+      const headers: Record<string, string> = { 'User-Agent': this.opts.userAgent, Accept: 'application/json' };
+      if (body !== undefined) headers['Content-Type'] = 'application/json';
+      const res = await this.fetchImpl(url, body === undefined ? { method, headers } : { method, headers, body });
       const rl = parseRateLimitHeaders(res.headers);
       limiter.update(rl, res.status);
       if (res.status === 429 || res.status === 503) {
@@ -150,9 +164,9 @@ export class HttpClient {
         throw new RateLimitedError(url, wait);
       }
       if (!res.ok) throw new HttpError(res.status, url);
-      const body = await res.text();
+      const text = await res.text();
       try {
-        return JSON.parse(body) as T;
+        return JSON.parse(text) as T;
       } catch {
         throw new HttpError(res.status, url, `Invalid JSON from ${url}`);
       }

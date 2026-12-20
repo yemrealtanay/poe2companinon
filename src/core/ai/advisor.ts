@@ -1,58 +1,40 @@
-import type { Build } from '../buildplanner/types';
-import type { GameState } from '../clientlog/state';
-import type { ParsedItem } from '../item/types';
-import type { CurrencyPrice } from '../market/poeninja';
+import type { ReviewInput } from './context';
 
 /**
- * Module boundary for the AI layer (Faz 1+).
+ * Module boundary for the AI layer.
  *
- * Faz 0 ships only the contract and a no-op implementation. The real
- * implementation will live in `src/core/ai/claude.ts`, use `@anthropic-ai/sdk`
- * with the key from SettingsStore.getApiKey() (main process only), a small
- * model for frequent item checks and a large model for deep build analysis.
- * Nothing else in the app should import the SDK directly.
+ * The app never calls a model on its own: a review runs only when the user
+ * presses "Companion yorumu al" on an item. Two ways to get one:
+ *  - Claude Desktop (no API key): the bundled extension reads the same
+ *    context through the local bridge (src/core/bridge, src/mcp).
+ *  - In-overlay (user's own API key): ClaudeReviewer in ./claude.ts.
+ * Nothing else in the app imports the SDK.
  */
 
-export interface AdvisorContext {
-  state: GameState;
-  /** Target build at the character's current level, if known. */
-  build?: Build;
-  league: string;
-  prices?: CurrencyPrice[];
+export type ReviewVerdict = 'use' | 'keep' | 'sell' | 'craft' | 'vendor';
+
+export interface ItemReview {
+  verdict: ReviewVerdict;
+  headline: string;
+  reasons: string[];
+  buildFit: string;
+  priceNote: string;
+  craftHint?: string;
+  /** Model that produced the answer (may differ from the requested one after a server-side fallback). */
+  model: string;
+  usage: { inputTokens: number; outputTokens: number; usd: number };
 }
 
-export type ItemVerdict = 'keep' | 'sell' | 'craft' | 'vendor' | 'unknown';
-
-export interface ItemAdvice {
-  verdict: ItemVerdict;
-  /** Short line for the overlay. */
-  summary: string;
-  /** Reasoning shown on demand. */
-  explanation?: string;
-  fitsBuild?: boolean;
-  estimatedValue?: { amount: number; currency: string };
+export interface ReviewOptions {
+  model: string;
+  effort: 'low' | 'medium' | 'high';
+  signal?: AbortSignal;
 }
 
-export interface BuildAdvice {
-  summary: string;
-  suggestions: string[];
+export interface ItemReviewer {
+  reviewItem(input: ReviewInput, options: ReviewOptions): Promise<ItemReview>;
 }
 
-export interface Advisor {
-  readonly available: boolean;
-  evaluateItem(item: ParsedItem, ctx: AdvisorContext): Promise<ItemAdvice>;
-  adviseBuild(ctx: AdvisorContext): Promise<BuildAdvice>;
-}
-
-/** Used until Faz 1 (and whenever no API key is set). Makes no network calls. */
-export class NullAdvisor implements Advisor {
-  readonly available = false;
-
-  async evaluateItem(): Promise<ItemAdvice> {
-    return { verdict: 'unknown', summary: 'Yapay zeka henüz etkin değil (Faz 1).' };
-  }
-
-  async adviseBuild(): Promise<BuildAdvice> {
-    return { summary: 'Yapay zeka henüz etkin değil (Faz 1).', suggestions: [] };
-  }
-}
+/** Shown when no API key is set: points the user to Claude Desktop. */
+export const NO_KEY_HINT =
+  'API anahtarı yok. Claude Desktop kullanıyorsan Ayarlar → "Claude Desktop’a bağla" ile eklentiyi kur ve sohbette "son eşyamı yorumla" de.';

@@ -3,7 +3,6 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { DEFAULT_SETTINGS, SecretStorageUnavailableError, SettingsStore, type SecretCodec } from '../src/core/settings/store';
-import { NullAdvisor } from '../src/core/ai/advisor';
 
 const fakeCodec = (available = true): SecretCodec => ({
   isAvailable: () => available,
@@ -64,10 +63,32 @@ describe('SettingsStore', () => {
   });
 });
 
-describe('AI boundary', () => {
-  it('ships a no-op advisor in Faz 0', async () => {
-    const a = new NullAdvisor();
-    expect(a.available).toBe(false);
-    expect((await a.evaluateItem()).verdict).toBe('unknown');
+describe('SettingsStore (Faz 1 fields)', () => {
+  it('validates AI settings and keeps usage out of patches', async () => {
+    const file = join(dir, 'settings.json');
+    writeFileSync(file, JSON.stringify({ ai: { model: 'gpt-x', effort: 'max' }, autoPrice: 'yes' }));
+    const s = new SettingsStore(file, fakeCodec());
+    const loaded = await s.load();
+    expect(loaded.ai).toEqual(DEFAULT_SETTINGS.ai);
+    expect(loaded.autoPrice).toBe(true);
+    await s.update({ ai: { model: 'claude-haiku-5-5' }, overlay: { itemHotkey: 'Alt+F' } });
+    expect(s.get().ai).toEqual({ model: 'claude-haiku-5-5', effort: 'medium' });
+    expect(s.get().overlay.itemHotkey).toBe('Alt+F');
+    // usage cannot be overwritten through update()
+    await s.update({ aiUsage: { month: '2026-12', usd: 999, calls: 1, inputTokens: 0, outputTokens: 0 } } as never);
+    expect(s.get().aiUsage.usd).toBe(0);
+  });
+
+  it('accumulates monthly AI usage and resets on a new month', async () => {
+    const s = new SettingsStore(join(dir, 'settings.json'), fakeCodec());
+    await s.load();
+    await s.addAiUsage({ usd: 0.02, inputTokens: 3000, outputTokens: 500 }, new Date('2026-12-20T10:00:00Z'));
+    const u = await s.addAiUsage({ usd: 0.03, inputTokens: 1000, outputTokens: 200 }, new Date('2026-12-21T10:00:00Z'));
+    expect(u).toMatchObject({ month: '2026-12', calls: 2, inputTokens: 4000, outputTokens: 700 });
+    expect(u.usd).toBeCloseTo(0.05);
+    const jan = await s.addAiUsage({ usd: 0.01, inputTokens: 1, outputTokens: 1 }, new Date('2027-01-01T00:00:01Z'));
+    expect(jan).toMatchObject({ month: '2027-01', calls: 1 });
+    const again = new SettingsStore(join(dir, 'settings.json'), fakeCodec());
+    expect((await again.load()).aiUsage.month).toBe('2027-01');
   });
 });

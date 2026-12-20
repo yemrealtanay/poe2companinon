@@ -6,12 +6,17 @@ directories:
   buildResources: resources
 files:
   - out/**
+  - "!out/mcp-ext/**"
+  - "!out/*.mcpb"
   - package.json
 extraResources:
   - from: resources/icon.png
     to: icon.png
   - from: resources/tray.png
     to: tray.png
+  # Claude Desktop extension, built by scripts/build-mcp.mjs.
+  - from: out/poe2-companion.mcpb
+    to: poe2-companion.mcpb
 asar: true
 npmRebuild: false
 win:

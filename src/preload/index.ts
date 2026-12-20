@@ -16,6 +16,15 @@ const api: CompanionApi = {
   hideOverlay: () => ipcRenderer.invoke(IPC.hideOverlay),
   refreshMarket: () => ipcRenderer.invoke(IPC.refreshMarket),
   openExternal: (url) => ipcRenderer.invoke(IPC.openExternal, url),
+  selectItem: (id) => ipcRenderer.invoke(IPC.selectItem, id),
+  priceItem: (id) => ipcRenderer.invoke(IPC.priceItem, id),
+  reviewItem: (id) => ipcRenderer.invoke(IPC.reviewItem, id),
+  installClaudeExtension: () => ipcRenderer.invoke(IPC.installClaudeExtension),
+  onShowItem: (cb) => {
+    const listener = () => cb();
+    ipcRenderer.on(IPC.showItem, listener);
+    return () => ipcRenderer.removeListener(IPC.showItem, listener);
+  },
 };
 
 contextBridge.exposeInMainWorld('companion', api);

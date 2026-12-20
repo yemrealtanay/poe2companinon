@@ -2,7 +2,7 @@
 
 Path of Exile 2 için yapay zeka destekli overlay asistanı: karakterini ve build'ini tanır, eşyalarını değerlendirir, craft'ta yol gösterir.
 
-> **Durum: Faz 0 tamamlandı** — iskelet, ayrıştırıcılar ve market istemcileri hazır; yapay zeka Faz 1'de gelecek. Bulgular: [docs/faz0-bulgular.md](docs/faz0-bulgular.md)
+> **Durum: Faz 1** — eşya yakalama, build uyumu, fiyat, Claude Desktop eklentisi ve isteğe bağlı uygulama içi yorum. Bulgular: [docs/faz0-bulgular.md](docs/faz0-bulgular.md)
 
 This product isn't affiliated with or endorsed by Grinding Gear Games in any way.
 
@@ -15,6 +15,7 @@ Bilgisayarına bir şey kurmana gerek yok; uygulama her push'ta GitHub Actions't
 3. Sayfanın altındaki **Artifacts** bölümünden birini indir (GitHub hesabınla giriş yapmış olmalısın):
    - **PoE2-Companion-Portable** — kurulum gerektirmez, tek `.exe`.
    - **PoE2-Companion-Setup** — normal kurulum (Başlat menüsü + masaüstü kısayolu).
+   - **PoE2-Companion-Claude-Desktop-Extension** — Claude Desktop eklentisi (`.mcpb`). Uygulamanın içinde de var; ayrıca indirmen gerekmez.
 4. İndirdiğin `.zip`'i aç, içindeki `.exe`'yi çalıştır.
 5. Exe imzasız olduğu için Windows SmartScreen "Windows bilgisayarınızı korudu" diyebilir: **Ek bilgi → Yine de çalıştır**.
 
@@ -26,17 +27,27 @@ Artifact'lar 30 gün saklanır; daha eskiyse son çalıştırmadan indir ya da A
 - Overlay oyunun üstünde durur. Oyun **Windowed Fullscreen / Borderless** modunda olmalı; tam ekran (exclusive) modda overlay görünmez.
 - **⇄** düğmesi tıklama geçirgenliğini açar: fare tıklamaları overlay'den oyuna geçer. Kapatmak için tepsi menüsündeki "Tıklama geçirgen" seçeneğini kullan.
 - **Durum**: karakter, seviye, bölge, hedef build (oyunun en son yüklediği Build Planner dosyası) ve son olaylar.
+- **Eşya**: oyunda eşyanın üstüne gel, **Ctrl+C** yap (ayrıntılı modlar için Ctrl+Alt+C), sonra **Alt+D**'ye bas. Overlay eşyayı gösterir:
+  - **Build uyumu** (yapay zekasız): eşyanın gidebileceği slotun Build Planner hedefiyle karşılaştırması — aynı unique mi, aynı base mi, hedefteki modlardan hangilerini tutuyor ve değerleri hedefin üstünde mi altında mı.
+  - **Fiyat** (yapay zekasız): currency/rune/omen gibi yığılan eşyalar için poe.ninja; rare/unique/gem için resmi trade sitesinde tek arama (en ucuz 10 ilan, "Trade sitesinde aç" bağlantısı). Otomatik fiyat Ayarlar'dan kapatılabilir.
+  - **Companion yorumu**: yalnızca düğmeye bastığında (aşağıya bak).
+- **Companion yorumu — iki yol:**
+  - **Claude Desktop (API anahtarı gerekmez):** Ayarlar → **Claude Desktop'a bağla** → Claude Desktop'ta açılan pencerede **Install**. Sonra Claude sohbetinde "son eşyamı yorumla", "build'ime göre neyi geliştirmeliyim?" gibi sorular sor. Eklenti karakterini, hedef build'ini, yakaladığın eşyaları ve fiyatı uygulamadan alır; yorumu kendi Claude aboneliğin yapar. Uygulama açık olmalı. Eklenti araçları: `oyun_durumu`, `hedef_build`, `son_esya`, `esya_gecmisi`, `fiyat_sorgula`; hazır istem: `companion_yorumu`.
+  - **Uygulama içi (kendi API anahtarınla):** Ayarlar'a anahtarı gir; eşya sekmesinde **Companion yorumu al**. Varsayılan model Claude Opus 5.5 (yorum başı ~$0.04); Ayarlar'dan Sonnet 5.5 (~$0.02) ya da Haiku 5.5 (~$0.001) seçilebilir. Aylık tahmini harcama Ayarlar'da görünür. Model bir isteği reddederse sunucu tarafı yedek modele geçiş açıktır.
 - **Ne okuyorum?**: uygulamanın okuduğu her dosya, okuma durumu ve yaptığı ağ istekleri (GGG politikası gereği).
 - **Market**: "Yenile"ye bastığında poe.ninja'dan currency fiyatları ve trade2'den lig listesi gelir. Kendiliğinden istek atmaz.
-- **Ayarlar**: Client.txt yolu, Build Planner klasörü, lig, kısayol, opaklık, Claude API anahtarı.
+- **Ayarlar**: Client.txt yolu, Build Planner klasörü, lig, kısayollar, otomatik fiyat, opaklık, Claude Desktop köprüsü, model seçimi, Claude API anahtarı.
 
 ### Dosyaları otomatik bulma
 - **Client.txt**: Steam'in `libraryfolders.vdf` dosyasından tüm kütüphaneler (ör. `D:\SteamLibrary`) ve bağımsız kurulum (`Program Files (x86)\Grinding Gear Games\Path of Exile 2`) taranır. Bulunamazsa Ayarlar'dan tam yolu yaz.
 - **Build Planner**: Windows'un bildirdiği gerçek Belgeler klasörü kullanılır (OneDrive'a yönlendirilmiş `OneDrive\Belgeler` dahil) → `My Games\Path of Exile 2\BuildPlanner`. Ayrıca oyun bir build yüklediğinde logdaki yol da kullanılır.
 
 ### Gizlilik ve GGG kuralları
-- Oyun belleği okunmaz, oyuna tuş/makro gönderilmez. Tek global kısayol = tek aksiyon (göster/gizle).
-- Faz 0 panoyu ve ekranı **hiç** okumaz. Faz 1'de pano yalnızca sen eşya kısayoluna bastığında, basış başına bir kez okunacak.
+- Oyun belleği okunmaz, oyuna tuş/makro gönderilmez. Her kısayol tek aksiyon yapar: göster/gizle ya da panoyu bir kez okumak. Ctrl+C'yi oyunda sen yaparsın; uygulama oyuna tuş göndermez.
+- Pano yalnızca eşya kısayoluna bastığında, basış başına bir kez okunur. Ekran hiç okunmaz. "Ne okuyorum?" sekmesi okuma sayısını ve zamanını gösterir.
+- Claude Desktop köprüsü yalnızca `127.0.0.1`'de dinler ve `%APPDATA%\PoE2 Companion\bridge.json` içindeki rastgele anahtarla erişilir; tarayıcıdan gelen istekler reddedilir. Ayarlar'dan kapatılabilir.
+- Uygulama içi yorum için Claude API'ye yalnızca "Companion yorumu al"a bastığında, o eşyanın metni, build'in ilgili slotları, karakter seviyesi ve fiyat sonucu gönderilir.
+- Trade sitesi bir isteği reddederse (401/403) uygulama birkaç dakika trade sitesine istek atmaz.
 - Ayarlar `%APPDATA%\PoE2 Companion\settings.json` içinde durur. Claude API anahtarı Windows DPAPI (Electron `safeStorage`) ile şifrelenir; düz metin olarak hiçbir yerde saklanmaz ve repo'ya girmez.
 - Ağ isteklerinde tanımlanabilir bir User-Agent (`PoE2Companion/<sürüm>`) kullanılır; kişisel bilgi eklenmez (istersen Ayarlar'dan iletişim bilgisi ekleyebilirsin). `X-Rate-Limit-*` ve `Retry-After` başlıklarına uyulur, sonuçlar önbelleğe alınır.
 
@@ -60,11 +71,13 @@ npm run dev
 |---|---|
 | `src/core/clientlog` | Client.txt satır ayrıştırıcısı, tailer (sondan okur, eklemeleri izler), oyun durumu |
 | `src/core/buildplanner` | `.build` yükleyici (resmi şema, BOM, string/obje biçimleri) |
-| `src/core/item` | Pano eşya metni ayrıştırıcısı — **geçici** (sentetik örneklerle test edildi) |
-| `src/core/market` | poe.ninja ve trade2 istemcileri, rate limiter, önbellek |
+| `src/core/item` | Pano eşya metni ayrıştırıcısı — **geçici** (sentetik örneklerle test edildi) — ve kural tabanlı build uyumu (`fit.ts`) |
+| `src/core/market` | poe.ninja ve trade2 istemcileri (arama/fetch dahil), eşya fiyatlama, rate limiter, önbellek |
 | `src/core/paths` | Steam / Belgeler yolu tespiti |
 | `src/core/settings` | Ayar deposu + şifreli API anahtarı |
-| `src/core/ai` | Yapay zeka modül sınırı (Faz 1; şimdilik boş uygulama) |
+| `src/core/ai` | Ortak yorum bağlamı ve talimatı (`context.ts`), Claude API ile uygulama içi yorum (`claude.ts`) |
+| `src/core/bridge` | Claude Desktop eklentisi için yerel köprü (127.0.0.1 + anahtar) |
+| `src/mcp` | Claude Desktop eklentisi (MCP sunucusu + manifest); `npm run build:mcp` ile `out/poe2-companion.mcpb` üretir |
 | `src/main`, `src/preload`, `src/renderer` | Electron: overlay, tepsi, kısayol, IPC, arayüz |
 | `fixtures/` | Gerçek oyun verisi örnekleri (anonimleştirilmiş) ve kayıtlı API yanıtları |
 

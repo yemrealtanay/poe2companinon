@@ -1,6 +1,9 @@
 import { EventEmitter } from 'node:events';
-import { basename, join } from 'node:path';
-import { NullAdvisor, type Advisor } from '../core/ai/advisor';
+import { basename, dirname, join } from 'node:path';
+import { NO_KEY_HINT, type ItemReview } from '../core/ai/advisor';
+import { ClaudeReviewer, ReviewError } from '../core/ai/claude';
+import { buildContext, characterContext, reviewInput } from '../core/ai/context';
+import { BridgeServer, type BridgeHandlers } from '../core/bridge';
 import { buildAtLevel, listBuildFiles, loadBuildFile, type Build } from '../core/buildplanner';
 import {
   describeEvent,
@@ -11,13 +14,49 @@ import {
   type ClientLogEvent,
   type GameState,
 } from '../core/clientlog';
-import { buildUserAgent, HttpClient, PoeNinjaClient, Trade2Client, type FetchLike } from '../core/market';
+import { evaluateFit, looksLikeItemText, parseItemText, slotLabel, type ItemFit, type ParsedItem } from '../core/item';
+import {
+  buildUserAgent,
+  HttpClient,
+  HttpError,
+  ItemPriceService,
+  PoeNinjaClient,
+  RateLimitedError,
+  Trade2Client,
+  Trade2SearchClient,
+  type FetchLike,
+  type ItemPriceResult,
+} from '../core/market';
 import { SettingsStore, type SettingsPatch } from '../core/settings/store';
-import type { ActivityItem, AppSnapshot, BuildView, DetectedPaths, MarketView, ReadsInfo } from '../shared/ipc';
+import type {
+  ActivityItem,
+  AppSnapshot,
+  BuildView,
+  DetectedPaths,
+  ItemFitView,
+  ItemHistoryEntry,
+  ItemView,
+  MarketView,
+  ReadsInfo,
+  TaskState,
+} from '../shared/ipc';
 import { detectAll } from './probe';
 
 const MAX_ACTIVITY = 40;
+const MAX_ITEMS = 20;
 const MARKET_HOSTS = ['poe.ninja', 'www.pathofexile.com'];
+const AI_HOST = 'api.anthropic.com';
+
+interface CapturedItem {
+  id: number;
+  at: Date;
+  parsed: ParsedItem;
+  fit: ItemFit;
+  price: TaskState<ItemPriceResult>;
+  review: TaskState<ItemReview>;
+  pricing?: Promise<void>;
+  reviewing?: Promise<void>;
+}
 
 interface ControllerEvents {
   changed: [];
@@ -37,8 +76,16 @@ export class AppController extends EventEmitter<ControllerEvents> {
   private reads: ReadsInfo;
   private market: MarketView;
   private http: HttpClient;
-  private advisor: Advisor = new NullAdvisor();
+  private priceService!: ItemPriceService;
+  private items: CapturedItem[] = [];
+  private selectedItemId: number | undefined;
+  private nextItemId = 1;
+  private captureMessage: string | undefined;
+  private bridge: BridgeServer;
   hotkeyRegistered = false;
+  itemHotkeyRegistered = false;
+  /** Path of the bundled .mcpb, set by the Electron layer when it exists. */
+  extensionPath: string | undefined;
 
   constructor(
     readonly settings: SettingsStore,
@@ -51,10 +98,22 @@ export class AppController extends EventEmitter<ControllerEvents> {
       clientLog: { path: '', autoDetected: false, status: 'not-configured', bytesOffset: 0, linesSeen: 0, eventsSeen: 0 },
       buildPlanner: { dir: '', autoDetected: false, status: 'not-configured', fileCount: 0 },
       clipboard: {
-        status: 'off',
-        note: 'Faz 0 panoyu ve ekranı hiç okumaz. Faz 1: yalnızca sen eşya kısayoluna bastığında, basış başına bir kez.',
+        status: 'on-hotkey',
+        hotkey: '',
+        note: 'Pano yalnızca sen eşya kısayoluna bastığında, basış başına bir kez okunur. Uygulama oyuna hiçbir tuş göndermez: Ctrl+C’yi sen yaparsın. Ekran hiç okunmaz.',
+        reads: 0,
       },
+      bridge: { status: 'off', requests: 0 },
       network: { hosts: MARKET_HOSTS, userAgent: this.userAgent(), recent: [] },
+    };
+    this.bridge = new BridgeServer(this.bridgeHandlers(), {
+      infoFile: join(dirname(settings.filePath), 'bridge.json'),
+      version,
+    });
+    this.bridge.onRequest = () => {
+      this.reads.bridge.requests = this.bridge.requests;
+      this.reads.bridge.lastRequestAt = new Date().toLocaleTimeString();
+      this.emitThrottled();
     };
   }
 
@@ -75,7 +134,14 @@ export class AppController extends EventEmitter<ControllerEvents> {
         throw err;
       }
     };
-    return new HttpClient({ userAgent: this.userAgent(), fetch: logged, minIntervalMs: 1500 });
+    const http = new HttpClient({ userAgent: this.userAgent(), fetch: logged, minIntervalMs: 1500 });
+    const trade = new Trade2Client(http);
+    this.priceService = new ItemPriceService({
+      ninja: new PoeNinjaClient(http),
+      trade: new Trade2SearchClient(http),
+      stats: () => trade.stats(),
+    });
+    return http;
   }
 
   private logRequest(url: string, status: string, at: string): void {
@@ -86,12 +152,47 @@ export class AppController extends EventEmitter<ControllerEvents> {
   async start(): Promise<void> {
     await this.settings.load();
     this.market.league = this.settings.get().league;
+    this.reads.clipboard.hotkey = this.settings.get().overlay.itemHotkey;
+    this.updateHosts();
     await this.applySources();
+    await this.applyBridge();
   }
 
   stop(): void {
     this.tailer?.stop();
     this.tailer = null;
+    void this.bridge.stop();
+  }
+
+  private updateHosts(): void {
+    const hosts = [...MARKET_HOSTS];
+    if (this.settings.getPublic().hasApiKey) hosts.push(`${AI_HOST} (yalnızca “Companion yorumu al” ile)`);
+    this.reads.network.hosts = hosts;
+  }
+
+  /** Start or stop the local bridge for the Claude Desktop extension. */
+  async applyBridge(): Promise<void> {
+    const want = this.settings.get().mcpBridge;
+    const info = this.reads.bridge;
+    try {
+      if (want && !this.bridge.listening) {
+        await this.bridge.start();
+        info.status = 'listening';
+        info.message = undefined;
+      } else if (!want && this.bridge.listening) {
+        await this.bridge.stop();
+        info.status = 'off';
+      } else if (!want) {
+        info.status = 'off';
+      }
+    } catch (err) {
+      info.status = 'error';
+      info.message = (err as Error).message;
+    }
+    const address = this.bridge.address;
+    if (address && info.status === 'listening') info.address = address;
+    else delete info.address;
+    this.emit('changed');
   }
 
   /** (Re)start the log tailer and reload the build folder from current settings. */
@@ -236,7 +337,221 @@ export class AppController extends EventEmitter<ControllerEvents> {
       this.wantedBuild = undefined;
       await this.applySources();
     }
+    if (after.mcpBridge !== before.mcpBridge) await this.applyBridge();
+    this.reads.clipboard.hotkey = after.overlay.itemHotkey;
     this.emit('changed');
+  }
+
+  /** Called after the API key was set or cleared. */
+  apiKeyChanged(): void {
+    this.updateHosts();
+    this.emit('changed');
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* Items: one clipboard read per hotkey press, then fit and price.  */
+
+  /**
+   * Handle the clipboard text read by the item hotkey. Returns the item id, or
+   * undefined when the text is not an item. Never reads the clipboard itself.
+   */
+  captureItem(text: string): number | undefined {
+    const info = this.reads.clipboard;
+    info.reads++;
+    info.lastReadAt = new Date().toLocaleTimeString();
+    if (!text.trim()) {
+      info.lastResult = 'empty';
+      this.captureMessage = 'Pano boş. Önce oyunda eşyanın üstüne gelip Ctrl+C yap, sonra kısayola bas.';
+      this.emit('changed');
+      return undefined;
+    }
+    const id = this.addItem(text);
+    info.lastResult = id === undefined ? 'not-item' : 'item';
+    this.emit('changed');
+    return id;
+  }
+
+  private addItem(text: string): number | undefined {
+    const parsed = looksLikeItemText(text) ? parseItemText(text) : null;
+    if (!parsed) {
+      this.captureMessage = 'Panodaki metin bir PoE2 eşyası değil. Oyunda eşyanın üstündeyken Ctrl+C yap.';
+      return undefined;
+    }
+    this.captureMessage = undefined;
+    const same = this.items.find((i) => i.parsed.raw === parsed.raw);
+    if (same) {
+      this.selectedItemId = same.id;
+      return same.id;
+    }
+    const entry: CapturedItem = {
+      id: this.nextItemId++,
+      at: new Date(),
+      parsed,
+      fit: evaluateFit(parsed, this.build, this.state.level),
+      price: { status: 'idle' },
+      review: { status: 'idle' },
+    };
+    this.items = [entry, ...this.items].slice(0, MAX_ITEMS);
+    this.selectedItemId = entry.id;
+    if (this.settings.get().autoPrice) void this.priceItem(entry.id);
+    return entry.id;
+  }
+
+  selectItem(id: number): void {
+    if (this.items.some((i) => i.id === id)) this.selectedItemId = id;
+    this.emit('changed');
+  }
+
+  private findItem(id: number | 'latest' | undefined): CapturedItem | undefined {
+    if (id === undefined || id === 'latest') return this.items[0];
+    return this.items.find((i) => i.id === id);
+  }
+
+  /** One price lookup for an item (poe.ninja or one trade2 search + fetch). Concurrent calls share the request. */
+  priceItem(id: number): Promise<void> {
+    const entry = this.findItem(id);
+    if (!entry) return Promise.resolve();
+    if (entry.pricing) return entry.pricing;
+    entry.price = { status: 'loading' };
+    this.emit('changed');
+    entry.pricing = (async () => {
+      try {
+        const result = await this.priceService.price(entry.parsed, this.settings.get().league);
+        entry.price = { status: 'done', result, at: new Date().toLocaleTimeString() };
+      } catch (err) {
+        entry.price = { status: 'error', error: priceErrorMessage(err), at: new Date().toLocaleTimeString() };
+      } finally {
+        entry.pricing = undefined;
+        this.emit('changed');
+      }
+    })();
+    return entry.pricing;
+  }
+
+  /** In-overlay companion review with the user's API key. Runs only on the user's click. */
+  reviewItem(id: number): Promise<void> {
+    const entry = this.findItem(id);
+    if (!entry) return Promise.resolve();
+    if (entry.reviewing) return entry.reviewing;
+    const key = this.settings.getApiKey();
+    if (!key) {
+      entry.review = { status: 'error', error: NO_KEY_HINT };
+      this.emit('changed');
+      return Promise.resolve();
+    }
+    entry.review = { status: 'loading' };
+    this.emit('changed');
+    entry.reviewing = (async () => {
+      try {
+        if (entry.price.status === 'idle' || entry.pricing) await this.priceItem(entry.id);
+        const { model, effort } = this.settings.get().ai;
+        const review = await ClaudeReviewer.fromApiKey(key).reviewItem(this.reviewInputFor(entry), { model, effort });
+        await this.settings.addAiUsage({ usd: review.usage.usd, inputTokens: review.usage.inputTokens, outputTokens: review.usage.outputTokens });
+        entry.review = { status: 'done', result: review, at: new Date().toLocaleTimeString() };
+      } catch (err) {
+        const usage = (err as { usage?: { usd: number; inputTokens: number; outputTokens: number } }).usage;
+        if (usage) await this.settings.addAiUsage(usage);
+        entry.review = { status: 'error', error: err instanceof ReviewError ? err.message : `Hata: ${(err as Error).message}` };
+      } finally {
+        entry.reviewing = undefined;
+        this.emit('changed');
+      }
+    })();
+    return entry.reviewing;
+  }
+
+  private reviewInputFor(entry: CapturedItem) {
+    const p = entry.price;
+    const args: Parameters<typeof reviewInput>[0] = {
+      league: this.settings.get().league,
+      state: this.state,
+      item: entry.parsed,
+      capturedAt: entry.at,
+      fit: evaluateFit(entry.parsed, this.build, this.state.level),
+    };
+    if (this.build) args.build = this.build;
+    if (this.buildFile) args.buildFile = this.buildFile;
+    if (p.status === 'done' && p.result) args.price = p.result;
+    else if (p.status === 'error') args.price = { kind: 'error', message: p.error ?? '' };
+    return reviewInput(args);
+  }
+
+  private bridgeHandlers(): BridgeHandlers {
+    return {
+      state: () => {
+        const latest = this.items[0];
+        return {
+          app: { version: this.version, league: this.settings.get().league },
+          character: characterContext(this.state),
+          build: this.build
+            ? { name: this.build.name, ascendancy: this.build.ascendancy, file: this.buildFile }
+            : { loaded: false, message: this.buildError ?? 'Hedef build yüklü değil. Oyunda Build Planner’dan bir build seç.' },
+          items: { count: this.items.length, latest: latest ? { id: latest.id, name: latest.parsed.name } : null },
+        };
+      },
+      build: () =>
+        this.build
+          ? buildContext(this.build, this.state.level, this.buildFile)
+          : { loaded: false, message: this.buildError ?? 'Hedef build yüklü değil. Oyunda Build Planner’dan bir build seç.' },
+      items: () => this.items.map((i) => ({ id: i.id, name: i.parsed.name, rarity: i.parsed.rarity, capturedAt: i.at.toISOString() })),
+      item: (id) => {
+        const entry = this.findItem(id);
+        if (!entry) return undefined;
+        return { id: entry.id, priceStatus: entry.price.status, ...this.reviewInputFor(entry) };
+      },
+      price: async ({ id, text }) => {
+        let target = id;
+        if (text) {
+          target = this.addItem(text);
+          this.emit('changed');
+          if (target === undefined) return { kind: 'unpriced', reason: 'Metin bir PoE2 eşyası değil.' };
+        }
+        const entry = this.findItem(target);
+        if (!entry) return { kind: 'unpriced', reason: 'Henüz yakalanmış eşya yok.' };
+        if (entry.price.status !== 'done') await this.priceItem(entry.id);
+        return entry.price.status === 'done' ? entry.price.result : { kind: 'error', message: entry.price.error };
+      },
+    };
+  }
+
+  private itemView(entry: CapturedItem): ItemView {
+    const p = entry.parsed;
+    const fit = evaluateFit(p, this.build, this.state.level);
+    const fitView: ItemFitView = { verdict: fit.verdict, summary: fit.summary, matches: [], missing: [] };
+    if (fit.best) {
+      fitView.slot = fit.best.inventoryId;
+      fitView.slotLabel = slotLabel(fit.best.inventoryId);
+      const target = fit.best.uniqueName ?? fit.best.base;
+      if (target) fitView.target = target;
+      fitView.sameBase = fit.best.sameBase;
+      fitView.matches = fit.best.matches;
+      fitView.missing = fit.best.missing;
+    }
+    const view: ItemView = {
+      id: entry.id,
+      capturedAt: entry.at.toLocaleTimeString(),
+      name: p.name ?? p.base ?? '?',
+      corrupted: p.corrupted,
+      unidentified: p.unidentified,
+      advanced: p.advanced,
+      mods: [...p.implicitMods, ...p.runeMods, ...p.enchantMods, ...p.explicitMods].map((m) => ({ text: m.text, source: m.source, flags: m.flags })),
+      fit: fitView,
+      price: structuredClone(entry.price) as ItemView['price'],
+      review: { status: entry.review.status },
+    };
+    if (p.base && p.base !== view.name) view.base = p.base;
+    if (p.itemClass) view.itemClass = p.itemClass;
+    if (p.rarity) view.rarity = p.rarity;
+    if (p.itemLevel !== undefined) view.itemLevel = p.itemLevel;
+    if (p.quality !== undefined) view.quality = p.quality;
+    const r = entry.review;
+    if (r.error) view.review.error = r.error;
+    if (r.at) view.review.at = r.at;
+    if (r.result) {
+      const { usage, ...rest } = r.result;
+      view.review.result = { ...rest, costUsd: usage.usd };
+    }
+    return view;
   }
 
   async detectPaths(): Promise<DetectedPaths> {
@@ -289,12 +604,17 @@ export class AppController extends EventEmitter<ControllerEvents> {
     const snap: AppSnapshot = {
       version: this.version,
       hotkeyRegistered: this.hotkeyRegistered,
+      itemHotkeyRegistered: this.itemHotkeyRegistered,
       settings: {
         clientLogPath: pub.clientLogPath,
         buildPlannerDir: pub.buildPlannerDir,
         league: pub.league,
         overlay: pub.overlay,
         networkContact: pub.networkContact,
+        autoPrice: pub.autoPrice,
+        ai: pub.ai,
+        aiUsage: pub.aiUsage,
+        mcpBridge: pub.mcpBridge,
         hasApiKey: pub.hasApiKey,
         secretStorageAvailable: pub.secretStorageAvailable,
       },
@@ -312,11 +632,36 @@ export class AppController extends EventEmitter<ControllerEvents> {
       activity: this.activity,
       reads: structuredClone(this.reads),
       market: structuredClone(this.market),
-      aiAvailable: this.advisor.available,
+      aiAvailable: pub.hasApiKey,
+      itemHistory: this.items.map(
+        (i): ItemHistoryEntry => ({
+          id: i.id,
+          name: i.parsed.name ?? i.parsed.base ?? '?',
+          capturedAt: i.at.toLocaleTimeString(),
+          ...(i.parsed.rarity !== undefined && { rarity: i.parsed.rarity }),
+        }),
+      ),
+      claudeExtension: { available: Boolean(this.extensionPath), ...(this.extensionPath && { path: this.extensionPath }) },
     };
+    const selected = this.findItem(this.selectedItemId) ?? this.items[0];
+    if (selected) snap.item = this.itemView(selected);
+    if (this.captureMessage) snap.captureMessage = this.captureMessage;
     const bv = this.buildView();
     if (bv) snap.build = bv;
     if (this.buildError) snap.buildError = this.buildError;
     return snap;
   }
+}
+
+function priceErrorMessage(err: unknown): string {
+  if (err instanceof RateLimitedError) {
+    const sec = Math.ceil(err.retryAfterSec);
+    return `Trade sitesi hız sınırı: ${sec} sn sonra tekrar dene.`;
+  }
+  if (err instanceof HttpError) {
+    if (err.status === 403) return 'Trade sitesi isteği reddetti (403).';
+    if (err.status === 400) return 'Trade sitesi aramayı kabul etmedi (400); eşya metni beklenmedik olabilir.';
+    return `Fiyat kaynağı hata verdi (${err.status}).`;
+  }
+  return `Fiyat alınamadı: ${(err as Error).message}`;
 }

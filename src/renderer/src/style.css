@@ -23,7 +23,8 @@ html, body { margin: 0; height: 100%; background: transparent; overflow: hidden;
   background: rgba(0, 0, 0, 0.35); -webkit-app-region: drag; user-select: none;
 }
 #titlebar button { -webkit-app-region: no-drag; }
-.brand { font-weight: 600; color: var(--accent); }
+.brand { font-weight: 600; color: var(--accent); white-space: nowrap; }
+#hotkey-hint { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .spacer { flex: 1; }
 .muted { color: var(--muted); font-size: 11px; }
 button {
@@ -62,3 +63,29 @@ input[type='text'], input[type='password'], select {
 table { width: 100%; border-collapse: collapse; }
 td { padding: 2px 4px; border-bottom: 1px solid #2f2833; }
 td.num { text-align: right; font-variant-numeric: tabular-nums; }
+dd { word-break: normal; overflow-wrap: anywhere; }
+button.primary { background: var(--accent); color: #111; border-color: var(--accent); font-weight: 600; }
+button:disabled { opacity: 0.5; cursor: default; }
+label.check { display: flex; gap: 6px; align-items: center; color: var(--text); }
+.badge { display: inline-block; padding: 0 6px; border-radius: 3px; font-size: 11px; font-weight: 600; margin-right: 4px; }
+.badge-good { background: rgba(127, 191, 106, 0.2); color: var(--ok); }
+.badge-mid { background: rgba(224, 178, 74, 0.2); color: var(--warn); }
+.badge-bad { background: rgba(217, 101, 75, 0.2); color: var(--bad); }
+.badge-none { background: #2f2833; color: var(--muted); }
+.up { color: var(--ok); }
+.down { color: var(--bad); }
+.item-head h2 { margin: 0; font-size: 15px; }
+.rarity-unique { color: #c8823c; }
+.rarity-rare { color: #e8d96a; }
+.rarity-magic { color: #8a8fff; }
+.rarity-currency { color: #b8a77a; }
+.rarity-gem { color: #3fb8a8; }
+ul.mods { margin-top: 6px; padding-left: 0; list-style: none; }
+ul.mods li { margin: 1px 0; color: #9db4ff; }
+ul.mods li.mod-implicit, ul.mods li.mod-enchant { color: #b0c4de; }
+ul.mods li.mod-rune { color: #d6b87a; }
+details { margin-top: 4px; }
+summary { cursor: pointer; color: var(--muted); font-size: 11px; }
+.history { display: flex; flex-wrap: wrap; gap: 4px; }
+.history button { font-size: 11px; padding: 2px 6px; }
+.review { border-left: 2px solid var(--accent); padding-left: 8px; margin-bottom: 6px; }

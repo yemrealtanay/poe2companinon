@@ -28,6 +28,8 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
+      - name: Build Claude Desktop extension (.mcpb)
+        run: npm run build:mcp
 
   windows:
     name: Windows build (portable + installer)
@@ -58,5 +60,12 @@ jobs:
         with:
           name: PoE2-Companion-Setup
           path: release/PoE2-Companion-Setup-*.exe
+          if-no-files-found: error
+          retention-days: 30
+      - name: Upload Claude Desktop extension
+        uses: actions/upload-artifact@v7
+        with:
+          name: PoE2-Companion-Claude-Desktop-Extension
+          path: out/poe2-companion.mcpb
           if-no-files-found: error
           retention-days: 30

@@ -14,6 +14,11 @@ export const IPC = {
   hideOverlay: 'overlay:hide',
   refreshMarket: 'market:refresh',
   openExternal: 'app:open-external',
+  selectItem: 'item:select',
+  priceItem: 'item:price',
+  reviewItem: 'item:review',
+  installClaudeExtension: 'mcp:install-extension',
+  showItem: 'item:show',
 } as const;
 
 export interface ActivityItem {
@@ -42,8 +47,23 @@ export interface ReadsInfo {
     fileCount: number;
     activeBuildFile?: string;
   };
-  /** Faz 0 never reads the clipboard or the screen. */
-  clipboard: { status: 'off'; note: string };
+  /** The clipboard is read only when the user presses the item hotkey, once per press. */
+  clipboard: {
+    status: 'on-hotkey' | 'off';
+    hotkey: string;
+    note: string;
+    reads: number;
+    lastReadAt?: string;
+    lastResult?: 'item' | 'not-item' | 'empty';
+  };
+  /** Local bridge for the Claude Desktop extension. */
+  bridge: {
+    status: 'off' | 'listening' | 'error';
+    address?: string;
+    requests: number;
+    lastRequestAt?: string;
+    message?: string;
+  };
   network: {
     hosts: string[];
     userAgent: string;
@@ -80,19 +100,108 @@ export interface MarketView {
   currencies: { id: string; name: string; value: number; primary: string; exalted?: number }[];
 }
 
+export type AiModelId = 'claude-opus-5-5' | 'claude-sonnet-5-5' | 'claude-haiku-5-5';
+export type AiEffortId = 'low' | 'medium' | 'high';
+
 export interface PublicSettingsView {
   clientLogPath: string;
   buildPlannerDir: string;
   league: string;
-  overlay: { hotkey: string; clickThrough: boolean; opacity: number };
+  overlay: { hotkey: string; itemHotkey: string; clickThrough: boolean; opacity: number };
   networkContact: string;
+  autoPrice: boolean;
+  ai: { model: AiModelId; effort: AiEffortId };
+  aiUsage: { month: string; usd: number; calls: number; inputTokens: number; outputTokens: number };
+  mcpBridge: boolean;
   hasApiKey: boolean;
   secretStorageAvailable: boolean;
+}
+
+export type FitVerdictView = 'no-build' | 'no-slot' | 'same-unique' | 'strong' | 'partial' | 'weak';
+
+export interface ItemFitView {
+  verdict: FitVerdictView;
+  summary: string;
+  slot?: string;
+  slotLabel?: string;
+  target?: string;
+  sameBase?: boolean;
+  matches: { target: string; item: string; delta?: number }[];
+  missing: string[];
+}
+
+export type ItemPriceView =
+  | {
+      kind: 'ninja';
+      name: string;
+      overview: string;
+      divine: number;
+      exalted?: number;
+      chaos?: number;
+      stackDivine?: number;
+      change7d?: number;
+      volume?: number;
+    }
+  | {
+      kind: 'trade';
+      url: string;
+      total: number;
+      listings: { amount: number; currency: string; divine?: number; indexed?: string }[];
+      minDivine?: number;
+      medianDivine?: number;
+      exaltedPerDivine?: number;
+      searched: string[];
+      unmatched: string[];
+    }
+  | { kind: 'unpriced'; reason: string };
+
+export interface ItemReviewView {
+  verdict: 'keep' | 'sell' | 'craft' | 'use' | 'vendor';
+  headline: string;
+  reasons: string[];
+  buildFit: string;
+  priceNote: string;
+  craftHint?: string;
+  model: string;
+  costUsd: number;
+}
+
+export interface TaskState<T> {
+  status: 'idle' | 'loading' | 'done' | 'error';
+  result?: T;
+  error?: string;
+  at?: string;
+}
+
+export interface ItemView {
+  id: number;
+  capturedAt: string;
+  name: string;
+  base?: string;
+  itemClass?: string;
+  rarity?: string;
+  itemLevel?: number;
+  quality?: number;
+  corrupted: boolean;
+  unidentified: boolean;
+  advanced: boolean;
+  mods: { text: string; source: string; flags: string[] }[];
+  fit: ItemFitView;
+  price: TaskState<ItemPriceView>;
+  review: TaskState<ItemReviewView>;
+}
+
+export interface ItemHistoryEntry {
+  id: number;
+  name: string;
+  rarity?: string;
+  capturedAt: string;
 }
 
 export interface AppSnapshot {
   version: string;
   hotkeyRegistered: boolean;
+  itemHotkeyRegistered: boolean;
   settings: PublicSettingsView;
   state: GameStateView;
   activity: ActivityItem[];
@@ -101,6 +210,12 @@ export interface AppSnapshot {
   reads: ReadsInfo;
   market: MarketView;
   aiAvailable: boolean;
+  /** The selected (by default the latest) captured item. */
+  item?: ItemView;
+  itemHistory: ItemHistoryEntry[];
+  /** Last capture problem, e.g. clipboard was not item text. */
+  captureMessage?: string;
+  claudeExtension: { available: boolean; path?: string };
 }
 
 export interface SettingsPatchView {
@@ -108,6 +223,9 @@ export interface SettingsPatchView {
   buildPlannerDir?: string;
   league?: string;
   networkContact?: string;
+  autoPrice?: boolean;
+  mcpBridge?: boolean;
+  ai?: Partial<PublicSettingsView['ai']>;
   overlay?: Partial<PublicSettingsView['overlay']>;
 }
 
@@ -128,4 +246,10 @@ export interface CompanionApi {
   hideOverlay(): Promise<void>;
   refreshMarket(): Promise<void>;
   openExternal(url: string): Promise<void>;
+  selectItem(id: number): Promise<void>;
+  priceItem(id: number): Promise<void>;
+  reviewItem(id: number): Promise<void>;
+  installClaudeExtension(): Promise<{ ok: boolean; message: string }>;
+  /** Fired when the item hotkey captured something: the overlay switches to the item tab. */
+  onShowItem(cb: () => void): () => void;
 }

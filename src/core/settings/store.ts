@@ -13,20 +13,48 @@ export interface Settings {
   overlay: {
     /** Global hotkey (Electron accelerator) that shows/hides the overlay. */
     hotkey: string;
+    /** Global hotkey that reads the clipboard once (after the user's own Ctrl+C in game) and opens the item panel. */
+    itemHotkey: string;
     clickThrough: boolean;
     opacity: number;
   };
+  /** Look up the price right after an item is captured (one poe.ninja or trade2 lookup per press). */
+  autoPrice: boolean;
+  /** Optional in-overlay companion review (Claude API, user's own key). Called only on explicit request. */
+  ai: {
+    model: AiModel;
+    effort: AiEffort;
+  };
+  /** Running total of this month's API spend, estimated from token usage. */
+  aiUsage: AiUsage;
+  /** Local bridge for the Claude Desktop extension (127.0.0.1 only, token protected). */
+  mcpBridge: boolean;
   /** Optional contact added to the User-Agent of market requests (GGG asks for one). Empty by default. */
   networkContact: string;
   /** Claude API key encrypted with Electron safeStorage (base64). Never stored in plain text. */
   apiKeyEncrypted?: string;
 }
 
+export const AI_MODELS = ['claude-opus-5-5', 'claude-sonnet-5-5', 'claude-haiku-5-5'] as const;
+export type AiModel = (typeof AI_MODELS)[number];
+export const AI_EFFORTS = ['low', 'medium', 'high'] as const;
+export type AiEffort = (typeof AI_EFFORTS)[number];
+
+export interface AiUsage {
+  /** `YYYY-MM` the totals belong to; totals reset when the month changes. */
+  month: string;
+  usd: number;
+  calls: number;
+  inputTokens: number;
+  outputTokens: number;
+}
+
 /** What the renderer may see: no secret material at all. */
 export type PublicSettings = Omit<Settings, 'apiKeyEncrypted'> & { hasApiKey: boolean; secretStorageAvailable: boolean };
 
-export type SettingsPatch = Partial<Omit<Settings, 'version' | 'apiKeyEncrypted' | 'overlay'>> & {
+export type SettingsPatch = Partial<Omit<Settings, 'version' | 'apiKeyEncrypted' | 'overlay' | 'ai' | 'aiUsage'>> & {
   overlay?: Partial<Settings['overlay']>;
+  ai?: Partial<Settings['ai']>;
 };
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -34,8 +62,12 @@ export const DEFAULT_SETTINGS: Settings = {
   clientLogPath: '',
   buildPlannerDir: '',
   league: 'Standard',
-  overlay: { hotkey: 'CommandOrControl+Shift+Space', clickThrough: false, opacity: 0.92 },
+  overlay: { hotkey: 'CommandOrControl+Shift+Space', itemHotkey: 'Alt+D', clickThrough: false, opacity: 0.92 },
   networkContact: '',
+  autoPrice: true,
+  ai: { model: 'claude-opus-5-5', effort: 'medium' },
+  aiUsage: { month: '', usd: 0, calls: 0, inputTokens: 0, outputTokens: 0 },
+  mcpBridge: true,
 };
 
 /** Encryption backend: Electron safeStorage in the app, a fake in tests. */
@@ -57,15 +89,36 @@ function merge(base: Settings, raw: unknown): Settings {
   const s: Settings = {
     ...base,
     overlay: { ...base.overlay },
+    ai: { ...base.ai },
+    aiUsage: { ...base.aiUsage },
   };
   if (typeof r.clientLogPath === 'string') s.clientLogPath = r.clientLogPath;
   if (typeof r.buildPlannerDir === 'string') s.buildPlannerDir = r.buildPlannerDir;
   if (typeof r.league === 'string' && r.league) s.league = r.league;
   if (typeof r.networkContact === 'string') s.networkContact = r.networkContact;
   if (typeof r.apiKeyEncrypted === 'string' && r.apiKeyEncrypted) s.apiKeyEncrypted = r.apiKeyEncrypted;
+  if (typeof r.autoPrice === 'boolean') s.autoPrice = r.autoPrice;
+  if (typeof r.mcpBridge === 'boolean') s.mcpBridge = r.mcpBridge;
+  const ai = r.ai as Partial<Settings['ai']> | undefined;
+  if (ai && typeof ai === 'object') {
+    if ((AI_MODELS as readonly string[]).includes(ai.model as string)) s.ai.model = ai.model as AiModel;
+    if ((AI_EFFORTS as readonly string[]).includes(ai.effort as string)) s.ai.effort = ai.effort as AiEffort;
+  }
+  const u = r.aiUsage as Partial<AiUsage> | undefined;
+  if (u && typeof u === 'object' && typeof u.month === 'string') {
+    const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) && v >= 0 ? v : 0);
+    s.aiUsage = {
+      month: u.month,
+      usd: num(u.usd),
+      calls: num(u.calls),
+      inputTokens: num(u.inputTokens),
+      outputTokens: num(u.outputTokens),
+    };
+  }
   const o = r.overlay as Partial<Settings['overlay']> | undefined;
   if (o && typeof o === 'object') {
     if (typeof o.hotkey === 'string' && o.hotkey) s.overlay.hotkey = o.hotkey;
+    if (typeof o.itemHotkey === 'string' && o.itemHotkey) s.overlay.itemHotkey = o.itemHotkey;
     if (typeof o.clickThrough === 'boolean') s.overlay.clickThrough = o.clickThrough;
     if (typeof o.opacity === 'number' && o.opacity >= 0.2 && o.opacity <= 1) s.overlay.opacity = o.opacity;
   }
@@ -104,11 +157,28 @@ export class SettingsStore {
       ...this.current,
       ...patch,
       apiKeyEncrypted: this.current.apiKeyEncrypted,
+      aiUsage: this.current.aiUsage,
       overlay: { ...this.current.overlay, ...(patch.overlay ?? {}) },
+      ai: { ...this.current.ai, ...(patch.ai ?? {}) },
     });
     this.current = next;
     await this.save();
     return this.get();
+  }
+
+  /** Add one API call's cost to this month's totals (resets when the month changes). */
+  async addAiUsage(add: { usd: number; inputTokens: number; outputTokens: number }, now = new Date()): Promise<AiUsage> {
+    const month = now.toISOString().slice(0, 7);
+    const u = this.current.aiUsage.month === month ? this.current.aiUsage : { month, usd: 0, calls: 0, inputTokens: 0, outputTokens: 0 };
+    this.current.aiUsage = {
+      month,
+      usd: u.usd + add.usd,
+      calls: u.calls + 1,
+      inputTokens: u.inputTokens + add.inputTokens,
+      outputTokens: u.outputTokens + add.outputTokens,
+    };
+    await this.save();
+    return { ...this.current.aiUsage };
   }
 
   async setApiKey(key: string): Promise<void> {
