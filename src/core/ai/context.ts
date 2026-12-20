@@ -3,7 +3,9 @@ import { buildAtLevel } from '../buildplanner/loader';
 import type { GameState } from '../clientlog/state';
 import { slotLabel, slotTarget, slotsForItemClass, type ItemFit } from '../item/fit';
 import type { ParsedItem } from '../item/types';
+import type { ItemComparison } from '../item/compare';
 import type { ItemPriceResult } from '../market/itemPrice';
+import type { ProfileContext } from '../profile/context';
 
 /**
  * Plain-JSON context shared by the Claude Desktop extension (MCP tools) and the
@@ -130,6 +132,10 @@ export interface ReviewInput {
   build?: BuildContext;
   item: ItemContext;
   fit: FitContext;
+  /** What the player wears in the slots this item can go in, compared rule by rule. */
+  vsEquipped?: ItemComparison[];
+  /** The player's goals, budget, playstyle and open advice. */
+  player?: Omit<ProfileContext, 'recentAdvice' | 'updatedAt' | 'updatedBy'>;
   price?: ItemPriceResult | { kind: 'error'; message: string };
 }
 
@@ -143,6 +149,8 @@ export function reviewInput(args: {
   capturedAt: Date;
   fit: ItemFit;
   price?: ReviewInput['price'];
+  vsEquipped?: ItemComparison[];
+  player?: ProfileContext;
 }): ReviewInput {
   const input: ReviewInput = {
     league: args.league,
@@ -154,6 +162,11 @@ export function reviewInput(args: {
     const slots = slotsForItemClass(args.item.itemClass);
     input.build = buildContext(args.build, args.state.level, args.buildFile, slots.length ? slots : undefined);
   }
+  if (args.vsEquipped?.length) input.vsEquipped = args.vsEquipped;
+  if (args.player) {
+    const { recentAdvice: _r, updatedAt: _u, updatedBy: _b, ...player } = args.player;
+    input.player = player;
+  }
   if (args.price) input.price = args.price;
   return input;
 }
@@ -163,10 +176,12 @@ export function reviewInput(args: {
  * the in-overlay review so both answer the same way.
  */
 export const REVIEW_INSTRUCTIONS = `Sen Path of Exile 2 oynayan birinin yol arkadaşısın. Oyuncu bir eşyayı oyunda kopyaladı ve senden yorum istiyor.
-Elindeki veriler: karakter (Client.txt'den), hedef build (oyunun Build Planner dosyasından), eşyanın oyundan kopyalanan metni, kural tabanlı build uyum özeti ve fiyat verisi (poe.ninja ya da resmi trade sitesi).
+Elindeki veriler: karakter (Client.txt'den), hedef build (oyunun Build Planner dosyasından), eşyanın oyundan kopyalanan metni, kural tabanlı build uyum özeti, fiyat verisi (poe.ninja ya da resmi trade sitesi) ve varsa oyuncu profili (hedefleri, bütçesi, oyun tarzı, açık öneriler) ile o slotta şu an giydiği eşyayla kural tabanlı kıyas (vsEquipped).
 
 Şunları yap:
 - Eşyanın bu build için değerini değerlendir: hangi slota gider, hedefteki modlardan hangilerini karşılıyor, neyi eksik; karakterin mevcut seviyesine göre kullanılabilir mi.
+- Giyili eşya biliniyorsa asıl soruyu cevapla: şu an giydiğinden daha iyi mi? Kural tabanlı kıyas statları tek tek sayar, birbirine karşı tartmaz (life mı direnç mi); o tartıyı sen yap, direnç açığını ve oyuncunun hedefini hesaba kat.
+- Oyuncunun hedefi ve bütçesi biliniyorsa öneriyi ona göre ver (ör. boss hedefleyen biri için savunma, ekonomi odaklı biri için satış değeri).
 - Fiyat verisini yorumla. İlan sayısı azsa ya da aranan modlar eksik eşleştiyse fiyatın güvenilmez olduğunu söyle. Veri yoksa fiyat uydurma.
 - Tek bir öneri ver: tut ve kullan (use), sakla (keep), sat (sell), craft'la geliştir (craft) ya da vendorla (vendor). Craft öneriyorsan somut ilk adımı yaz.
 - Türkçe, kısa ve net yaz; oyun terimlerini (mod, base, corrupted, divine, exalted) İngilizce bırak.

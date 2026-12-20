@@ -32,9 +32,31 @@ describe('Claude Desktop extension (MCP server)', () => {
     const tools = (await client.listTools()).tools.map((t) => t.name).sort();
     expect(tools).toEqual(MCP_TOOLS.map((t) => t.name).sort());
     const prompts = (await client.listPrompts()).prompts.map((p) => p.name);
-    expect(prompts).toEqual(['companion_yorumu']);
+    expect(prompts.sort()).toEqual(['build_danismani', 'companion_yorumu']);
     const prompt = await client.getPrompt({ name: 'companion_yorumu' });
     expect(JSON.stringify(prompt.messages)).toContain('son_esya');
+    const advisor = await client.getPrompt({ name: 'build_danismani' });
+    expect(JSON.stringify(advisor.messages)).toContain('oyuncu_profili');
+    expect(client.getInstructions()).toMatch(/oyuncu_profili/);
+  });
+
+  it('maps profile, equipment and advice tools to bridge calls', async () => {
+    const bridge = new FakeBridge();
+    const client = await connect(bridge);
+    await client.callTool({ name: 'oyuncu_profili', arguments: {} });
+    await client.callTool({ name: 'ekipmanim', arguments: {} });
+    await client.callTool({ name: 'profil_guncelle', arguments: { hedefler: ['Arbiter kes'], odak: 'bossing', butce: null } });
+    await client.callTool({ name: 'oneri_kaydet', arguments: { metin: 'Yüzük 2’yi fire res’li biriyle değiştir', slot: 'Ring2' } });
+    await client.callTool({ name: 'oneri_guncelle', arguments: { id: 4, durum: 'reddedildi', sonuc: 'bütçe yok' } });
+    expect(bridge.calls).toEqual([
+      { method: 'GET', path: '/v1/profile', body: undefined },
+      { method: 'GET', path: '/v1/equipment', body: undefined },
+      { method: 'POST', path: '/v1/profile', body: { goals: ['Arbiter kes'], focus: 'bossing', budget: null } },
+      { method: 'POST', path: '/v1/advice', body: { text: 'Yüzük 2’yi fire res’li biriyle değiştir', slot: 'Ring2' } },
+      { method: 'POST', path: '/v1/advice/4', body: { status: 'rejected', outcome: 'bütçe yok' } },
+    ]);
+    const bad = await client.callTool({ name: 'oneri_guncelle', arguments: { id: 4, durum: 'bitti' } });
+    expect(bad.isError).toBe(true);
   });
 
   it('maps tools to bridge calls', async () => {

@@ -8,6 +8,7 @@ import { BridgeClient, BridgeServer, BridgeUnavailableError, bridgeFileCandidate
 let dir: string;
 let server: BridgeServer;
 const priced: unknown[] = [];
+const writes: unknown[] = [];
 const handlers: BridgeHandlers = {
   state: () => ({ character: { name: 'Tester', level: 85 } }),
   build: () => ({ name: 'Test build' }),
@@ -16,6 +17,20 @@ const handlers: BridgeHandlers = {
   price: async (args) => {
     priced.push(args);
     return { kind: 'unpriced', reason: 'test' };
+  },
+  profile: () => ({ character: 'Tester', goals: [] }),
+  equipment: () => ({ slots: [] }),
+  updateProfile: async (patch) => {
+    writes.push(['profile', patch]);
+    return { ok: true };
+  },
+  addAdvice: async (args) => {
+    writes.push(['advice', args]);
+    return { id: 1 };
+  },
+  setAdvice: async (args) => {
+    writes.push(['status', args]);
+    return { ok: true };
   },
 };
 
@@ -57,6 +72,24 @@ describe('local bridge', () => {
     await server.stop();
     expect(existsSync(join(dir, 'bridge.json'))).toBe(false);
     await expect(client.request('GET', '/v1/state')).rejects.toBeInstanceOf(BridgeUnavailableError);
+  });
+
+  it('routes profile, equipment and advice, and validates write bodies', async () => {
+    await server.start();
+    const client = new BridgeClient([join(dir, 'bridge.json')]);
+    expect(await client.request('GET', '/v1/profile')).toMatchObject({ character: 'Tester' });
+    expect(await client.request('GET', '/v1/equipment')).toEqual({ slots: [] });
+    await client.request('POST', '/v1/profile', { goals: ['x'] });
+    await client.request('POST', '/v1/advice', { text: 'öneri', slot: 'Ring1' });
+    await client.request('POST', '/v1/advice/3', { status: 'done', outcome: 'tamam' });
+    expect(writes).toEqual([
+      ['profile', { goals: ['x'] }],
+      ['advice', { text: 'öneri', slot: 'Ring1' }],
+      ['status', { id: 3, status: 'done', outcome: 'tamam' }],
+    ]);
+    await expect(client.request('POST', '/v1/advice', { text: '  ' })).rejects.toThrow(/400/);
+    await expect(client.request('POST', '/v1/advice/3', {})).rejects.toThrow(/400/);
+    await expect(client.request('POST', '/v1/profile', ['x'])).rejects.toThrow(/400/);
   });
 
   it('refuses requests without the token, from browsers, or with a foreign Host', async () => {

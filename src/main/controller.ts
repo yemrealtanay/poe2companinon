@@ -3,7 +3,7 @@ import { basename, dirname, join } from 'node:path';
 import { NO_KEY_HINT, type ItemReview } from '../core/ai/advisor';
 import { ClaudeReviewer, ReviewError } from '../core/ai/claude';
 import { buildContext, characterContext, reviewInput } from '../core/ai/context';
-import { BridgeServer, type BridgeHandlers } from '../core/bridge';
+import { BridgeHttpError, BridgeServer, type BridgeHandlers } from '../core/bridge';
 import { buildAtLevel, listBuildFiles, loadBuildFile, type Build } from '../core/buildplanner';
 import {
   describeEvent,
@@ -14,7 +14,16 @@ import {
   type ClientLogEvent,
   type GameState,
 } from '../core/clientlog';
-import { evaluateFit, looksLikeItemText, parseItemText, slotLabel, type ItemFit, type ParsedItem } from '../core/item';
+import {
+  evaluateFit,
+  looksLikeItemText,
+  parseItemText,
+  slotLabel,
+  slotsForItemClass,
+  type ItemComparison,
+  type ItemFit,
+  type ParsedItem,
+} from '../core/item';
 import {
   buildUserAgent,
   HttpClient,
@@ -27,16 +36,38 @@ import {
   type FetchLike,
   type ItemPriceResult,
 } from '../core/market';
+import {
+  ADVICE_STATUSES,
+  addAdvice,
+  applyProfilePatch,
+  compareWithProfile,
+  defaultSlot,
+  emptyProfile,
+  equip,
+  equipmentContext,
+  FOCUS_VALUES,
+  profileContext,
+  ProfileStore,
+  removeAdvice,
+  setAdviceStatus,
+  unequip,
+  type AdviceStatus,
+  type Author,
+  type PlayerProfile,
+  type ProfilePatch,
+} from '../core/profile';
 import { SettingsStore, type SettingsPatch } from '../core/settings/store';
 import type {
   ActivityItem,
   AppSnapshot,
   BuildView,
   DetectedPaths,
+  EquipmentSlotView,
   ItemFitView,
   ItemHistoryEntry,
   ItemView,
   MarketView,
+  ProfileView,
   ReadsInfo,
   TaskState,
 } from '../shared/ipc';
@@ -82,8 +113,14 @@ export class AppController extends EventEmitter<ControllerEvents> {
   private nextItemId = 1;
   private captureMessage: string | undefined;
   private bridge: BridgeServer;
+  private profiles: ProfileStore;
+  private profile: PlayerProfile | undefined;
+  private profileSource: 'log' | 'last' = 'last';
+  private wantedProfile: string | undefined;
+  private equipMessage: string | undefined;
   hotkeyRegistered = false;
   itemHotkeyRegistered = false;
+  equipHotkeyRegistered = false;
   /** Path of the bundled .mcpb, set by the Electron layer when it exists. */
   extensionPath: string | undefined;
 
@@ -104,8 +141,11 @@ export class AppController extends EventEmitter<ControllerEvents> {
         reads: 0,
       },
       bridge: { status: 'off', requests: 0 },
+      profile: { dir: '' },
       network: { hosts: MARKET_HOSTS, userAgent: this.userAgent(), recent: [] },
     };
+    this.profiles = new ProfileStore(join(dirname(settings.filePath), 'profiles'));
+    this.reads.profile.dir = this.profiles.dir;
     this.bridge = new BridgeServer(this.bridgeHandlers(), {
       infoFile: join(dirname(settings.filePath), 'bridge.json'),
       version,
@@ -154,6 +194,8 @@ export class AppController extends EventEmitter<ControllerEvents> {
     this.market.league = this.settings.get().league;
     this.reads.clipboard.hotkey = this.settings.get().overlay.itemHotkey;
     this.updateHosts();
+    const last = await this.profiles.lastCharacter();
+    if (last && !this.profile) await this.switchProfile(last, 'last');
     await this.applySources();
     await this.applyBridge();
   }
@@ -256,6 +298,10 @@ export class AppController extends EventEmitter<ControllerEvents> {
     if (this.tailer) this.reads.clientLog.bytesOffset = this.tailer.offset;
     this.activity = [{ type: ev.type, timestamp: ev.timestamp, text: describeEvent(ev) }, ...this.activity].slice(0, MAX_ACTIVITY);
 
+    const who = this.state.character;
+    if (who && (who !== this.profile?.character || this.profileSource !== 'log') && who !== this.wantedProfile) {
+      void this.switchProfile(who, 'log');
+    }
     if (this.state.activeBuildPath && this.state.activeBuildPath !== prevBuild) {
       void this.loadActiveBuild(this.state.activeBuildPath);
     }
@@ -346,6 +392,191 @@ export class AppController extends EventEmitter<ControllerEvents> {
   apiKeyChanged(): void {
     this.updateHosts();
     this.emit('changed');
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* Player profile: goals, worn items, advice (one file per character). */
+
+  /** Load the profile of `character`; the latest request wins. */
+  private async switchProfile(character: string, source: 'log' | 'last'): Promise<void> {
+    this.wantedProfile = character;
+    if (this.profile?.character === character) {
+      this.profileSource = source === 'log' ? 'log' : this.profileSource;
+    } else {
+      const loaded = await this.profiles.load(character);
+      if (this.wantedProfile !== character) return;
+      this.profile = loaded;
+      this.profileSource = source;
+    }
+    this.wantedProfile = undefined;
+    this.reads.profile.character = character;
+    this.reads.profile.file = this.profiles.pathFor(character);
+    if (source === 'log') await this.profiles.setLastCharacter(character).catch(() => undefined);
+    this.emit('changed');
+  }
+
+  /** The user names the character by hand (the log names it only on level-up and death). */
+  async setCharacter(name: string): Promise<void> {
+    const n = name.trim().slice(0, 64);
+    if (!n) return;
+    await this.switchProfile(n, 'last');
+    await this.profiles.setLastCharacter(n).catch(() => undefined);
+  }
+
+  /** Change the profile and write it to disk. Throws when no character is known yet. */
+  private async mutateProfile(by: Author, fn: (p: PlayerProfile) => PlayerProfile | undefined): Promise<PlayerProfile | undefined> {
+    if (!this.profile) throw new Error(NO_CHARACTER);
+    const next = fn(this.profile);
+    if (!next) return undefined;
+    if (this.state.characterClass && next.character === this.state.character) next.characterClass = this.state.characterClass;
+    this.profile = next;
+    await this.profiles.save(next);
+    this.reads.profile.lastWriteAt = new Date().toLocaleTimeString();
+    this.reads.profile.lastWriteBy = by;
+    this.emit('changed');
+    return next;
+  }
+
+  async updateProfile(patch: ProfilePatch, by: Author = 'user'): Promise<void> {
+    await this.mutateProfile(by, (p) => applyProfilePatch(p, patch, by));
+  }
+
+  async addAdvice(text: string, by: Author = 'user', slot?: string): Promise<number | undefined> {
+    if (!text.trim()) return undefined;
+    let id: number | undefined;
+    const args: { text: string; slot?: string; level?: number } = { text };
+    if (slot) args.slot = slot;
+    if (this.state.level !== undefined) args.level = this.state.level;
+    await this.mutateProfile(by, (p) => {
+      const r = addAdvice(p, args, by);
+      id = r.entry.id;
+      return r.profile;
+    });
+    return id;
+  }
+
+  async setAdviceStatus(id: number, status: AdviceStatus, by: Author = 'user', outcome?: string): Promise<boolean> {
+    return (await this.mutateProfile(by, (p) => setAdviceStatus(p, id, status, by, outcome))) !== undefined;
+  }
+
+  async removeAdvice(id: number): Promise<void> {
+    await this.mutateProfile('user', (p) => removeAdvice(p, id));
+  }
+
+  /** Delete the current character's profile file and start empty. */
+  async resetProfile(): Promise<void> {
+    if (!this.profile) return;
+    await this.profiles.remove(this.profile.character);
+    this.profile = emptyProfile(this.profile.character);
+    this.reads.profile.lastWriteAt = new Date().toLocaleTimeString();
+    this.reads.profile.lastWriteBy = 'user';
+    this.emit('changed');
+  }
+
+  /** Save a captured item as worn in `slot` (one of the slots its class can go in). */
+  async equipItem(itemId: number, slot: string): Promise<{ ok: boolean; message: string }> {
+    const entry = this.findItem(itemId);
+    if (!entry) return { ok: false, message: 'Eşya bulunamadı.' };
+    return this.equipParsed(entry.parsed, slot);
+  }
+
+  private async equipParsed(item: ParsedItem, slot?: string): Promise<{ ok: boolean; message: string }> {
+    if (!this.profile) return { ok: false, message: NO_CHARACTER };
+    const slots = slotsForItemClass(item.itemClass);
+    if (slots.length === 0) return { ok: false, message: 'Bu eşya türü bir ekipman slotuna karşılık gelmiyor.' };
+    const target = slot ?? defaultSlot(this.profile, slots, item.raw);
+    if (!target || !slots.includes(target)) return { ok: false, message: 'Bu eşya o slota giyilemez.' };
+    await this.mutateProfile('user', (p) => equip(p, target, item.raw));
+    const hint = slots.length > 1 ? ' Yanlış slotsa Ekipman sekmesinden taşıyabilirsin.' : '';
+    return { ok: true, message: `${item.name ?? item.base ?? 'Eşya'} → ${slotLabel(target)} olarak kaydedildi.${hint}` };
+  }
+
+  async unequip(slot: string): Promise<void> {
+    await this.mutateProfile('user', (p) => (p.equipment[slot] ? unequip(p, slot) : undefined));
+  }
+
+  /** Move a worn item to another slot it fits; swaps when the target is taken. */
+  async moveEquipped(from: string, to: string): Promise<void> {
+    const p = this.profile;
+    const e = p?.equipment[from];
+    if (!p || !e || from === to) return;
+    const parsed = parseItemText(e.text);
+    if (!parsed || !slotsForItemClass(parsed.itemClass).includes(to)) return;
+    const other = p.equipment[to];
+    await this.mutateProfile('user', (cur) => {
+      let next = equip(cur, to, e.text);
+      next = other ? equip(next, from, other.text) : unequip(next, from);
+      return next;
+    });
+  }
+
+  /**
+   * Equipment hotkey: the clipboard text read once by the Electron layer is
+   * saved as worn, in the first free slot of its kind. No price lookup.
+   */
+  async captureEquipped(text: string): Promise<boolean> {
+    const info = this.reads.clipboard;
+    info.reads++;
+    info.lastReadAt = new Date().toLocaleTimeString();
+    const parsed = text.trim() && looksLikeItemText(text) ? parseItemText(text) : null;
+    info.lastResult = !text.trim() ? 'empty' : parsed ? 'item' : 'not-item';
+    if (!parsed) {
+      this.equipMessage = text.trim()
+        ? 'Panodaki metin bir PoE2 eşyası değil. Karakter panelinde eşyanın üstündeyken Ctrl+C yap.'
+        : 'Pano boş. Karakter panelinde eşyanın üstüne gelip Ctrl+C yap, sonra ekipman kısayoluna bas.';
+      this.emit('changed');
+      return false;
+    }
+    const r = await this.equipParsed(parsed);
+    this.equipMessage = r.message;
+    this.emit('changed');
+    return r.ok;
+  }
+
+  private vsEquipped(item: ParsedItem): ItemComparison[] {
+    return compareWithProfile(item, this.profile, this.build, this.state.level);
+  }
+
+  private profileView(): ProfileView | undefined {
+    const p = this.profile;
+    if (!p) return undefined;
+    const v: ProfileView = {
+      character: p.character,
+      characterSource: this.profileSource,
+      goals: p.goals,
+      advice: p.advice.map((a) => ({ ...a })),
+      updatedAt: p.updatedAt,
+    };
+    if (p.focus) v.focus = p.focus;
+    if (p.budget) v.budget = p.budget;
+    if (p.playstyle) v.playstyle = p.playstyle;
+    if (p.notes) v.notes = p.notes;
+    if (p.updatedBy) v.updatedBy = p.updatedBy;
+    return v;
+  }
+
+  private equipmentView(): EquipmentSlotView[] {
+    if (!this.profile) return [];
+    return equipmentContext(this.profile, this.build, this.state.level).map((c) => {
+      const v: EquipmentSlotView = { slot: c.slot, label: c.label, missing: c.targetMatch?.missing ?? [], moveTo: [] };
+      if (c.equipped) {
+        const kinds = slotsForItemClass(parseItemText(c.equipped.text)?.itemClass);
+        v.moveTo = kinds.filter((x) => x !== c.slot).map((x) => ({ slot: x, label: slotLabel(x) }));
+        v.equipped = { name: c.equipped.name ?? c.equipped.base ?? '?', savedAt: c.equipped.savedAt };
+        if (c.equipped.base && c.equipped.base !== v.equipped.name) v.equipped.base = c.equipped.base;
+        if (c.equipped.rarity) v.equipped.rarity = c.equipped.rarity;
+      }
+      if (c.target) {
+        v.target = {};
+        if (c.target.unique) v.target.name = c.target.unique;
+        if (c.target.base) v.target.base = c.target.base;
+      }
+      if (c.targetMatch) {
+        const { missing: _m, ...match } = c.targetMatch;
+        v.match = match;
+      }
+      return v;
+    });
   }
 
   /* ---------------------------------------------------------------- */
@@ -468,7 +699,9 @@ export class AppController extends EventEmitter<ControllerEvents> {
       item: entry.parsed,
       capturedAt: entry.at,
       fit: evaluateFit(entry.parsed, this.build, this.state.level),
+      vsEquipped: this.vsEquipped(entry.parsed),
     };
+    if (this.profile) args.player = profileContext(this.profile);
     if (this.build) args.build = this.build;
     if (this.buildFile) args.buildFile = this.buildFile;
     if (p.status === 'done' && p.result) args.price = p.result;
@@ -487,7 +720,46 @@ export class AppController extends EventEmitter<ControllerEvents> {
             ? { name: this.build.name, ascendancy: this.build.ascendancy, file: this.buildFile }
             : { loaded: false, message: this.buildError ?? 'Hedef build yüklü değil. Oyunda Build Planner’dan bir build seç.' },
           items: { count: this.items.length, latest: latest ? { id: latest.id, name: latest.parsed.name } : null },
+          player: this.profile
+            ? { character: this.profile.character, goalsSet: this.profile.goals.length > 0, equippedSlots: Object.keys(this.profile.equipment).length }
+            : { message: NO_CHARACTER },
         };
+      },
+      profile: () => (this.profile ? profileContext(this.profile) : { message: NO_CHARACTER }),
+      equipment: () =>
+        this.profile
+          ? {
+              character: this.profile.character,
+              level: this.state.level,
+              build: this.build ? this.build.name : null,
+              slots: equipmentContext(this.profile, this.build, this.state.level),
+              howToSave: `Oyuncu karakter panelinde eşyanın üstünde Ctrl+C, sonra ${this.settings.get().overlay.equipHotkey} ile kaydeder.`,
+            }
+          : { message: NO_CHARACTER },
+      updateProfile: async (patch) => {
+        if (!this.profile) throw new BridgeHttpError(409, NO_CHARACTER);
+        const clean: ProfilePatch = {};
+        if (Array.isArray(patch.goals)) clean.goals = patch.goals.filter((g): g is string => typeof g === 'string');
+        if (patch.focus === null || FOCUS_VALUES.includes(patch.focus as never)) clean.focus = patch.focus as ProfilePatch['focus'];
+        for (const k of ['budget', 'playstyle', 'notes'] as const) {
+          const v = patch[k];
+          if (v === null || typeof v === 'string') clean[k] = v;
+        }
+        await this.updateProfile(clean, 'claude');
+        return profileContext(this.profile!);
+      },
+      addAdvice: async ({ text, slot }) => {
+        if (!this.profile) throw new BridgeHttpError(409, NO_CHARACTER);
+        const id = await this.addAdvice(text, 'claude', slot);
+        if (id === undefined) throw new BridgeHttpError(400, 'empty advice');
+        return { id, saved: true };
+      },
+      setAdvice: async ({ id, status, outcome }) => {
+        if (!this.profile) throw new BridgeHttpError(409, NO_CHARACTER);
+        if (!ADVICE_STATUSES.includes(status as AdviceStatus)) throw new BridgeHttpError(400, 'bad status');
+        const ok = await this.setAdviceStatus(id, status as AdviceStatus, 'claude', outcome);
+        if (!ok) throw new BridgeHttpError(404, 'no such advice');
+        return { id, status, saved: true };
       },
       build: () =>
         this.build
@@ -536,6 +808,17 @@ export class AppController extends EventEmitter<ControllerEvents> {
       advanced: p.advanced,
       mods: [...p.implicitMods, ...p.runeMods, ...p.enchantMods, ...p.secondaryMods, ...p.explicitMods].map((m) => ({ text: m.text, source: m.source, flags: m.flags })),
       fit: fitView,
+      vsEquipped: this.vsEquipped(p),
+      equipSlots: slotsForItemClass(p.itemClass).map((slot) => {
+        const worn = this.profile?.equipment[slot];
+        const o: ItemView['equipSlots'][number] = { slot, label: slotLabel(slot) };
+        if (worn) {
+          const wp = parseItemText(worn.text);
+          o.occupied = wp?.name ?? wp?.base ?? '?';
+          if (worn.text.trim() === p.raw.trim()) o.current = true;
+        }
+        return o;
+      }),
       price: structuredClone(entry.price) as ItemView['price'],
       review: { status: entry.review.status },
     };
@@ -605,6 +888,7 @@ export class AppController extends EventEmitter<ControllerEvents> {
       version: this.version,
       hotkeyRegistered: this.hotkeyRegistered,
       itemHotkeyRegistered: this.itemHotkeyRegistered,
+      equipHotkeyRegistered: this.equipHotkeyRegistered,
       settings: {
         clientLogPath: pub.clientLogPath,
         buildPlannerDir: pub.buildPlannerDir,
@@ -642,7 +926,11 @@ export class AppController extends EventEmitter<ControllerEvents> {
         }),
       ),
       claudeExtension: { available: Boolean(this.extensionPath), ...(this.extensionPath && { path: this.extensionPath }) },
+      equipment: this.equipmentView(),
     };
+    const profile = this.profileView();
+    if (profile) snap.profile = profile;
+    if (this.equipMessage) snap.equipMessage = this.equipMessage;
     const selected = this.findItem(this.selectedItemId) ?? this.items[0];
     if (selected) snap.item = this.itemView(selected);
     if (this.captureMessage) snap.captureMessage = this.captureMessage;
@@ -652,6 +940,9 @@ export class AppController extends EventEmitter<ControllerEvents> {
     return snap;
   }
 }
+
+const NO_CHARACTER =
+  'Karakter henüz bilinmiyor: Client.txt karakter adını yalnızca level atlayınca ya da ölünce yazar. Ekipman sekmesinden karakter adını elle girebilirsin.';
 
 function priceErrorMessage(err: unknown): string {
   if (err instanceof RateLimitedError) {

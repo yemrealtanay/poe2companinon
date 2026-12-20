@@ -21,10 +21,19 @@ const api: CompanionApi = {
   reviewItem: (id) => ipcRenderer.invoke(IPC.reviewItem, id),
   installClaudeExtension: () => ipcRenderer.invoke(IPC.installClaudeExtension),
   onShowItem: (cb) => {
-    const listener = () => cb();
+    const listener = (_e: IpcRendererEvent, tab: unknown) => cb(tab === 'equipment' ? 'equipment' : 'item');
     ipcRenderer.on(IPC.showItem, listener);
     return () => ipcRenderer.removeListener(IPC.showItem, listener);
   },
+  equipItem: (itemId, slot) => ipcRenderer.invoke(IPC.equipItem, itemId, slot),
+  unequip: (slot) => ipcRenderer.invoke(IPC.unequip, slot),
+  updateProfile: (patch) => ipcRenderer.invoke(IPC.updateProfile, patch),
+  addAdvice: (text) => ipcRenderer.invoke(IPC.addAdvice, text),
+  setAdviceStatus: (id, status) => ipcRenderer.invoke(IPC.setAdviceStatus, id, status),
+  removeAdvice: (id) => ipcRenderer.invoke(IPC.removeAdvice, id),
+  resetProfile: () => ipcRenderer.invoke(IPC.resetProfile),
+  setCharacter: (name) => ipcRenderer.invoke(IPC.setCharacter, name),
+  moveEquipped: (from, to) => ipcRenderer.invoke(IPC.moveEquipped, from, to),
 };
 
 contextBridge.exposeInMainWorld('companion', api);

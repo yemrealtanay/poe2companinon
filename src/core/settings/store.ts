@@ -15,6 +15,8 @@ export interface Settings {
     hotkey: string;
     /** Global hotkey that reads the clipboard once (after the user's own Ctrl+C in game) and opens the item panel. */
     itemHotkey: string;
+    /** Global hotkey that reads the clipboard once and saves the item as worn (character panel, after the user's Ctrl+C). */
+    equipHotkey: string;
     clickThrough: boolean;
     opacity: number;
   };
@@ -62,7 +64,7 @@ export const DEFAULT_SETTINGS: Settings = {
   clientLogPath: '',
   buildPlannerDir: '',
   league: 'Standard',
-  overlay: { hotkey: 'CommandOrControl+Shift+Space', itemHotkey: 'Alt+D', clickThrough: false, opacity: 0.92 },
+  overlay: { hotkey: 'CommandOrControl+Shift+Space', itemHotkey: 'Alt+D', equipHotkey: 'Alt+Shift+D', clickThrough: false, opacity: 0.92 },
   networkContact: '',
   autoPrice: true,
   ai: { model: 'claude-opus-5-5', effort: 'medium' },
@@ -119,6 +121,7 @@ function merge(base: Settings, raw: unknown): Settings {
   if (o && typeof o === 'object') {
     if (typeof o.hotkey === 'string' && o.hotkey) s.overlay.hotkey = o.hotkey;
     if (typeof o.itemHotkey === 'string' && o.itemHotkey) s.overlay.itemHotkey = o.itemHotkey;
+    if (typeof o.equipHotkey === 'string' && o.equipHotkey) s.overlay.equipHotkey = o.equipHotkey;
     if (typeof o.clickThrough === 'boolean') s.overlay.clickThrough = o.clickThrough;
     if (typeof o.opacity === 'number' && o.opacity >= 0.2 && o.opacity <= 1) s.overlay.opacity = o.opacity;
   }

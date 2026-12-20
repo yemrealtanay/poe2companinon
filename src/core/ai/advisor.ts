@@ -37,4 +37,4 @@ export interface ItemReviewer {
 
 /** Shown when no API key is set: points the user to Claude Desktop. */
 export const NO_KEY_HINT =
-  'API anahtarı yok. Claude Desktop kullanıyorsan Ayarlar → "Claude Desktop’a bağla" ile eklentiyi kur ve sohbette "son eşyamı yorumla" de.';
+  'API anahtarı yok. Claude Desktop kullanıyorsan Ayarlar → "Eklenti dosyasını hazırla" ile eklentiyi kur ve sohbette "son eşyamı yorumla" de.';

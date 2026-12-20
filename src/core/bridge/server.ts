@@ -12,8 +12,9 @@ import { dirname } from 'node:path';
  *   app's user data folder (readable only by the Windows user).
  * - Requests from a browser (Origin header) or with a foreign Host header are
  *   refused, so web pages cannot reach it (DNS rebinding).
- * - Read-only except `POST /v1/price`, which runs one market lookup, the same
- *   as pressing "Fiyat" in the overlay.
+ * - `POST /v1/price` runs one market lookup, the same as pressing "Fiyat" in
+ *   the overlay. `POST /v1/profile` and `/v1/advice` write only the player's
+ *   own profile file (goals, advice); the overlay shows every write.
  */
 
 export interface BridgeHandlers {
@@ -22,6 +23,11 @@ export interface BridgeHandlers {
   items(): unknown;
   item(id: number | 'latest'): unknown;
   price(args: { id?: number; text?: string }): Promise<unknown>;
+  profile(): unknown;
+  equipment(): unknown;
+  updateProfile(patch: Record<string, unknown>): Promise<unknown>;
+  addAdvice(args: { text: string; slot?: string }): Promise<unknown>;
+  setAdvice(args: { id: number; status: string; outcome?: string }): Promise<unknown>;
 }
 
 export interface BridgeInfo {
@@ -124,6 +130,8 @@ export class BridgeServer {
       if (p === '/v1/state') return this.handlers.state();
       if (p === '/v1/build') return this.handlers.build();
       if (p === '/v1/items') return this.handlers.items();
+      if (p === '/v1/profile') return this.handlers.profile();
+      if (p === '/v1/equipment') return this.handlers.equipment();
       const m = /^\/v1\/items\/(latest|\d+)$/.exec(p);
       if (m) {
         const item = this.handlers.item(m[1] === 'latest' ? 'latest' : Number(m[1]));
@@ -137,6 +145,26 @@ export class BridgeServer {
       if (typeof body.id === 'number') args.id = body.id;
       if (typeof body.text === 'string') args.text = body.text;
       return this.handlers.price(args);
+    }
+    if (req.method === 'POST' && p === '/v1/profile') {
+      const body = await readJson(req);
+      if (typeof body !== 'object' || body === null || Array.isArray(body)) throw new BridgeHttpError(400, 'expected an object');
+      return this.handlers.updateProfile(body as Record<string, unknown>);
+    }
+    if (req.method === 'POST' && p === '/v1/advice') {
+      const body = (await readJson(req)) as { text?: unknown; slot?: unknown };
+      if (typeof body.text !== 'string' || !body.text.trim()) throw new BridgeHttpError(400, 'text is required');
+      const args: { text: string; slot?: string } = { text: body.text };
+      if (typeof body.slot === 'string' && body.slot) args.slot = body.slot;
+      return this.handlers.addAdvice(args);
+    }
+    const advice = /^\/v1\/advice\/(\d+)$/.exec(p);
+    if (req.method === 'POST' && advice) {
+      const body = (await readJson(req)) as { status?: unknown; outcome?: unknown };
+      if (typeof body.status !== 'string') throw new BridgeHttpError(400, 'status is required');
+      const args: { id: number; status: string; outcome?: string } = { id: Number(advice[1]), status: body.status };
+      if (typeof body.outcome === 'string') args.outcome = body.outcome;
+      return this.handlers.setAdvice(args);
     }
     throw new BridgeHttpError(404, 'not found');
   }

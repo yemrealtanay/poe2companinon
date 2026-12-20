@@ -2,7 +2,7 @@
 
 Path of Exile 2 için yapay zeka destekli overlay asistanı: karakterini ve build'ini tanır, eşyalarını değerlendirir, craft'ta yol gösterir.
 
-> **Durum: Faz 1** — eşya yakalama, build uyumu, fiyat, Claude Desktop eklentisi ve isteğe bağlı uygulama içi yorum. Bulgular: [docs/faz0-bulgular.md](docs/faz0-bulgular.md)
+> **Durum: Faz 2 başladı** — eşya yakalama, build uyumu, fiyat, Claude Desktop eklentisi, isteğe bağlı uygulama içi yorum; giyili ekipman, oyuncu hedefleri ve öneri takibi. Bulgular: [docs/faz0-bulgular.md](docs/faz0-bulgular.md)
 
 This product isn't affiliated with or endorsed by Grinding Gear Games in any way.
 
@@ -30,11 +30,16 @@ Artifact'lar 30 gün saklanır; daha eskiyse son çalıştırmadan indir ya da A
 - **Eşya**: oyunda eşyanın üstüne gel, **Ctrl+C** yap (ayrıntılı modlar için Ctrl+Alt+C), sonra **Alt+D**'ye bas. Overlay eşyayı gösterir:
   - **Build uyumu** (yapay zekasız): eşyanın gidebileceği slotun Build Planner hedefiyle karşılaştırması — aynı unique mi, aynı base mi, hedefteki modlardan hangilerini tutuyor ve değerleri hedefin üstünde mi altında mı.
   - **Fiyat** (yapay zekasız): currency/rune/omen gibi yığılan eşyalar için poe.ninja; rare/unique/gem için resmi trade sitesinde tek arama (en ucuz 10 ilan, "Trade sitesinde aç" bağlantısı). Otomatik fiyat Ayarlar'dan kapatılabilir.
+  - **Giyili olana göre** (yapay zekasız): o slotta kayıtlı giyili eşyan varsa stat stat kıyas (hangi stat yüksek/düşük, hangi mod yalnız birinde) ve hedef build modlarından kaçını tuttukları. **Giydiğim olarak kaydet** ile eşyayı seçtiğin slota giyili olarak kaydedersin.
   - **Companion yorumu**: yalnızca düğmeye bastığında (aşağıya bak).
+- **Ekipman**: karakter panelinde (**C**) her eşyanın üstünde **Ctrl+C**, sonra **Alt+Shift+D** → eşya giyili olarak kaydedilir (fiyat sorgusu yapılmaz). Slot slot "giyili vs hedef build" tablosu; yüzük/silah setinde yanlış slota düştüyse "taşı…". Aynı sekmede:
+  - **Öneriler**: Claude'un (ya da senin) kaydettiği öneriler; "Yaptım" / "İstemiyorum" ile kapatılır, sonraki sohbetlerde Claude bunları bilir.
+  - **Hedeflerin**: hedefler, odak (level / map / boss / ekonomi), bütçe, oyun tarzı, notlar. Claude Desktop her sohbette okur; boşsa önce sana sorar ve cevabını buraya yazar.
+  - Profil karakter başına `%APPDATA%\PoE2 Companion\profiles\<karakter>.json` dosyasında durur; "Bu karakterin profilini sil" ile silinir.
 - **Companion yorumu — iki yol:**
-  - **Claude Desktop (API anahtarı gerekmez):** Ayarlar → **Claude Desktop'a bağla** → Claude Desktop'ta açılan pencerede **Install**. Sonra Claude sohbetinde "son eşyamı yorumla", "build'ime göre neyi geliştirmeliyim?" gibi sorular sor. Eklenti karakterini, hedef build'ini, yakaladığın eşyaları ve fiyatı uygulamadan alır; yorumu kendi Claude aboneliğin yapar. Uygulama açık olmalı. Eklenti araçları: `oyun_durumu`, `hedef_build`, `son_esya`, `esya_gecmisi`, `fiyat_sorgula`; hazır istem: `companion_yorumu`.
+  - **Claude Desktop (API anahtarı gerekmez):** Ayarlar → **Eklenti dosyasını hazırla** (dosyayı İndirilenler'e kopyalar ve klasörü açar) → Claude Desktop → Settings → Extensions (yeni sürümlerde Settings → Desktop app → Extensions yanında **Manage**) → **Advanced settings** → Extension Developer → **Install Extension…** → `poe2-companion.mcpb`. Dosyaya çift tıklamak Windows'ta çalışmaz. Sonra Claude sohbetinde "son eşyamı yorumla", "build danışmanım ol" gibi sorular sor. Eklenti karakterini, hedef build'ini, giyili ekipmanını, hedeflerini, yakaladığın eşyaları ve fiyatı uygulamadan alır; hedeflerini ve verdiği önerileri profiline yazar. Yorumu kendi Claude aboneliğin yapar. Uygulama açık olmalı. Eklenti araçları: `oyun_durumu`, `hedef_build`, `son_esya`, `esya_gecmisi`, `fiyat_sorgula`, `oyuncu_profili`, `ekipmanim`, `profil_guncelle`, `oneri_kaydet`, `oneri_guncelle`; hazır istemler: `companion_yorumu`, `build_danismani`.
   - **Uygulama içi (kendi API anahtarınla):** Ayarlar'a anahtarı gir; eşya sekmesinde **Companion yorumu al**. Varsayılan model Claude Opus 5.5 (yorum başı ~$0.04); Ayarlar'dan Sonnet 5.5 (~$0.02) ya da Haiku 5.5 (~$0.001) seçilebilir. Aylık tahmini harcama Ayarlar'da görünür. Model bir isteği reddederse sunucu tarafı yedek modele geçiş açıktır.
-- **Ne okuyorum?**: uygulamanın okuduğu her dosya, okuma durumu ve yaptığı ağ istekleri (GGG politikası gereği).
+- **Okunanlar** (Ne okuyorum?): uygulamanın okuduğu her dosya, okuma durumu ve yaptığı ağ istekleri (GGG politikası gereği).
 - **Market**: "Yenile"ye bastığında poe.ninja'dan currency fiyatları ve trade2'den lig listesi gelir. Kendiliğinden istek atmaz.
 - **Ayarlar**: Client.txt yolu, Build Planner klasörü, lig, kısayollar, otomatik fiyat, opaklık, Claude Desktop köprüsü, model seçimi, Claude API anahtarı.
 
@@ -44,8 +49,9 @@ Artifact'lar 30 gün saklanır; daha eskiyse son çalıştırmadan indir ya da A
 
 ### Gizlilik ve GGG kuralları
 - Oyun belleği okunmaz, oyuna tuş/makro gönderilmez. Her kısayol tek aksiyon yapar: göster/gizle ya da panoyu bir kez okumak. Ctrl+C'yi oyunda sen yaparsın; uygulama oyuna tuş göndermez.
-- Pano yalnızca eşya kısayoluna bastığında, basış başına bir kez okunur. Ekran hiç okunmaz. "Ne okuyorum?" sekmesi okuma sayısını ve zamanını gösterir.
+- Pano yalnızca eşya ya da ekipman kısayoluna bastığında, basış başına bir kez okunur. Ekran hiç okunmaz. "Ne okuyorum?" sekmesi okuma sayısını ve zamanını gösterir.
 - Claude Desktop köprüsü yalnızca `127.0.0.1`'de dinler ve `%APPDATA%\PoE2 Companion\bridge.json` içindeki rastgele anahtarla erişilir; tarayıcıdan gelen istekler reddedilir. Ayarlar'dan kapatılabilir.
+- Oyuncu profili (hedefler, giyili eşyalar, öneriler) yalnızca bu bilgisayarda durur. Claude Desktop köprü üzerinden yalnızca hedefleri ve önerileri yazabilir; her yazma "Okunanlar"da görünür.
 - Uygulama içi yorum için Claude API'ye yalnızca "Companion yorumu al"a bastığında, o eşyanın metni, build'in ilgili slotları, karakter seviyesi ve fiyat sonucu gönderilir.
 - Trade sitesi bir isteği reddederse (401/403) uygulama birkaç dakika trade sitesine istek atmaz.
 - Ayarlar `%APPDATA%\PoE2 Companion\settings.json` içinde durur. Claude API anahtarı Windows DPAPI (Electron `safeStorage`) ile şifrelenir; düz metin olarak hiçbir yerde saklanmaz ve repo'ya girmez.

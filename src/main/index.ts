@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs';
+import { existsSync, promises as fsp } from 'node:fs';
 import { join } from 'node:path';
 import {
   app,
@@ -13,6 +13,7 @@ import {
   shell,
   Tray,
 } from 'electron';
+import { FOCUS_VALUES, type ProfilePatch } from '../core/profile';
 import { SecretStorageUnavailableError, SettingsStore, type SecretCodec } from '../core/settings/store';
 import { IPC, type SettingsPatchView } from '../shared/ipc';
 import { AppController } from './controller';
@@ -34,8 +35,6 @@ const isDev = !app.isPackaged && Boolean(process.env['ELECTRON_RENDERER_URL']);
 let overlay: BrowserWindow | null = null;
 let tray: Tray | null = null;
 let controller: AppController;
-let registeredHotkey: string | null = null;
-let registeredItemHotkey: string | null = null;
 
 if (!app.requestSingleInstanceLock()) {
   app.quit();
@@ -119,44 +118,46 @@ async function setClickThrough(on: boolean): Promise<void> {
   refreshTrayMenu();
 }
 
-function register(current: string | null, wanted: string, action: () => void): string | null {
-  if (current === wanted) return current;
-  if (current) globalShortcut.unregister(current);
-  try {
-    return globalShortcut.register(wanted, action) ? wanted : null;
-  } catch {
-    return null;
-  }
-}
-
+/** (Re)register all global hotkeys from settings. A key used twice is registered once, for the first action. */
 function registerHotkeys(): void {
+  globalShortcut.unregisterAll();
   const o = controller.settings.get().overlay;
-  registeredHotkey = register(registeredHotkey, o.hotkey, toggleOverlay);
-  controller.hotkeyRegistered = registeredHotkey !== null;
-  if (o.itemHotkey === o.hotkey) {
-    if (registeredItemHotkey && registeredItemHotkey !== registeredHotkey) globalShortcut.unregister(registeredItemHotkey);
-    registeredItemHotkey = null;
-  } else {
-    registeredItemHotkey = register(registeredItemHotkey, o.itemHotkey, () => void captureItem());
-  }
-  controller.itemHotkeyRegistered = registeredItemHotkey !== null;
+  const used = new Set<string>();
+  const reg = (key: string, action: () => void): boolean => {
+    if (!key || used.has(key)) return false;
+    try {
+      if (!globalShortcut.register(key, action)) return false;
+    } catch {
+      return false;
+    }
+    used.add(key);
+    return true;
+  };
+  controller.hotkeyRegistered = reg(o.hotkey, toggleOverlay);
+  controller.itemHotkeyRegistered = reg(o.itemHotkey, () => void captureItem('item'));
+  controller.equipHotkeyRegistered = reg(o.equipHotkey, () => void captureItem('equip'));
 }
 
-/** Item hotkey: one clipboard read per press, then show the item tab. */
-async function captureItem(): Promise<void> {
+/**
+ * Item hotkey (`item`) or equipment hotkey (`equip`): one clipboard read per
+ * press, then show the item or equipment tab. Never sends keys to the game.
+ */
+async function captureItem(kind: 'item' | 'equip' = 'item'): Promise<void> {
   const text = await clipboard.readText();
-  controller.captureItem(text);
+  if (kind === 'equip') await controller.captureEquipped(text);
+  else controller.captureItem(text);
   if (!overlay) overlay = createOverlay();
   else if (!overlay.isVisible()) overlay.showInactive();
   refreshTrayMenu();
   const win = overlay;
-  if (win.webContents.isLoading()) win.webContents.once('did-finish-load', () => win.webContents.send(IPC.showItem));
-  else win.webContents.send(IPC.showItem);
+  const tab = kind === 'equip' ? 'equipment' : 'item';
+  if (win.webContents.isLoading()) win.webContents.once('did-finish-load', () => win.webContents.send(IPC.showItem, tab));
+  else win.webContents.send(IPC.showItem, tab);
 }
 
 // Smoke tests drive the item hotkey through this hook; it exists only when the variable is set.
 if (process.env['POE2_COMPANION_SMOKE'] === '1') {
-  (globalThis as { __companionCaptureItem?: () => Promise<void> }).__companionCaptureItem = captureItem;
+  (globalThis as { __companionCaptureItem?: (kind?: 'item' | 'equip') => Promise<void> }).__companionCaptureItem = captureItem;
 }
 
 function extensionPath(): string | undefined {
@@ -164,17 +165,24 @@ function extensionPath(): string | undefined {
   return existsSync(p) ? p : undefined;
 }
 
-/** Open the bundled .mcpb: Claude Desktop shows its install dialog. Falls back to showing the file. */
-async function installClaudeExtension(): Promise<{ ok: boolean; message: string }> {
+/**
+ * Put the bundled .mcpb somewhere permanent (Downloads; the portable build
+ * runs from a temporary folder) and show it. Windows does not open .mcpb
+ * files with Claude Desktop on double-click, so the overlay shows the steps.
+ */
+async function installClaudeExtension(): Promise<{ ok: boolean; message: string; path?: string }> {
   const p = extensionPath();
   if (!p) return { ok: false, message: 'Eklenti dosyası bu kurulumda yok.' };
-  const err = await shell.openPath(p);
-  if (!err) return { ok: true, message: 'Claude Desktop’ta açılan pencereden “Install” de. Sonra sohbette “son eşyamı yorumla” yazabilirsin.' };
-  shell.showItemInFolder(p);
-  return {
-    ok: false,
-    message: 'Dosya Claude Desktop ile açılamadı. Açılan klasördeki poe2-companion.mcpb dosyasını Claude Desktop → Settings → Extensions penceresine sürükle.',
-  };
+  let target = p;
+  try {
+    const dest = join(app.getPath('downloads'), 'poe2-companion.mcpb');
+    await fsp.copyFile(p, dest);
+    target = dest;
+  } catch {
+    /* show the bundled file instead */
+  }
+  shell.showItemInFolder(target);
+  return { ok: true, path: target, message: `Dosya hazır: ${target}` };
 }
 
 function refreshTrayMenu(): void {
@@ -194,6 +202,10 @@ function refreshTrayMenu(): void {
       { label: `Kısayol: ${s.overlay.hotkey}${controller.hotkeyRegistered ? '' : ' (kayıt edilemedi)'}`, enabled: false },
       {
         label: `Eşya kısayolu: ${s.overlay.itemHotkey}${controller.itemHotkeyRegistered ? '' : ' (kayıt edilemedi)'}`,
+        enabled: false,
+      },
+      {
+        label: `Ekipman kısayolu: ${s.overlay.equipHotkey}${controller.equipHotkeyRegistered ? '' : ' (kayıt edilemedi)'}`,
         enabled: false,
       },
       { label: 'Ayarlar klasörünü aç', click: () => void shell.openPath(app.getPath('userData')) },
@@ -258,12 +270,58 @@ function registerIpc(): void {
     return n === undefined ? undefined : controller.reviewItem(n);
   });
   ipcMain.handle(IPC.installClaudeExtension, () => installClaudeExtension());
+  const str = (x: unknown, max = 200): string | undefined => (typeof x === 'string' ? x.slice(0, max) : undefined);
+  ipcMain.handle(IPC.equipItem, async (_e, id: unknown, slot: unknown) => {
+    const n = itemId(id);
+    const s = str(slot, 32);
+    if (n === undefined || !s) return { ok: false, message: 'Geçersiz istek.' };
+    try {
+      return await controller.equipItem(n, s);
+    } catch (err) {
+      return { ok: false, message: (err as Error).message };
+    }
+  });
+  const quiet = async (fn: () => Promise<unknown>): Promise<void> => {
+    try {
+      await fn();
+    } catch {
+      /* the overlay shows the missing-character note */
+    }
+  };
+  ipcMain.handle(IPC.unequip, (_e, slot: unknown) => quiet(async () => str(slot, 32) && controller.unequip(str(slot, 32)!)));
+  ipcMain.handle(IPC.moveEquipped, (_e, from: unknown, to: unknown) =>
+    quiet(async () => str(from, 32) && str(to, 32) && controller.moveEquipped(str(from, 32)!, str(to, 32)!)),
+  );
+  ipcMain.handle(IPC.updateProfile, (_e, patch: unknown) => quiet(() => controller.updateProfile(sanitizeProfilePatch(patch))));
+  ipcMain.handle(IPC.addAdvice, (_e, text: unknown) => quiet(async () => str(text, 600) && controller.addAdvice(str(text, 600)!)));
+  ipcMain.handle(IPC.setAdviceStatus, (_e, id: unknown, status: unknown) =>
+    quiet(async () => {
+      const n = itemId(id);
+      if (n !== undefined && (status === 'open' || status === 'done' || status === 'rejected')) await controller.setAdviceStatus(n, status);
+    }),
+  );
+  ipcMain.handle(IPC.removeAdvice, (_e, id: unknown) => quiet(async () => itemId(id) !== undefined && controller.removeAdvice(itemId(id)!)));
+  ipcMain.handle(IPC.resetProfile, () => quiet(() => controller.resetProfile()));
+  ipcMain.handle(IPC.setCharacter, (_e, name: unknown) => quiet(async () => str(name, 64) && controller.setCharacter(str(name, 64)!)));
   ipcMain.handle(IPC.openExternal, (_e, url: unknown) => {
-    if (typeof url === 'string' && /^https:\/\/(www\.)?(pathofexile\.com|poe\.ninja|github\.com)\//.test(url)) {
+    if (typeof url === 'string' && /^https:\/\/(www\.)?(pathofexile\.com|poe\.ninja|github\.com|claude\.ai)\//.test(url)) {
       return shell.openExternal(url);
     }
     return undefined;
   });
+}
+
+function sanitizeProfilePatch(p: unknown): ProfilePatch {
+  const out: ProfilePatch = {};
+  if (!p || typeof p !== 'object') return out;
+  const r = p as Record<string, unknown>;
+  if (Array.isArray(r['goals'])) out.goals = r['goals'].filter((g): g is string => typeof g === 'string');
+  if (r['focus'] === null || (FOCUS_VALUES as readonly unknown[]).includes(r['focus'])) out.focus = r['focus'] as ProfilePatch['focus'];
+  for (const k of ['budget', 'playstyle', 'notes'] as const) {
+    const v = r[k];
+    if (v === null || typeof v === 'string') out[k] = v;
+  }
+  return out;
 }
 
 /** Only accept known fields of the right type from the renderer. */
@@ -277,6 +335,7 @@ function sanitizePatch(p: SettingsPatchView): SettingsPatchView {
     const o: NonNullable<SettingsPatchView['overlay']> = {};
     if (typeof p.overlay.hotkey === 'string' && p.overlay.hotkey.trim()) o.hotkey = p.overlay.hotkey.trim();
     if (typeof p.overlay.itemHotkey === 'string' && p.overlay.itemHotkey.trim()) o.itemHotkey = p.overlay.itemHotkey.trim();
+    if (typeof p.overlay.equipHotkey === 'string' && p.overlay.equipHotkey.trim()) o.equipHotkey = p.overlay.equipHotkey.trim();
     if (typeof p.overlay.clickThrough === 'boolean') o.clickThrough = p.overlay.clickThrough;
     if (typeof p.overlay.opacity === 'number') o.opacity = p.overlay.opacity;
     out.overlay = o;

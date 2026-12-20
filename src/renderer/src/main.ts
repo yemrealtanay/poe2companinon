@@ -1,6 +1,6 @@
-import type { AppSnapshot, ItemPriceView, ItemView, SourceStatus } from '../../shared/ipc';
+import type { AppSnapshot, FocusId, ItemPriceView, ItemView, SourceStatus } from '../../shared/ipc';
 
-type Tab = 'status' | 'item' | 'reads' | 'market' | 'settings';
+type Tab = 'status' | 'item' | 'equipment' | 'reads' | 'market' | 'settings';
 
 const api = window.companion;
 const content = document.getElementById('content')!;
@@ -8,6 +8,11 @@ let snap: AppSnapshot | null = null;
 let tab: Tab = 'status';
 let settingsMessage = '';
 let extensionMessage = '';
+let extensionPath = '';
+let equipResult = '';
+let profileMessage = '';
+/** Second click needed before the profile is deleted. */
+let confirmReset = false;
 /** <details> blocks the user opened, kept open across re-renders. */
 const openDetails = new Set<string>();
 
@@ -59,7 +64,7 @@ function renderStatus(s: AppSnapshot): string {
     <section><h3>Yapay zeka</h3><div class="muted">${
       s.aiAvailable
         ? `Uygulama içi yorum açık (${esc(MODEL_NAMES[s.settings.ai.model])}). Yalnızca “Companion yorumu al”a bastığında çağrılır.`
-        : 'Uygulama içi yorum için API anahtarı yok. Claude Desktop kullanıyorsan Ayarlar → “Claude Desktop’a bağla”.'
+        : 'Uygulama içi yorum için API anahtarı yok. Claude Desktop kullanıyorsan Ayarlar → “Eklenti dosyasını hazırla”.'
     }</div></section>`;
 }
 
@@ -141,7 +146,7 @@ function renderReview(item: ItemView, s: AppSnapshot): string {
   const r = item.review;
   const model = s.settings.ai.model;
   if (!s.aiAvailable) {
-    return `<div class="note">Uygulama içi yorum için API anahtarı gerekir. Anahtar yoksa: Claude Desktop’ta PoE2 Companion eklentisini kur (Ayarlar → “Claude Desktop’a bağla”) ve sohbette <b>“son eşyamı yorumla”</b> de; Claude bu eşyayı, build’ini ve fiyatı görür.</div>`;
+    return `<div class="note">Uygulama içi yorum için API anahtarı gerekir. Anahtar yoksa: Claude Desktop’ta PoE2 Companion eklentisini kur (Ayarlar → “Eklenti dosyasını hazırla”) ve sohbette <b>“son eşyamı yorumla”</b> de; Claude bu eşyayı, build’ini ve fiyatı görür.</div>`;
   }
   const button = `<div class="row"><button data-review="${item.id}" class="primary">Companion yorumu al</button><span class="muted">${esc(MODEL_NAMES[model])} · ${REVIEW_COST[model]}</span></div>`;
   if (r.status === 'idle') return button;
@@ -158,6 +163,138 @@ function renderReview(item: ItemView, s: AppSnapshot): string {
       </dl>
       <div class="note">${esc(v.model)} · $${v.costUsd.toFixed(4)} · ${esc(r.at ?? '')}</div>
     </div>${button}`;
+}
+
+const VERDICT_CMP: Record<ItemView['vsEquipped'][number]['verdict'], [string, string]> = {
+  upgrade: ['good', 'Daha iyi'],
+  downgrade: ['bad', 'Daha kötü'],
+  sidegrade: ['mid', 'Artı/eksi'],
+  same: ['none', 'Giyili olan bu'],
+};
+
+function signed(n: number | undefined): string {
+  if (n === undefined) return '';
+  const a = Math.abs(n);
+  return `${n > 0 ? '+' : '−'}${Number.isInteger(a) ? a : a.toFixed(1)}`;
+}
+
+function renderVsEquipped(item: ItemView, s: AppSnapshot): string {
+  if (item.equipSlots.length === 0) return '';
+  const cmp = item.vsEquipped
+    .map((c) => {
+      const lines = [
+        ...c.better.map((d) => `<li class="up">${esc(d.text)} <span class="muted">(${signed(d.delta)})</span></li>`),
+        ...c.worse.map((d) => `<li class="down">${esc(d.text)} <span class="muted">(${signed(d.delta)})</span></li>`),
+        ...c.onlyItem.map((t) => `<li class="up">+ ${esc(t)} <span class="muted">(yalnız bunda)</span></li>`),
+        ...c.onlyEquipped.map((t) => `<li class="down">− ${esc(t)} <span class="muted">(yalnız giyilide)</span></li>`),
+      ];
+      return `<div>${badge(VERDICT_CMP[c.verdict])} ${esc(c.summary)}</div>${
+        lines.length ? details(`cmp-${item.id}-${c.slot}`, 'Stat stat', `<ul>${lines.join('')}</ul>`) : ''
+      }`;
+    })
+    .join('');
+  const none = item.vsEquipped.length
+    ? ''
+    : `<div class="muted">Bu slotta kayıtlı giyili eşya yok. Karakter panelinde giydiğin eşyada Ctrl+C, sonra <b>${esc(s.settings.overlay.equipHotkey)}</b>.</div>`;
+  const options = item.equipSlots
+    .map((o) => `<option value="${esc(o.slot)}">${esc(o.label)}${o.current ? ' (şu an bu)' : o.occupied ? ` — yerine: ${esc(o.occupied)}` : ' (boş)'}</option>`)
+    .join('');
+  const equipRow = s.profile
+    ? `<div class="row"><select id="sel-equip">${options}</select><button data-equip="${item.id}">Giydiğim olarak kaydet</button></div>${
+        equipResult ? `<div class="note">${esc(equipResult)}</div>` : ''
+      }`
+    : '<div class="note">Karakter henüz bilinmiyor; Ekipman sekmesinden adını gir.</div>';
+  return `<section><h3>Giyili olana göre</h3>${cmp}${none}${equipRow}
+    <div class="note">Kaba, kural tabanlı kıyas: statları tek tek sayar, birbirine karşı tartmaz. Tartı için Companion yorumu ya da Claude Desktop.</div></section>`;
+}
+
+const FOCUS_NAMES: Record<FocusId, string> = {
+  leveling: 'Level atlama / kampanya',
+  mapping: 'Map / endgame clear',
+  bossing: 'Boss / pinnacle',
+  economy: 'Ekonomi / currency',
+  mixed: 'Karışık',
+};
+
+function renderEquipment(s: AppSnapshot): string {
+  const hk = esc(s.settings.overlay.equipHotkey);
+  const msg = s.equipMessage ? `<div class="note">${esc(s.equipMessage)}</div>` : '';
+  const p = s.profile;
+  if (!p) {
+    return `<section><h3>Karakter</h3>
+        <div class="muted">Karakter henüz bilinmiyor. Client.txt adı yalnızca level atlayınca ya da ölünce yazar; bir kez görülünce hatırlanır.</div>
+        <div class="row"><input type="text" id="in-character" placeholder="Karakter adı" /><button id="btn-character">Kaydet</button></div>
+      </section>${msg}`;
+  }
+  const by = p.updatedBy === 'claude' ? ' · son değişiklik: Claude' : '';
+  const charLine = `<div>${esc(p.character)} <span class="muted">${p.characterSource === 'log' ? '(oyun logundan)' : '(önceki oturumdan)'}</span></div>`;
+
+  const goals = `<section><h3>Hedeflerin</h3>
+      <label for="in-goals">Hedefler (her satıra bir tane)</label>
+      <textarea id="in-goals" rows="3" placeholder="ör. Arbiter of Ash’i kes&#10;T15 map’lerde ölmeden koş">${esc(p.goals.join('\n'))}</textarea>
+      <label for="in-focus">Odak</label>
+      <select id="in-focus"><option value="">—</option>${(Object.keys(FOCUS_NAMES) as FocusId[])
+        .map((f) => `<option value="${f}" ${p.focus === f ? 'selected' : ''}>${esc(FOCUS_NAMES[f])}</option>`)
+        .join('')}</select>
+      <label for="in-budget">Bütçe</label>
+      <input type="text" id="in-budget" value="${esc(p.budget ?? '')}" placeholder="ör. 5 divine" />
+      <label for="in-playstyle">Oyun tarzı</label>
+      <input type="text" id="in-playstyle" value="${esc(p.playstyle ?? '')}" placeholder="ör. hızlı clear, ölmekten nefret ediyorum" />
+      <label for="in-notes">Notlar</label>
+      <textarea id="in-notes" rows="2">${esc(p.notes ?? '')}</textarea>
+      <div class="row"><button id="btn-profile">Kaydet</button><span class="muted">${esc(profileMessage)}</span></div>
+      <div class="note">Claude Desktop her sohbette bunu okur; boşsa önce sana sorar ve cevabını buraya yazar.${esc(by)}</div>
+    </section>`;
+
+  const open = p.advice.filter((a) => a.status === 'open');
+  const closed = p.advice.filter((a) => a.status !== 'open').reverse();
+  const adviceLine = (a: (typeof p.advice)[number]) =>
+    `<li><div>${esc(a.text)}</div><div class="muted">${a.source === 'claude' ? 'Claude' : 'sen'} · ${esc(a.at.slice(0, 10))}${a.level ? ` · seviye ${a.level}` : ''}${
+      a.outcome ? ` · ${esc(a.outcome)}` : ''
+    }</div><div class="row">${
+      a.status === 'open'
+        ? `<button data-advice="${a.id}" data-status="done">Yaptım</button><button data-advice="${a.id}" data-status="rejected">İstemiyorum</button>`
+        : `<span class="badge badge-${a.status === 'done' ? 'good' : 'none'}">${a.status === 'done' ? 'Yapıldı' : 'Reddedildi'}</span><button data-advice="${a.id}" data-status="open">Geri aç</button>`
+    }<button data-advice-remove="${a.id}" class="icon" title="Sil">✕</button></div></li>`;
+  const advice = `<section><h3>Öneriler</h3>
+      ${open.length ? `<ul class="advice">${open.map(adviceLine).join('')}</ul>` : '<div class="muted">Açık öneri yok.</div>'}
+      ${closed.length ? details('advice-closed', `Kapanan ${closed.length} öneri`, `<ul class="advice">${closed.map(adviceLine).join('')}</ul>`) : ''}
+      <div class="row"><input type="text" id="in-advice" placeholder="Kendi yapılacağını ekle" /><button id="btn-advice">Ekle</button></div>
+    </section>`;
+
+  const rows = s.equipment
+    .map((e) => {
+      const worn = e.equipped
+        ? `<span class="rarity-${esc((e.equipped.rarity ?? '').toLowerCase())}">${esc(e.equipped.name)}</span>${e.equipped.base ? ` <span class="muted">${esc(e.equipped.base)}</span>` : ''}`
+        : '<span class="muted">kayıtlı değil</span>';
+      const target = e.target ? esc(e.target.name ?? e.target.base ?? '') : '<span class="muted">—</span>';
+      const match = e.match
+        ? e.match.sameUnique
+          ? badge(['good', 'hedef unique'])
+          : `<span class="${e.match.total && e.match.matched / e.match.total >= 0.5 ? 'up' : 'down'}">${e.match.matched}/${e.match.total} mod</span>${e.match.sameBase ? ' <span class="muted">taban aynı</span>' : ''}`
+        : '';
+      const move = e.equipped && e.moveTo.length
+        ? `<select data-move="${esc(e.slot)}"><option value="">taşı…</option>${e.moveTo.map((m) => `<option value="${esc(m.slot)}">${esc(m.label)}</option>`).join('')}</select>`
+        : '';
+      const remove = e.equipped ? `<button data-unequip="${esc(e.slot)}" class="icon" title="Kaydı sil">✕</button>` : '';
+      const missing = e.missing.length ? details(`eq-missing-${e.slot}`, `Eksik ${e.missing.length} hedef mod`, `<ul>${e.missing.map((x) => `<li class="muted">${esc(x)}</li>`).join('')}</ul>`) : '';
+      return `<tr><td>${esc(e.label)}</td><td>${worn}<div class="muted">hedef: ${target} ${match}</div>${missing}</td><td class="num">${move}${remove}</td></tr>`;
+    })
+    .join('');
+  const gear = `<section><h3>Giyili ekipman</h3>
+      ${charLine}
+      <div class="note">Karakter panelinde (<b>C</b>) her eşyanın üstünde <b>Ctrl+C</b>, sonra <b>${hk}</b>. Eşya ilk boş uygun slota kaydedilir; yüzük ve silah setlerinde yanlışsa “taşı…”. Fiyat sorgusu yapılmaz.${
+        s.equipHotkeyRegistered ? '' : ' <span class="error">Ekipman kısayolu kayıt edilemedi; Ayarlar’dan başka bir tuş seç.</span>'
+      }</div>
+      ${msg}
+      ${rows ? `<table class="equipment">${rows}</table>` : '<div class="muted">Henüz kayıt yok ve hedef build yüklü değil.</div>'}
+    </section>`;
+
+  const reset = `<section><h3>Veri</h3>
+      <div class="note">Profil yalnızca bu bilgisayarda, <code>${esc(s.reads.profile.file ?? '')}</code> dosyasında. Claude Desktop yalnızca hedefleri ve önerileri yazabilir; ekipmanı sen kaydedersin.</div>
+      <div class="row"><button id="btn-reset">${confirmReset ? 'Emin misin? Tekrar bas: sil' : 'Bu karakterin profilini sil'}</button></div>
+    </section>`;
+  return gear + advice + goals + reset;
 }
 
 function renderItem(s: AppSnapshot): string {
@@ -219,6 +356,7 @@ function renderItem(s: AppSnapshot): string {
       ${mods}
     </section>
     <section><h3>Build uyumu</h3>${fitBody}</section>
+    ${renderVsEquipped(item, s)}
     <section><h3>Fiyat</h3>${renderPrice(item, s)}</section>
     <section><h3>Companion yorumu</h3>${renderReview(item, s)}</section>
     ${history}
@@ -249,7 +387,7 @@ function renderReads(s: AppSnapshot): string {
     </section>
     <section><h3>Pano ve ekran</h3>
       <dl>
-        <dt>Pano</dt><dd>yalnızca <b>${esc(r.clipboard.hotkey)}</b> ile</dd>
+        <dt>Pano</dt><dd>yalnızca <b>${esc(r.clipboard.hotkey)}</b> ya da <b>${esc(s.settings.overlay.equipHotkey)}</b> ile</dd>
         <dt>Okuma sayısı</dt><dd>${r.clipboard.reads}</dd>
         <dt>Son okuma</dt><dd>${esc(r.clipboard.lastReadAt ?? '—')}${
           r.clipboard.lastResult ? ` <span class="muted">(${{ item: 'eşya', 'not-item': 'eşya değil', empty: 'boş' }[r.clipboard.lastResult]})</span>` : ''
@@ -270,6 +408,14 @@ function renderReads(s: AppSnapshot): string {
         <dt>İstek</dt><dd>${r.bridge.requests}${r.bridge.lastRequestAt ? ` <span class="muted">(son ${esc(r.bridge.lastRequestAt)})</span>` : ''}</dd>
       </dl>
       <div class="note">Yalnızca bu bilgisayardan (127.0.0.1) ve uygulamanın ayar klasöründeki gizli anahtarla erişilebilir. Claude Desktop eklentisi buradan karakteri, hedef build’i ve yakaladığın eşyaları okur; fiyat isteğini uygulama yapar.</div>
+    </section>
+    <section><h3>Oyuncu profili</h3>
+      <dl>
+        <dt>Karakter</dt><dd>${esc(r.profile.character ?? '—')}</dd>
+        <dt>Dosya</dt><dd>${esc(r.profile.file ?? r.profile.dir)}</dd>
+        <dt>Son yazma</dt><dd>${r.profile.lastWriteAt ? `${esc(r.profile.lastWriteAt)} <span class="muted">(${r.profile.lastWriteBy === 'claude' ? 'Claude Desktop' : 'sen'})</span>` : '—'}</dd>
+      </dl>
+      <div class="note">Hedeflerin, kaydettiğin giyili eşyalar ve öneriler. Yalnızca bu bilgisayarda durur; Ekipman sekmesinde görüp düzenleyebilir ya da silebilirsin.</div>
     </section>
     <section><h3>Ağ</h3>
       <dl>
@@ -332,6 +478,8 @@ function renderSettings(s: AppSnapshot): string {
       <input type="text" id="in-hotkey" value="${esc(st.overlay.hotkey)}" />
       <label for="in-itemhotkey">Eşya kısayolu (oyunda Ctrl+C’den sonra) ${s.itemHotkeyRegistered ? '' : '<span class="error">(kayıt edilemedi)</span>'}</label>
       <input type="text" id="in-itemhotkey" value="${esc(st.overlay.itemHotkey)}" />
+      <label for="in-equiphotkey">Ekipman kısayolu (karakter panelinde Ctrl+C’den sonra) ${s.equipHotkeyRegistered ? '' : '<span class="error">(kayıt edilemedi)</span>'}</label>
+      <input type="text" id="in-equiphotkey" value="${esc(st.overlay.equipHotkey)}" />
       <label class="check"><input type="checkbox" id="in-autoprice" ${st.autoPrice ? 'checked' : ''} /> Eşya yakalanınca fiyatına otomatik bak (tek sorgu)</label>
       <label for="in-opacity">Opaklık (${Math.round(st.overlay.opacity * 100)}%)</label>
       <input type="range" id="in-opacity" min="0.3" max="1" step="0.05" value="${st.overlay.opacity}" />
@@ -341,10 +489,20 @@ function renderSettings(s: AppSnapshot): string {
     </section>
     <section><h3>Claude Desktop (API anahtarı gerekmez)</h3>
       <label class="check"><input type="checkbox" id="in-bridge" ${st.mcpBridge ? 'checked' : ''} /> Claude Desktop köprüsünü aç (yalnızca bu bilgisayar)</label>
-      <div class="row"><button id="btn-extension" ${s.claudeExtension.available ? '' : 'disabled'}>Claude Desktop’a bağla</button><span class="muted">${esc(
+      <div class="row"><button id="btn-extension" ${s.claudeExtension.available ? '' : 'disabled'}>Eklenti dosyasını hazırla</button><span class="muted">${esc(
         extensionMessage || (s.claudeExtension.available ? '' : 'Eklenti dosyası bu kurulumda yok.'),
       )}</span></div>
-      <div class="note">Claude Desktop’ta PoE2 Companion eklentisini kurar. Sonra Claude sohbetinde “son eşyamı yorumla”, “build’ime göre neyi geliştirmeliyim?” gibi sorular sorabilirsin; yorumu kendi Claude aboneliğin yapar. Uygulama açık ve köprü açık olmalı.</div>
+      ${
+        extensionPath
+          ? `<ol class="steps">
+          <li>Claude Desktop’u aç <span class="muted">(yoksa <a href="#" data-open="https://claude.ai/download">claude.ai/download</a>)</span>.</li>
+          <li>Settings → Extensions (yeni sürümlerde Settings → Desktop app → Extensions yanında <b>Manage</b>).</li>
+          <li><b>Advanced settings</b> → Extension Developer → <b>Install Extension…</b></li>
+          <li>Açılan klasördeki <code>${esc(extensionPath)}</code> dosyasını seç, “Install” de.</li>
+        </ol>`
+          : ''
+      }
+      <div class="note">Dosyaya çift tıklamak Windows’ta çalışmaz; kurulum Claude Desktop’un içinden yapılır. Sonra sohbette “son eşyamı yorumla”, “build danışmanım ol” diyebilirsin; yorumu kendi Claude aboneliğin yapar. Uygulama ve köprü açık olmalı.</div>
     </section>
     <section><h3>Uygulama içi yorum (isteğe bağlı)</h3>
       <label for="in-model">Model</label>
@@ -374,7 +532,7 @@ function renderSettings(s: AppSnapshot): string {
 function render(): void {
   if (!snap) return;
   const short = (k: string) => k.replace(/CommandOrControl|CmdOrCtrl/g, 'Ctrl');
-  document.getElementById('hotkey-hint')!.textContent = `${short(snap.settings.overlay.hotkey)} · eşya ${short(snap.settings.overlay.itemHotkey)}`;
+  document.getElementById('hotkey-hint')!.textContent = `${short(snap.settings.overlay.hotkey)} · eşya ${short(snap.settings.overlay.itemHotkey)} · giyili ${short(snap.settings.overlay.equipHotkey)}`;
   document.getElementById('btn-clickthrough')!.classList.toggle('on', snap.settings.overlay.clickThrough);
   const scroll = content.scrollTop;
   const html =
@@ -382,7 +540,9 @@ function render(): void {
       ? renderStatus(snap)
       : tab === 'item'
         ? renderItem(snap)
-        : tab === 'reads'
+        : tab === 'equipment'
+          ? renderEquipment(snap)
+          : tab === 'reads'
           ? renderReads(snap)
           : tab === 'market'
             ? renderMarket(snap)
@@ -396,6 +556,10 @@ function setTab(t: Tab): void {
   tab = t;
   settingsMessage = '';
   extensionMessage = '';
+  extensionPath = '';
+  equipResult = '';
+  profileMessage = '';
+  confirmReset = false;
   document.querySelectorAll<HTMLButtonElement>('#tabs button').forEach((x) => x.classList.toggle('active', x.dataset['tab'] === t));
   content.scrollTop = 0;
   render();
@@ -433,10 +597,60 @@ function wire(): void {
       else openDetails.delete(k);
     }),
   );
+  content.querySelectorAll<HTMLButtonElement>('[data-equip]').forEach((b) =>
+    b.addEventListener('click', async () => {
+      const slot = val('sel-equip');
+      equipResult = (await api.equipItem(Number(b.dataset['equip']), slot)).message;
+      render();
+    }),
+  );
+  content.querySelectorAll<HTMLButtonElement>('[data-unequip]').forEach((b) =>
+    b.addEventListener('click', () => void api.unequip(b.dataset['unequip']!)),
+  );
+  content.querySelectorAll<HTMLSelectElement>('[data-move]').forEach((sel) =>
+    sel.addEventListener('change', () => {
+      if (sel.value) void api.moveEquipped(sel.dataset['move']!, sel.value);
+    }),
+  );
+  content.querySelectorAll<HTMLButtonElement>('[data-advice]').forEach((b) =>
+    b.addEventListener('click', () => void api.setAdviceStatus(Number(b.dataset['advice']), b.dataset['status'] as 'open' | 'done' | 'rejected')),
+  );
+  content.querySelectorAll<HTMLButtonElement>('[data-advice-remove]').forEach((b) =>
+    b.addEventListener('click', () => void api.removeAdvice(Number(b.dataset['adviceRemove']))),
+  );
+  document.getElementById('btn-advice')?.addEventListener('click', async () => {
+    const t = val('in-advice').trim();
+    if (t) await api.addAdvice(t);
+  });
+  document.getElementById('btn-character')?.addEventListener('click', () => void api.setCharacter(val('in-character')));
+  document.getElementById('btn-profile')?.addEventListener('click', async () => {
+    const focus = val('in-focus') as FocusId | '';
+    await api.updateProfile({
+      goals: val('in-goals').split('\n').map((g) => g.trim()).filter(Boolean),
+      focus: focus || null,
+      budget: val('in-budget') || null,
+      playstyle: val('in-playstyle') || null,
+      notes: val('in-notes') || null,
+    });
+    profileMessage = 'kaydedildi';
+    snap = await api.getSnapshot();
+    render();
+  });
+  document.getElementById('btn-reset')?.addEventListener('click', async () => {
+    if (!confirmReset) {
+      confirmReset = true;
+      render();
+      return;
+    }
+    confirmReset = false;
+    await api.resetProfile();
+  });
   document.getElementById('btn-extension')?.addEventListener('click', async () => {
     extensionMessage = 'açılıyor…';
     render();
-    extensionMessage = (await api.installClaudeExtension()).message;
+    const r = await api.installClaudeExtension();
+    extensionMessage = r.ok ? 'Klasör açıldı; aşağıdaki adımları izle.' : r.message;
+    extensionPath = r.path ?? '';
     render();
   });
   document.getElementById('btn-save-ai')?.addEventListener('click', async () => {
@@ -464,7 +678,7 @@ function wire(): void {
       networkContact: val('in-contact'),
       autoPrice: checked('in-autoprice'),
       mcpBridge: checked('in-bridge'),
-      overlay: { hotkey: val('in-hotkey'), itemHotkey: val('in-itemhotkey'), opacity: Number(val('in-opacity')) },
+      overlay: { hotkey: val('in-hotkey'), itemHotkey: val('in-itemhotkey'), equipHotkey: val('in-equiphotkey'), opacity: Number(val('in-opacity')) },
     });
     settingsMessage = 'kaydedildi';
     render();
@@ -483,7 +697,7 @@ function wire(): void {
 }
 
 document.querySelectorAll<HTMLButtonElement>('#tabs button').forEach((b) => b.addEventListener('click', () => setTab(b.dataset['tab'] as Tab)));
-api.onShowItem(() => setTab('item'));
+api.onShowItem((t) => setTab(t));
 document.getElementById('btn-hide')!.addEventListener('click', () => void api.hideOverlay());
 document.getElementById('btn-clickthrough')!.addEventListener('click', () => {
   if (snap) void api.setClickThrough(!snap.settings.overlay.clickThrough);
@@ -491,8 +705,9 @@ document.getElementById('btn-clickthrough')!.addEventListener('click', () => {
 
 api.onSnapshot((s) => {
   snap = s;
-  // Do not wipe a settings form the user is typing into.
-  if (tab === 'settings' && content.contains(document.activeElement)) return;
+  // Do not wipe a form the user is typing into.
+  const typing = document.activeElement instanceof HTMLInputElement || document.activeElement instanceof HTMLTextAreaElement;
+  if ((tab === 'settings' || tab === 'equipment') && typing && content.contains(document.activeElement)) return;
   render();
 });
 void api.getSnapshot().then((s) => {

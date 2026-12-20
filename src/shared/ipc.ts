@@ -19,6 +19,15 @@ export const IPC = {
   reviewItem: 'item:review',
   installClaudeExtension: 'mcp:install-extension',
   showItem: 'item:show',
+  equipItem: 'equipment:equip',
+  unequip: 'equipment:unequip',
+  updateProfile: 'profile:update',
+  addAdvice: 'profile:advice-add',
+  setAdviceStatus: 'profile:advice-status',
+  removeAdvice: 'profile:advice-remove',
+  resetProfile: 'profile:reset',
+  setCharacter: 'profile:set-character',
+  moveEquipped: 'equipment:move',
 } as const;
 
 export interface ActivityItem {
@@ -64,6 +73,14 @@ export interface ReadsInfo {
     lastRequestAt?: string;
     message?: string;
   };
+  /** Player profile file: goals, worn items, advice. Written by the user and by Claude Desktop through the bridge. */
+  profile: {
+    dir: string;
+    file?: string;
+    character?: string;
+    lastWriteAt?: string;
+    lastWriteBy?: 'user' | 'claude';
+  };
   network: {
     hosts: string[];
     userAgent: string;
@@ -107,7 +124,7 @@ export interface PublicSettingsView {
   clientLogPath: string;
   buildPlannerDir: string;
   league: string;
-  overlay: { hotkey: string; itemHotkey: string; clickThrough: boolean; opacity: number };
+  overlay: { hotkey: string; itemHotkey: string; equipHotkey: string; clickThrough: boolean; opacity: number };
   networkContact: string;
   autoPrice: boolean;
   ai: { model: AiModelId; effort: AiEffortId };
@@ -167,6 +184,73 @@ export interface ItemReviewView {
   costUsd: number;
 }
 
+export interface StatDiffView {
+  text: string;
+  item?: number;
+  equipped?: number;
+  delta?: number;
+}
+
+export interface ItemComparisonView {
+  slot: string;
+  slotLabel: string;
+  equippedName: string;
+  verdict: 'same' | 'upgrade' | 'downgrade' | 'sidegrade';
+  better: StatDiffView[];
+  worse: StatDiffView[];
+  onlyItem: string[];
+  onlyEquipped: string[];
+  target?: { name: string; item: number; equipped: number; total: number };
+  summary: string;
+}
+
+export type FocusId = 'leveling' | 'mapping' | 'bossing' | 'economy' | 'mixed';
+export type AdviceStatusId = 'open' | 'done' | 'rejected';
+
+export interface AdviceView {
+  id: number;
+  at: string;
+  text: string;
+  status: AdviceStatusId;
+  source: 'user' | 'claude';
+  slot?: string;
+  level?: number;
+  outcome?: string;
+}
+
+export interface ProfileView {
+  character: string;
+  /** `log`: from Client.txt now; `last`: remembered from an earlier session. */
+  characterSource: 'log' | 'last';
+  goals: string[];
+  focus?: FocusId;
+  budget?: string;
+  playstyle?: string;
+  notes?: string;
+  advice: AdviceView[];
+  updatedAt: string;
+  updatedBy?: 'user' | 'claude';
+}
+
+export interface ProfilePatchView {
+  goals?: string[];
+  focus?: FocusId | null;
+  budget?: string | null;
+  playstyle?: string | null;
+  notes?: string | null;
+}
+
+export interface EquipmentSlotView {
+  slot: string;
+  label: string;
+  /** Other slots the worn item could move to. */
+  moveTo: { slot: string; label: string }[];
+  equipped?: { name: string; base?: string; rarity?: string; savedAt: string };
+  target?: { name?: string; base?: string };
+  match?: { matched: number; total: number; sameUnique: boolean; sameBase: boolean };
+  missing: string[];
+}
+
 export interface TaskState<T> {
   status: 'idle' | 'loading' | 'done' | 'error';
   result?: T;
@@ -188,6 +272,10 @@ export interface ItemView {
   advanced: boolean;
   mods: { text: string; source: string; flags: string[] }[];
   fit: ItemFitView;
+  /** Compared with what is worn in each slot the item can go in. */
+  vsEquipped: ItemComparisonView[];
+  /** Slots the item can be saved to as worn; `occupied` names what is there now. */
+  equipSlots: { slot: string; label: string; occupied?: string; current?: boolean }[];
   price: TaskState<ItemPriceView>;
   review: TaskState<ItemReviewView>;
 }
@@ -203,6 +291,7 @@ export interface AppSnapshot {
   version: string;
   hotkeyRegistered: boolean;
   itemHotkeyRegistered: boolean;
+  equipHotkeyRegistered: boolean;
   settings: PublicSettingsView;
   state: GameStateView;
   activity: ActivityItem[];
@@ -217,6 +306,11 @@ export interface AppSnapshot {
   /** Last capture problem, e.g. clipboard was not item text. */
   captureMessage?: string;
   claudeExtension: { available: boolean; path?: string };
+  /** Undefined until a character is known (from the log or an earlier session). */
+  profile?: ProfileView;
+  equipment: EquipmentSlotView[];
+  /** Last equipment-hotkey problem or confirmation. */
+  equipMessage?: string;
 }
 
 export interface SettingsPatchView {
@@ -250,7 +344,20 @@ export interface CompanionApi {
   selectItem(id: number): Promise<void>;
   priceItem(id: number): Promise<void>;
   reviewItem(id: number): Promise<void>;
-  installClaudeExtension(): Promise<{ ok: boolean; message: string }>;
-  /** Fired when the item hotkey captured something: the overlay switches to the item tab. */
-  onShowItem(cb: () => void): () => void;
+  installClaudeExtension(): Promise<{ ok: boolean; message: string; path?: string }>;
+  /** Fired when the item or equipment hotkey captured something: the overlay switches to that tab. */
+  onShowItem(cb: (tab: 'item' | 'equipment') => void): () => void;
+  /** Save a captured item as worn in `slot`. */
+  equipItem(itemId: number, slot: string): Promise<{ ok: boolean; message: string }>;
+  unequip(slot: string): Promise<void>;
+  updateProfile(patch: ProfilePatchView): Promise<void>;
+  addAdvice(text: string): Promise<void>;
+  setAdviceStatus(id: number, status: AdviceStatusId): Promise<void>;
+  removeAdvice(id: number): Promise<void>;
+  /** Delete the current character's profile file. */
+  resetProfile(): Promise<void>;
+  /** Name the character by hand when the log has not named it yet. */
+  setCharacter(name: string): Promise<void>;
+  /** Move a worn item to another slot of its kind (swaps when taken). */
+  moveEquipped(from: string, to: string): Promise<void>;
 }
