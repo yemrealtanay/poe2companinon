@@ -44,5 +44,6 @@ Ayrıntılar: `docs/faz0-bulgular.md`. Kısaca:
 - Faz 0: veri erişimi doğrulama + iskelet + ayrıştırıcılar (bu repo'nun başlangıcı)
 - Faz 1: overlay + Ctrl+C ile eşya değerlendirme (build'e uygun mu, fiyat, sat/tut/craft)
 - Faz 2: build danışmanı + Client.txt tetikleyicileri (level atlama vb.)
+  - **Giyili ekipman (kullanıcı isteği, ilk iş):** asistan karakterin şu an giydiğini görmeli. Resmi API kapalı, bellek okumak yasak → kullanıcı karakter panelinde her eşyayı Ctrl+C + kısayol ile "giyili" olarak kaydeder (ayrı kısayol ya da Eşya sekmesinde "Giydiğim olarak kaydet"; yüzük/silah setleri için slot seçimi). Karakter başına `userData` içinde saklanır, yeni kayıt eskisinin yerini alır. Overlay'de slot slot "giyili vs hedef" tablosu; MCP'ye `ekipmanim` aracı ve `son_esya`'da "giyili olana göre daha iyi mi" kıyası.
 - Faz 3: adım adım craft koçu
 - Faz 4: build'e özel loot filter, ekran görüntüsüyle stash tarama

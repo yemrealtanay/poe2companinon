@@ -142,3 +142,28 @@ describe('clipboard item parser (provisional, synthetic samples)', () => {
     expect(parseModHeader('not a header')).toBeUndefined();
   });
 });
+
+describe('mod line notes', () => {
+  it('strips the "— Unscalable Value" note so the line matches build targets', () => {
+    const it = parseItemText(
+      [
+        'Item Class: Gloves',
+        'Rarity: Unique',
+        "Leopold's Applause",
+        'Embroidered Gloves',
+        '--------',
+        'Item Level: 80',
+        '--------',
+        '86% increased Energy Shield',
+        '-50% to Elemental Resistances — Unscalable Value',
+        '10% increased Rarity of Items found (fractured)',
+      ].join('\n'),
+    )!;
+    expect(it.explicitMods[1]).toMatchObject({
+      text: '-50% to Elemental Resistances',
+      flags: ['unscalable value'],
+      values: [-50],
+    });
+    expect(it.explicitMods[2]).toMatchObject({ text: '10% increased Rarity of Items found', flags: ['fractured'] });
+  });
+});

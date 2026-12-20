@@ -11,6 +11,8 @@ const EQUIPMENT_RARITIES = new Set(['Normal', 'Magic', 'Rare', 'Unique']);
 const SOURCE_ANNOTATIONS: Record<string, ModSource> = { implicit: 'implicit', rune: 'rune', enchant: 'enchant' };
 /** Trailing `(word)` annotations we strip from mod lines. */
 const ANNOTATION_RE = /\s+\(([a-z][a-z ]*)\)$/;
+/** Trailing note after a dash, e.g. `-50% … Resistances — Unscalable Value`. */
+const DASH_NOTE_RE = /\s+[—–]\s+([A-Za-z][A-Za-z ]*?)\s*$/;
 const RANGE_AFTER_NUMBER_RE = /(-?\d+(?:\.\d+)?)\((-?\d+(?:\.\d+)?)-(-?\d+(?:\.\d+)?)\)/g;
 const NUMBER_RE = /-?\d+(?:\.\d+)?/g;
 
@@ -55,8 +57,8 @@ function parseModLine(raw: string, defaultSource: ModSource, header?: ModHeader)
   const flags: string[] = [];
   let source = defaultSource;
   let m: RegExpExecArray | null;
-  while ((m = ANNOTATION_RE.exec(text))) {
-    const ann = m[1]!;
+  while ((m = ANNOTATION_RE.exec(text) ?? DASH_NOTE_RE.exec(text))) {
+    const ann = m[1]!.toLowerCase();
     if (SOURCE_ANNOTATIONS[ann]) source = SOURCE_ANNOTATIONS[ann]!;
     else flags.unshift(ann);
     text = text.slice(0, m.index);
