@@ -534,7 +534,7 @@ export class AppController extends EventEmitter<ControllerEvents> {
       corrupted: p.corrupted,
       unidentified: p.unidentified,
       advanced: p.advanced,
-      mods: [...p.implicitMods, ...p.runeMods, ...p.enchantMods, ...p.explicitMods].map((m) => ({ text: m.text, source: m.source, flags: m.flags })),
+      mods: [...p.implicitMods, ...p.runeMods, ...p.enchantMods, ...p.secondaryMods, ...p.explicitMods].map((m) => ({ text: m.text, source: m.source, flags: m.flags })),
       fit: fitView,
       price: structuredClone(entry.price) as ItemView['price'],
       review: { status: entry.review.status },

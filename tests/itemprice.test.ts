@@ -44,11 +44,33 @@ const STATS: Trade2StatGroup[] = [
   },
   { id: 'fractured', label: 'Fractured', entries: [{ id: 'fractured.stat_speed', text: '#% increased Attack Speed', type: 'fractured' }] },
   { id: 'implicit', label: 'Implicit', entries: [{ id: 'implicit.stat_grenade', text: 'Grenade Skills Fire an additional Projectile', type: 'implicit' }] },
+  {
+    id: 'pseudo',
+    label: 'Pseudo',
+    entries: [
+      { id: 'pseudo.pseudo_total_fire_resistance', text: '+#% total to Fire Resistance', type: 'pseudo' },
+      { id: 'pseudo.pseudo_total_cold_resistance', text: '+#% total to Cold Resistance', type: 'pseudo' },
+      { id: 'pseudo.pseudo_total_lightning_resistance', text: '+#% total to Lightning Resistance', type: 'pseudo' },
+      { id: 'pseudo.pseudo_total_life', text: '+# total maximum Life', type: 'pseudo' },
+    ],
+  },
+  {
+    id: 'explicit2',
+    label: 'Explicit',
+    entries: [
+      { id: 'explicit.stat_flat_eva', text: '+# to Evasion Rating', type: 'explicit' },
+      { id: 'explicit.stat_inc_eva', text: '#% increased Evasion Rating', type: 'explicit' },
+      { id: 'explicit.stat_spirit', text: '+# to Spirit', type: 'explicit' },
+      { id: 'explicit.stat_dex', text: '+# to Dexterity', type: 'explicit' },
+      { id: 'explicit.stat_fire_res', text: '+#% to Fire Resistance', type: 'explicit' },
+    ],
+  },
 ];
 
 interface Call { method: string; url: string; body?: unknown }
 
-function setup(opts: { tradeStatus?: number } = {}) {
+function setup(opts: { tradeStatus?: number; emptyFirstSearch?: boolean } = {}) {
+  let searches = 0;
   const calls: Call[] = [];
   let t = 0;
   const fetch: FetchLike = async (url, init) => {
@@ -62,7 +84,11 @@ function setup(opts: { tradeStatus?: number } = {}) {
       status = opts.tradeStatus;
       body = { error: { code: 6, message: 'Forbidden' } };
     } else if (url.includes('/trade2/search/')) {
-      body = { id: 'AbC123', result: ['h1', 'h2', 'h3'], total: 57 };
+      searches++;
+      body =
+        opts.emptyFirstSearch && searches === 1
+          ? { id: 'Empty0', result: [], total: 0 }
+          : { id: 'AbC123', result: ['h1', 'h2', 'h3'], total: 57 };
     } else if (url.includes('/trade2/fetch/')) {
       body = {
         result: [
@@ -122,8 +148,8 @@ describe('item price helpers', () => {
       'explicit.stat_phys',
       'explicit.stat_flat',
       'fractured.stat_speed',
-      'implicit.stat_grenade',
     ]);
+    // implicits come with the base and are not searched
     expect(plan.unmatched).toEqual(['+152 to Accuracy Rating', 'Leeches 8.12% of Physical Damage as Life']);
     expect(plan.query.sort).toEqual({ price: 'asc' });
   });
@@ -184,5 +210,35 @@ describe('ItemPriceService', () => {
     expect(calls.length).toBe(first);
     advance(11 * 60_000);
     await expect(svc.price(item('synthetic-unique-belt.txt'), LEAGUE)).rejects.toMatchObject({ status: 403 });
+  });
+
+  it('relaxes a search that found nothing into one "count" search', async () => {
+    const { svc, calls } = setup({ emptyFirstSearch: true });
+    const r = await svc.price(item('synthetic-rare-body-corruption-enhancement.txt'), LEAGUE);
+    if (r.kind !== 'trade') throw new Error(JSON.stringify(r));
+    const searches = calls.filter((c) => c.method === 'POST');
+    expect(searches).toHaveLength(2);
+    const relaxed = (searches[1]!.body as { query: { stats: { type: string; value: { min: number } }[] } }).query.stats[0]!;
+    expect(relaxed.type).toBe('count');
+    expect(r.relaxed).toEqual({ min: relaxed.value.min, of: 6 });
+    expect(r.total).toBe(57);
+  });
+});
+
+describe('rare query for a corrupted body armour (user report 2026-12-20)', () => {
+  it('searches the prefix/suffix block, not the corruption line, with pseudo resistances', () => {
+    const plan = buildTradeQuery(item('synthetic-rare-body-corruption-enhancement.txt'), buildStatIndex(STATS));
+    if (typeof plan === 'string') throw new Error(plan);
+    const filters = plan.query.query.stats![0]!.filters;
+    expect(filters).toEqual([
+      { id: 'pseudo.pseudo_total_fire_resistance', value: { min: 21 } },
+      { id: 'pseudo.pseudo_total_cold_resistance', value: { min: 11 } },
+      { id: 'explicit.stat_flat_eva', value: { min: 186 } },
+      { id: 'explicit.stat_inc_eva', value: { min: 73 } },
+      { id: 'explicit.stat_spirit', value: { min: 42 } },
+      { id: 'explicit.stat_dex', value: { min: 14 } },
+    ]);
+    expect(plan.statFilterCount).toBe(filters.length);
+    expect(plan.searched.join('\n')).not.toContain('20% increased Evasion Rating');
   });
 });

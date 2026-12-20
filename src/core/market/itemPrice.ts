@@ -51,6 +51,8 @@ export interface TradeItemPrice {
   /** Cheapest and median of the fetched listings, in divine (converted listings only). */
   minDivine?: number;
   medianDivine?: number;
+  /** Set when the strict search found nothing and a "count" search was used. */
+  relaxed?: { min: number; of: number };
   /** poe.ninja rate used for conversion, for display in exalted. */
   exaltedPerDivine?: number;
   /** Human-readable description of what was searched (Turkish). */
@@ -144,6 +146,34 @@ export function filterMin(mod: ItemMod): number | undefined {
 
 const MAX_STAT_FILTERS = 8;
 
+const ELEMENTS = ['Fire', 'Cold', 'Lightning'] as const;
+
+/** Pseudo-total keys (normalised trade text) a mod contributes to, with its value. */
+export function pseudoTargets(mod: ItemMod): { key: string; value: number }[] {
+  const t = mod.text;
+  let m = /^\+?(-?\d+)% to (Fire|Cold|Lightning|Chaos) Resistance$/.exec(t);
+  if (m) return [{ key: `#% total to ${m[2]!.toLowerCase()} resistance`, value: Number(m[1]) }];
+  m = /^\+?(-?\d+)% to all Elemental Resistances$/.exec(t);
+  if (m) return ELEMENTS.map((e) => ({ key: `#% total to ${e.toLowerCase()} resistance`, value: Number(m![1]) }));
+  m = /^\+?(\d+) to maximum Life$/.exec(t);
+  if (m) return [{ key: '# total maximum life', value: Number(m[1]) }];
+  return [];
+}
+
+function findPseudo(index: Map<string, Trade2StatEntry[]>, key: string): Trade2StatEntry | undefined {
+  return index.get(key)?.find((e) => e.type.toLowerCase() === 'pseudo');
+}
+
+/** Second search when the strict one finds nothing: listings with most of the stats. */
+export function relaxQuery(plan: TradeQueryPlan): { query: Trade2Query; min: number } | undefined {
+  const group = plan.query.query.stats?.[0];
+  if (!group || plan.statFilterCount < 3) return undefined;
+  const min = Math.max(2, Math.ceil(plan.statFilterCount * 0.6));
+  const query: Trade2Query = structuredClone(plan.query);
+  query.query.stats = [{ type: 'count', filters: group.filters, value: { min } }];
+  return { query, min };
+}
+
 export interface TradeQueryPlan {
   query: Trade2Query;
   searched: string[];
@@ -196,19 +226,43 @@ export function buildTradeQuery(item: ParsedItem, statIndex: Map<string, Trade2S
     searched.push(`Taban: ${item.base}`);
     const filters: Trade2StatFilter[] = [];
     const used = new Set<string>();
-    for (const mod of [...item.explicitMods, ...item.implicitMods]) {
+    const add = (id: string, min: number | undefined, label: string) => {
+      if (used.has(id) || filters.length >= MAX_STAT_FILTERS) return;
+      used.add(id);
+      const f: Trade2StatFilter = { id };
+      if (min !== undefined) f.value = { min };
+      filters.push(f);
+      searched.push(min !== undefined ? `${label} (min ${min})` : label);
+    };
+
+    // Only the main prefix/suffix block: implicits come with the base, and
+    // secondary lines (e.g. corruption enhancements) are not what buyers search for.
+    // Resistances and life go through the trade site's pseudo totals.
+    const pseudo = new Map<string, { entry: Trade2StatEntry; total: number }>();
+    const direct: ItemMod[] = [];
+    for (const mod of item.explicitMods) {
+      const targets = pseudoTargets(mod);
+      const entries = targets.map((t) => ({ t, e: findPseudo(statIndex, t.key) }));
+      if (targets.length === 0 || entries.some((x) => !x.e)) {
+        direct.push(mod);
+        continue;
+      }
+      for (const { t, e } of entries) {
+        const cur = pseudo.get(e!.id);
+        if (cur) cur.total += t.value;
+        else pseudo.set(e!.id, { entry: e!, total: t.value });
+      }
+    }
+    for (const { entry, total } of pseudo.values()) {
+      add(entry.id, Math.floor(total * 0.8), entry.text.replace('#', String(total)));
+    }
+    for (const mod of direct) {
       const stat = matchStat(mod, statIndex);
       if (!stat) {
         unmatched.push(mod.text);
         continue;
       }
-      if (used.has(stat.id) || filters.length >= MAX_STAT_FILTERS) continue;
-      used.add(stat.id);
-      const f: Trade2StatFilter = { id: stat.id };
-      const min = filterMin(mod);
-      if (min !== undefined) f.value = { min };
-      filters.push(f);
-      searched.push(min !== undefined ? `${mod.text} (min ${min})` : mod.text);
+      add(stat.id, filterMin(mod), mod.text);
     }
     if (filters.length > 0) query.query.stats = [{ type: 'and', filters }];
     return { query, searched, unmatched, statFilterCount: filters.length };
@@ -292,7 +346,15 @@ export class ItemPriceService {
     const plan = buildTradeQuery(item, index);
     if (typeof plan === 'string') return { kind: 'unpriced', reason: plan };
 
-    const search = await this.deps.trade.search(league, plan.query);
+    let search = await this.deps.trade.search(league, plan.query);
+    let relaxedMin: number | undefined;
+    if (search.total === 0) {
+      const relaxed = relaxQuery(plan);
+      if (relaxed) {
+        search = await this.deps.trade.search(league, relaxed.query);
+        relaxedMin = relaxed.min;
+      }
+    }
     const listings = search.result.length > 0 ? await this.deps.trade.fetch(search.id, search.result) : [];
     let rates: Record<string, number> = { divine: 1 };
     try {
@@ -308,9 +370,12 @@ export class ItemPriceService {
       url: Trade2SearchClient.searchUrl(league, search.id),
       total: search.total,
       listings: priced,
-      searched: plan.searched,
+      searched: relaxedMin
+        ? [...plan.searched, `Tam eşleşen ilan yok → ${plan.statFilterCount} modun en az ${relaxedMin} tanesini tutan ilanlar`]
+        : plan.searched,
       unmatched: plan.unmatched,
     };
+    if (relaxedMin) out.relaxed = { min: relaxedMin, of: plan.statFilterCount };
     if (rates['exalted'] !== undefined) out.exaltedPerDivine = rates['exalted'];
     if (divs.length > 0) {
       out.minDivine = divs[0]!;

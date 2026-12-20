@@ -115,7 +115,8 @@ export function firstValue(text: string): number | undefined {
 }
 
 function itemModLines(item: ParsedItem): ItemMod[] {
-  return [...item.implicitMods, ...item.explicitMods, ...item.runeMods, ...item.enchantMods];
+  // Main block first, so a target line matches the real prefix/suffix rather than a secondary line.
+  return [...item.explicitMods, ...item.implicitMods, ...item.runeMods, ...item.enchantMods, ...item.secondaryMods];
 }
 
 function same(a: string | undefined, b: string | undefined): boolean {

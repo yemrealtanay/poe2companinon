@@ -1,0 +1,23 @@
+Item Class: Body Armours
+Rarity: Rare
+Grim Shell
+Corsair Coat
+--------
+Evasion Rating: 1201 (augmented)
+--------
+Requires: Level 70, 121 Dex
+--------
+Sockets: S S 
+--------
+Item Level: 82
+--------
+20% increased Evasion Rating
+--------
++233 to Evasion Rating
+92% increased Evasion Rating
++53 to Spirit
++27% to Fire Resistance
++14% to Cold Resistance
++18 to Dexterity
+--------
+Corrupted

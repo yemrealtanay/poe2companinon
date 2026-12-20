@@ -150,6 +150,7 @@ export type ItemPriceView =
       minDivine?: number;
       medianDivine?: number;
       exaltedPerDivine?: number;
+      relaxed?: { min: number; of: number };
       searched: string[];
       unmatched: string[];
     }

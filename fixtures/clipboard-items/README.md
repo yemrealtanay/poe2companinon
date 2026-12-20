@@ -7,6 +7,9 @@ Oyunda eşyanın üzerinde **Ctrl+C** (normal) ve **Ctrl+Alt+C** (gelişmiş: mo
 
 Gerçek örnekler geldiğinde `real-<tür>.txt` adıyla eklenecek ve testler onlara göre düzeltilecek.
 
+## Sentetik örnek notları
+- `synthetic-rare-body-corruption-enhancement.txt`: kullanıcının 2026-12-20'de bildirdiği durumu taklit eder — corrupted rare zırhta tek satırlık, açıklamasız bir corruption satırı (`20% increased Evasion Rating`) ana prefix/suffix bloğundan **önce**, kendi bölümünde. Gerçek metin geldiğinde `real-` dosyasıyla değiştirilmeli.
+
 ## Kullanıcıdan istenen gerçek örnekler
 Her biri için hem Ctrl+C hem Ctrl+Alt+C (ayrı dosya: `real-<tür>.txt`, `real-<tür>-advanced.txt`):
 1. Rare silah (tercihen rune/soket takılı, quality'li)

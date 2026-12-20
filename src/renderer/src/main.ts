@@ -128,6 +128,7 @@ function renderPrice(item: ItemView, s: AppSnapshot): string {
       <dt>Orta (ilk ${r.listings.length})</dt><dd>${divText(r.medianDivine, exPerDiv)}</dd>
       <dt>İlan</dt><dd>${r.total}${r.total === 0 ? ' <span class="muted">— benzer ilan yok; filtreler fazla sıkı olabilir</span>' : ''}</dd>
     </dl>
+    ${r.relaxed ? `<div class="note">Birebir eşleşen ilan yoktu; ${r.relaxed.of} modun en az ${r.relaxed.min} tanesini tutan ilanlar gösteriliyor.</div>` : ''}
     <div class="row"><button data-open="${esc(r.url)}">Trade sitesinde aç</button>${button}</div>
     ${details(`search-${item.id}`, 'Neye göre arandı?', `<ul>${r.searched.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>${
       r.unmatched.length ? `<div class="muted">Eşleşmeyen modlar (aramaya girmedi):</div><ul>${r.unmatched.map((x) => `<li class="muted">${esc(x)}</li>`).join('')}</ul>` : ''
@@ -178,7 +179,12 @@ function renderItem(s: AppSnapshot): string {
   const flags = [item.corrupted ? 'Corrupted' : '', item.unidentified ? 'Unidentified' : ''].filter(Boolean);
   const mods = item.mods.length
     ? `<ul class="mods">${item.mods
-        .map((m) => `<li class="mod-${esc(m.source)}">${esc(m.text)}${m.flags.length ? ` <span class="muted">(${m.flags.map(esc).join(', ')})</span>` : ''}</li>`)
+        .map(
+          (m) =>
+            `<li class="mod-${esc(m.source)}">${esc(m.text)}${m.flags.length ? ` <span class="muted">(${m.flags.map(esc).join(', ')})</span>` : ''}${
+              m.source === 'secondary' ? ' <span class="muted">(ayrı satır; fiyat aramasına girmez)</span>' : ''
+            }</li>`,
+        )
         .join('')}</ul>`
     : '';
   const f = item.fit;

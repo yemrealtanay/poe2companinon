@@ -165,6 +165,7 @@ export function parseItemText(text: string): ParsedItem | null {
     properties: [],
     implicitMods: [],
     explicitMods: [],
+    secondaryMods: [],
     runeMods: [],
     enchantMods: [],
     corrupted: false,
@@ -182,8 +183,10 @@ export function parseItemText(text: string): ParsedItem | null {
   }
 
   let seenItemLevel = false;
-  let explicitDone = false;
   let sawProperties = false;
+  /** Unclassified sections after the item level, resolved after the loop. */
+  const modSections: string[][] = [];
+  const isEquipment = item.rarity !== undefined && EQUIPMENT_RARITIES.has(item.rarity);
 
   sections.forEach((lines, idx) => {
     const first = lines[0]!;
@@ -238,18 +241,14 @@ export function parseItemText(text: string): ParsedItem | null {
       return;
     }
 
-    const isEquipment = item.rarity !== undefined && EQUIPMENT_RARITIES.has(item.rarity);
-    if (isEquipment && seenItemLevel && !explicitDone && !item.unidentified) {
-      explicitDone = true;
-      item.explicitMods = parseModSection(lines, 'explicit');
-      return;
-    }
-    if (item.rarity === 'Unique' && explicitDone && item.flavourText === undefined) {
-      item.flavourText = lines.join('\n');
+    if (isEquipment && seenItemLevel) {
+      modSections.push(lines);
       return;
     }
     item.otherSections.push(lines);
   });
+
+  if (modSections.length > 0) resolveModSections(item, modSections);
 
   // Names
   const rarity = item.rarity;
@@ -269,6 +268,50 @@ export function parseItemText(text: string): ParsedItem | null {
   }
 
   return item;
+}
+
+const MAIN_HEADER_KINDS = new Set(['prefix', 'suffix', 'unique']);
+
+/** Lines without any digit and without a leading `{` header: likely unique lore text. */
+const looksLikeFlavour = (lines: string[]) => lines.every((l) => !/\d/.test(l) && !parseModHeader(l));
+
+/**
+ * Decide which unclassified sections are the main mod block. The game can put
+ * other unannotated lines in their own sections (e.g. a corruption
+ * enhancement above the prefixes), so the first section is not enough:
+ *  - advanced copy: sections whose headers are Prefix/Suffix/Unique;
+ *  - otherwise: the longest section (the later one on a tie).
+ * Unique lore text (last section, no digits) becomes flavourText. Everything
+ * else is kept as secondary mods so no line is dropped.
+ */
+function resolveModSections(item: ParsedItem, sections: string[][]): void {
+  const rest = [...sections];
+  if (item.rarity === 'Unique' && rest.length > 1 && looksLikeFlavour(rest[rest.length - 1]!)) {
+    item.flavourText = rest.pop()!.join('\n');
+  }
+  if (item.unidentified) {
+    item.otherSections.push(...rest);
+    return;
+  }
+  let main: string[][];
+  const headed = rest.filter((lines) =>
+    lines.some((l) => {
+      const h = parseModHeader(l);
+      return h !== undefined && MAIN_HEADER_KINDS.has(h.kind.toLowerCase());
+    }),
+  );
+  if (headed.length > 0) {
+    main = headed;
+  } else {
+    let best = rest[0]!;
+    for (const lines of rest) if (lines.length >= best.length) best = lines;
+    main = [best];
+  }
+  for (const lines of rest) {
+    if (main.includes(lines)) item.explicitMods.push(...parseModSection(lines, 'explicit'));
+    else if (item.rarity === 'Unique' && item.flavourText === undefined && looksLikeFlavour(lines)) item.flavourText = lines.join('\n');
+    else item.secondaryMods.push(...parseModSection(lines, 'secondary'));
+  }
 }
 
 function toInt(s: string): number {

@@ -9,7 +9,11 @@
 
 export type ItemRarity = 'Normal' | 'Magic' | 'Rare' | 'Unique' | 'Currency' | 'Gem' | 'Divination Card' | (string & {});
 
-export type ModSource = 'implicit' | 'explicit' | 'rune' | 'enchant';
+/**
+ * `secondary`: a mod line in its own section outside the main prefix/suffix
+ * block and without an annotation, e.g. a corruption enhancement.
+ */
+export type ModSource = 'implicit' | 'explicit' | 'rune' | 'enchant' | 'secondary';
 
 /** Header line of an advanced (Ctrl+Alt+C) copy: `{ Prefix Modifier "Hale" (Tier: 4) — Life }`. */
 export interface ModHeader {
@@ -70,7 +74,10 @@ export interface ParsedItem {
   sockets?: { raw: string; count: number };
   properties: ItemProperty[];
   implicitMods: ItemMod[];
+  /** The main prefix/suffix (or unique) mod block. */
   explicitMods: ItemMod[];
+  /** Unannotated mod lines outside the main block (e.g. corruption enhancements). Not used for price searches. */
+  secondaryMods: ItemMod[];
   runeMods: ItemMod[];
   enchantMods: ItemMod[];
   corrupted: boolean;

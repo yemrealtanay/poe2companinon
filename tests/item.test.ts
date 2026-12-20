@@ -167,3 +167,67 @@ describe('mod line notes', () => {
     expect(it.explicitMods[2]).toMatchObject({ text: '10% increased Rarity of Items found', flags: ['fractured'] });
   });
 });
+
+describe('several unannotated mod sections', () => {
+  it('keeps the whole prefix/suffix block when a corruption line comes first', () => {
+    const it = load('synthetic-rare-body-corruption-enhancement.txt');
+    expect(it.explicitMods.map((m) => m.text)).toEqual([
+      '+233 to Evasion Rating',
+      '92% increased Evasion Rating',
+      '+53 to Spirit',
+      '+27% to Fire Resistance',
+      '+14% to Cold Resistance',
+      '+18 to Dexterity',
+    ]);
+    expect(it.secondaryMods).toEqual([expect.objectContaining({ text: '20% increased Evasion Rating', source: 'secondary' })]);
+    expect(it.corrupted).toBe(true);
+    expect(it.otherSections).toEqual([]);
+  });
+
+  it('uses Prefix/Suffix headers of an advanced copy to find the main block', () => {
+    const it = parseItemText(
+      [
+        'Item Class: Rings',
+        'Rarity: Rare',
+        'Doom Loop',
+        'Ruby Ring',
+        '--------',
+        'Item Level: 80',
+        '--------',
+        '+20% to Fire Resistance (implicit)',
+        '--------',
+        '15% increased Rarity of Items found',
+        'Adds 1 to 3 Physical Damage to Attacks',
+        '--------',
+        '{ Prefix Modifier "Hale" (Tier: 4) — Life }',
+        '+81(80-89) to maximum Life',
+        '{ Suffix Modifier "of the Kiln" (Tier: 3) — Elemental, Fire, Resistance }',
+        '+30(26-30)% to Fire Resistance',
+      ].join('\n'),
+    )!;
+    expect(it.explicitMods.map((m) => m.text)).toEqual(['+81 to maximum Life', '+30% to Fire Resistance']);
+    expect(it.secondaryMods.map((m) => m.text)).toEqual(['15% increased Rarity of Items found', 'Adds 1 to 3 Physical Damage to Attacks']);
+    expect(it.implicitMods).toHaveLength(1);
+  });
+
+  it('separates unique lore text from mods even when lengths tie', () => {
+    const it = parseItemText(
+      [
+        'Item Class: Rings',
+        'Rarity: Unique',
+        'Test Band',
+        'Gold Ring',
+        '--------',
+        'Item Level: 70',
+        '--------',
+        '+30 to Strength',
+        'Cannot be Frozen',
+        '--------',
+        'Old as the hills',
+        'and twice as cold',
+      ].join('\n'),
+    )!;
+    expect(it.explicitMods.map((m) => m.text)).toEqual(['+30 to Strength', 'Cannot be Frozen']);
+    expect(it.flavourText).toBe('Old as the hills\nand twice as cold');
+  });
+});

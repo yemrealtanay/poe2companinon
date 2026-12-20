@@ -84,6 +84,7 @@ ul.mods { margin-top: 6px; padding-left: 0; list-style: none; }
 ul.mods li { margin: 1px 0; color: #9db4ff; }
 ul.mods li.mod-implicit, ul.mods li.mod-enchant { color: #b0c4de; }
 ul.mods li.mod-rune { color: #d6b87a; }
+ul.mods li.mod-secondary { color: #d9654b; }
 details { margin-top: 4px; }
 summary { cursor: pointer; color: var(--muted); font-size: 11px; }
 .history { display: flex; flex-wrap: wrap; gap: 4px; }
