@@ -15,7 +15,7 @@
 
 - Çalışma branch'i: `claude/gracious-cori-2bnvap` → PR: yemrealtanay/poe2companinon#1 (Faz 0 + Faz 1, açık, merge edilmedi).
 - CI her push'ta: ubuntu (lint, typecheck, test, `.mcpb` paketi) + windows (portable, setup). Artifact'lar: `PoE2-Companion-Portable`, `PoE2-Companion-Setup`, `PoE2-Companion-Claude-Desktop-Extension`.
-- **Sürümler:** sürüm `package.json`'da (şu an 0.2.0), notlar `CHANGELOG.md`'de (Türkçe). `vX.Y.Z` etiketi push'lanınca `release.yml` GitHub Release oluşturur; dosya adları sabit (`PoE2-Companion-Setup.exe`, `PoE2-Companion-Portable.exe`, `poe2-companion.mcpb`, + `latest.yml`, `.blockmap`) ki `releases/latest/download/<ad>` linkleri hep çalışsın. Ayrıntı README "Sürüm çıkarma". Etiket push'lamak herkese açık yayın demek: kullanıcıya sormadan yapma.
+- **Sürümler:** sürüm `package.json`'da (şu an 0.2.0), notlar `CHANGELOG.md`'de (Türkçe). `vX.Y.Z` etiketi push'lanınca `release.yml` GitHub Release oluşturur; dosya adları sabit (`PoE2-Companion-Setup.exe`, `PoE2-Companion-Portable.exe`, `poe2-companion.mcpb`, + `latest.yml`, `.blockmap`) ki `releases/latest/download/<ad>` linkleri hep çalışsın. Ayrıntı README "Sürüm çıkarma". Etiket push'lamak herkese açık yayın demek: kullanıcıya sormadan yapma. **Bulut oturumu etiket push'layamıyor** (git proxy yalnızca çalışma branch'ine izin veriyor, 403): etiketi kullanıcı GitHub'da Releases → Draft a new release ile oluşturur; `release.yml` var olan sürümü doldurur.
 - **Güncelleme:** Setup kurulumunda electron-updater (GitHub provider, `autoDownload` kapalı; kullanıcı "İndir" → "Yeniden başlat ve kur"). Portable yalnızca haber verir. Denetim `api.github.com/.../releases/latest` (6 saatte bir, ayardan kapatılabilir, Okunanlar'da görünür). Dev modda kapalı.
 - **İndirme sayfası:** `site/` → `pages.yml` (yalnızca `main`'e push). Repo **public**, yani sürümler ve sayfa arkadaşlara açık. Sayfanın yayına girmesi için PR'ın main'e merge edilmesi ve bir kerelik Settings → Pages → Source: GitHub Actions gerekir.
 
@@ -50,7 +50,7 @@
 
 ## Sırada
 
-0. **İlk sürüm:** kullanıcı onaylarsa `v0.2.0` etiketi (branch commit'ine) → Release. Pages için PR merge + Pages kaynağı. Sonraki her sürümde CHANGELOG + `npm version` + etiket.
+0. **İlk sürüm:** kullanıcı onayladı (2026-12-20); `v0.2.0` etiketini GitHub arayüzünden oluşturacak (hedef: `claude/gracious-cori-2bnvap`). Sonra release iş akışının sonucunu ve sürüm sayfasındaki dosyaları kontrol et. Pages için PR merge + Pages kaynağı. Sonraki her sürümde CHANGELOG + `npm version` + etiket.
 1. **Kullanıcı testi (Windows):** ekipman kısayolu (Alt+Shift+D) karakter panelinde çalışıyor mu (oyun bu tuşu kullanıyor mu?), yüzük/silah slotları doğru mu, Claude Desktop yeni araçları görüyor mu ve sohbet başında hedef soruyor mu. Eklentinin yeniden kurulması gerekir (yeni `.mcpb`).
 2. **Client.txt tetikleyicileri + build danışmanı:** level atlayınca açık önerileri ve o seviyede değişen build slotlarını overlay'de hatırlat (`controller.onEvent` içindeki Faz 2 kancası). Yapay zekasız; Claude'a yalnızca kullanıcı isterse.
 3. Karakter adı log'da yalnızca level atlama/ölümde geçiyor. İlk kurulumda elle girilebiliyor; daha iyi bir kaynak bulunursa (ör. başka log satırı) ekle.

@@ -3,6 +3,8 @@ name: Release
 # Push a tag vX.Y.Z (matching package.json "version") to publish a GitHub
 # release with the installer, the portable exe, the Claude Desktop extension
 # and latest.yml for in-app updates. Notes come from CHANGELOG.md.
+# A release published on github.com with a new tag also works: this job then
+# uploads the files to it and replaces its notes.
 on:
   push:
     tags: ['v*.*.*']
@@ -43,18 +45,28 @@ jobs:
       - name: Release notes from CHANGELOG.md
         shell: bash
         run: node scripts/release-notes.mjs "$GITHUB_REF_NAME" > release-notes.md
-      - name: Create GitHub release
+      - name: Create or update the GitHub release
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          pre=""
-          case "$GITHUB_REF_NAME" in *-*) pre="--prerelease" ;; esac
-          gh release create "$GITHUB_REF_NAME" $pre \
-            --title "PoE2 Companion $GITHUB_REF_NAME" \
-            --notes-file release-notes.md \
-            release/PoE2-Companion-Setup.exe \
-            release/PoE2-Companion-Setup.exe.blockmap \
-            release/latest.yml \
-            release/PoE2-Companion-Portable.exe \
+          tag="$GITHUB_REF_NAME"
+          pre="--prerelease=false"
+          case "$tag" in *-*) pre="--prerelease" ;; esac
+          files=(
+            release/PoE2-Companion-Setup.exe
+            release/PoE2-Companion-Setup.exe.blockmap
+            release/latest.yml
+            release/PoE2-Companion-Portable.exe
             out/poe2-companion.mcpb
+          )
+          # A release drafted on github.com ("Create new tag on publish") already
+          # exists when this runs: fill it in instead of failing.
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" "${files[@]}" --clobber
+            gh release edit "$tag" $pre --title "PoE2 Companion $tag" --notes-file release-notes.md
+          else
+            [ "$pre" = "--prerelease" ] || pre=""
+            gh release create "$tag" $pre --title "PoE2 Companion $tag" \
+              --notes-file release-notes.md "${files[@]}"
+          fi

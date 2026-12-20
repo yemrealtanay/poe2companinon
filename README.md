@@ -85,7 +85,7 @@ Sürüm numarası [semver](https://semver.org/lang/tr/): `MAJOR.MINOR.PATCH` (0.
 
 1. `CHANGELOG.md`'de `[Yayınlanmadı]` altındakileri yeni bir `## [X.Y.Z] - YYYY-AA-GG` bölümüne taşı.
 2. `npm version X.Y.Z --no-git-tag-version`, commit, push.
-3. Etiketi push'la:
+3. Etiketi oluştur: GitHub'da **Releases → Draft a new release** → **Choose a tag** kutusuna `vX.Y.Z` yazıp **Create new tag** → **Target**: sürümün branch'i → **Publish release** (başlık ve notu boş bırakabilirsin, iş akışı doldurur). Ya da git ile:
 
 ```bash
 git tag vX.Y.Z && git push origin vX.Y.Z
