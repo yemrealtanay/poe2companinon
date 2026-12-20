@@ -19,6 +19,16 @@ export interface Settings {
     equipHotkey: string;
     clickThrough: boolean;
     opacity: number;
+    /** Mini mode: only the title bar and a one-line summary of the last item. */
+    collapsed: boolean;
+    /** Window size in CSS pixels before zoom. */
+    width: number;
+    height: number;
+    /** Text and layout scale (Electron zoom factor). */
+    zoom: number;
+    /** Last position the user dragged the overlay to; unset = top right. */
+    x?: number;
+    y?: number;
   };
   /** Look up the price right after an item is captured (one poe.ninja or trade2 lookup per press). */
   autoPrice: boolean;
@@ -55,16 +65,19 @@ export interface AiUsage {
 export type PublicSettings = Omit<Settings, 'apiKeyEncrypted'> & { hasApiKey: boolean; secretStorageAvailable: boolean };
 
 export type SettingsPatch = Partial<Omit<Settings, 'version' | 'apiKeyEncrypted' | 'overlay' | 'ai' | 'aiUsage'>> & {
-  overlay?: Partial<Settings['overlay']>;
+  /** `x`/`y` null forgets the dragged position. */
+  overlay?: Partial<Omit<Settings['overlay'], 'x' | 'y'>> & { x?: number | null; y?: number | null };
   ai?: Partial<Settings['ai']>;
 };
+
+export const OVERLAY_LIMITS = { width: [300, 900], height: [300, 1600], zoom: [0.7, 1.4] } as const;
 
 export const DEFAULT_SETTINGS: Settings = {
   version: 1,
   clientLogPath: '',
   buildPlannerDir: '',
   league: 'Standard',
-  overlay: { hotkey: 'CommandOrControl+Shift+Space', itemHotkey: 'Alt+D', equipHotkey: 'Alt+Shift+D', clickThrough: false, opacity: 0.92 },
+  overlay: { hotkey: 'CommandOrControl+Shift+Space', itemHotkey: 'Alt+D', equipHotkey: 'Alt+Shift+D', clickThrough: false, opacity: 0.92, collapsed: false, width: 420, height: 720, zoom: 1 },
   networkContact: '',
   autoPrice: true,
   ai: { model: 'claude-opus-5-5', effort: 'medium' },
@@ -117,13 +130,25 @@ function merge(base: Settings, raw: unknown): Settings {
       outputTokens: num(u.outputTokens),
     };
   }
-  const o = r.overlay as Partial<Settings['overlay']> | undefined;
+  const o = r.overlay as (Partial<Omit<Settings['overlay'], 'x' | 'y'>> & { x?: unknown; y?: unknown }) | undefined;
   if (o && typeof o === 'object') {
     if (typeof o.hotkey === 'string' && o.hotkey) s.overlay.hotkey = o.hotkey;
     if (typeof o.itemHotkey === 'string' && o.itemHotkey) s.overlay.itemHotkey = o.itemHotkey;
     if (typeof o.equipHotkey === 'string' && o.equipHotkey) s.overlay.equipHotkey = o.equipHotkey;
     if (typeof o.clickThrough === 'boolean') s.overlay.clickThrough = o.clickThrough;
     if (typeof o.opacity === 'number' && o.opacity >= 0.2 && o.opacity <= 1) s.overlay.opacity = o.opacity;
+    if (typeof o.collapsed === 'boolean') s.overlay.collapsed = o.collapsed;
+    const inRange = (v: unknown, min: number, max: number): v is number => typeof v === 'number' && Number.isFinite(v) && v >= min && v <= max;
+    if (inRange(o.width, OVERLAY_LIMITS.width[0], OVERLAY_LIMITS.width[1])) s.overlay.width = Math.round(o.width);
+    if (inRange(o.height, OVERLAY_LIMITS.height[0], OVERLAY_LIMITS.height[1])) s.overlay.height = Math.round(o.height);
+    if (inRange(o.zoom, OVERLAY_LIMITS.zoom[0], OVERLAY_LIMITS.zoom[1])) s.overlay.zoom = o.zoom;
+    if (inRange(o.x, -100000, 100000) && inRange(o.y, -100000, 100000)) {
+      s.overlay.x = Math.round(o.x);
+      s.overlay.y = Math.round(o.y);
+    } else if (o.x === null || o.y === null) {
+      delete s.overlay.x;
+      delete s.overlay.y;
+    }
   }
   return s;
 }

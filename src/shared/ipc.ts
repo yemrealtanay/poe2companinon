@@ -28,6 +28,8 @@ export const IPC = {
   resetProfile: 'profile:reset',
   setCharacter: 'profile:set-character',
   moveEquipped: 'equipment:move',
+  setCollapsed: 'overlay:set-collapsed',
+  resetOverlayPosition: 'overlay:reset-position',
 } as const;
 
 export interface ActivityItem {
@@ -124,7 +126,19 @@ export interface PublicSettingsView {
   clientLogPath: string;
   buildPlannerDir: string;
   league: string;
-  overlay: { hotkey: string; itemHotkey: string; equipHotkey: string; clickThrough: boolean; opacity: number };
+  overlay: {
+    hotkey: string;
+    itemHotkey: string;
+    equipHotkey: string;
+    clickThrough: boolean;
+    opacity: number;
+    collapsed: boolean;
+    width: number;
+    height: number;
+    zoom: number;
+    x?: number;
+    y?: number;
+  };
   networkContact: string;
   autoPrice: boolean;
   ai: { model: AiModelId; effort: AiEffortId };
@@ -321,7 +335,7 @@ export interface SettingsPatchView {
   autoPrice?: boolean;
   mcpBridge?: boolean;
   ai?: Partial<PublicSettingsView['ai']>;
-  overlay?: Partial<PublicSettingsView['overlay']>;
+  overlay?: Partial<Omit<PublicSettingsView['overlay'], 'x' | 'y'>>;
 }
 
 export interface DetectedPaths {
@@ -339,6 +353,10 @@ export interface CompanionApi {
   detectPaths(): Promise<DetectedPaths>;
   setClickThrough(on: boolean): Promise<void>;
   hideOverlay(): Promise<void>;
+  /** Mini mode on/off: only the title bar and a one-line summary. */
+  setCollapsed(on: boolean): Promise<void>;
+  /** Forget the dragged position and go back to the top right corner. */
+  resetOverlayPosition(): Promise<void>;
   refreshMarket(): Promise<void>;
   openExternal(url: string): Promise<void>;
   selectItem(id: number): Promise<void>;

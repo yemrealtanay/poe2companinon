@@ -106,3 +106,9 @@ ul.advice .row { margin-top: 2px; }
 ol.steps { margin: 6px 0 0; padding-left: 18px; }
 ol.steps li { margin: 3px 0; }
 a { color: var(--accent); }
+#mini { display: none; padding: 6px 10px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-top: 1px solid var(--border); }
+body.collapsed #mini { display: block; flex: 1; }
+body.collapsed #tabs, body.collapsed #content { display: none; }
+body.collapsed #hotkey-hint { display: none; }
+.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+@media (max-width: 380px) { #hotkey-hint { display: none; } }

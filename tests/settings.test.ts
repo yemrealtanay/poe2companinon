@@ -92,3 +92,22 @@ describe('SettingsStore (Faz 1 fields)', () => {
     expect((await again.load()).aiUsage.month).toBe('2027-01');
   });
 });
+
+describe('SettingsStore (overlay size and position)', () => {
+  it('keeps size, zoom and mini mode in range, and forgets the position on null', async () => {
+    const file = join(dir, 'settings.json');
+    writeFileSync(file, JSON.stringify({ overlay: { width: 5000, height: 100, zoom: 3, collapsed: 'yes', x: 'a', y: 10 } }));
+    const s = new SettingsStore(file, fakeCodec());
+    const loaded = await s.load();
+    expect(loaded.overlay).toMatchObject({ width: 420, height: 720, zoom: 1, collapsed: false });
+    expect(loaded.overlay.x).toBeUndefined();
+
+    await s.update({ overlay: { width: 340, height: 560, zoom: 0.9, collapsed: true, x: 1200, y: 30 } });
+    expect(s.get().overlay).toMatchObject({ width: 340, height: 560, zoom: 0.9, collapsed: true, x: 1200, y: 30 });
+    await s.update({ overlay: { opacity: 0.8 } });
+    expect(s.get().overlay).toMatchObject({ x: 1200, y: 30 });
+    await s.update({ overlay: { x: null, y: null } });
+    expect(s.get().overlay.x).toBeUndefined();
+    expect(s.get().overlay.y).toBeUndefined();
+  });
+});

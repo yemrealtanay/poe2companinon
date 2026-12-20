@@ -297,6 +297,30 @@ function renderEquipment(s: AppSnapshot): string {
   return gear + advice + goals + reset;
 }
 
+/** One-line summary for mini mode: the last item's verdicts, or the character. */
+function renderMini(s: AppSnapshot): string {
+  const item = s.item;
+  if (!item) {
+    const st = s.state;
+    const who = st.character ? `${esc(st.character)} · seviye ${esc(st.level ?? '?')}` : 'Karakter bekleniyor';
+    return `<span class="muted">${who}${st.zoneName ? ` · ${esc(st.zoneName)}` : ''} · eşya için Ctrl+C, ${esc(s.settings.overlay.itemHotkey)}</span>`;
+  }
+  const parts = [`<b class="rarity-${esc((item.rarity ?? '').toLowerCase())}">${esc(item.name)}</b>`];
+  if (item.fit.verdict !== 'no-slot' && item.fit.verdict !== 'no-build') parts.push(badge(VERDICT_FIT[item.fit.verdict]));
+  const cmp = item.vsEquipped[0];
+  if (cmp) parts.push(badge(VERDICT_CMP[cmp.verdict]));
+  const p = item.price;
+  if (p.status === 'loading') parts.push('<span class="muted">fiyat…</span>');
+  else if (p.status === 'error') parts.push('<span class="error">fiyat yok</span>');
+  else if (p.status === 'done' && p.result) {
+    const r = p.result;
+    if (r.kind === 'ninja') parts.push(`${fmt(r.divine)} div`);
+    else if (r.kind === 'trade') parts.push(r.minDivine !== undefined ? `≥ ${fmt(r.minDivine)} div` : `${r.total} ilan`);
+  }
+  if (item.review.status === 'done' && item.review.result) parts.push(badge(VERDICT_REVIEW[item.review.result.verdict] ?? ['none', item.review.result.verdict]));
+  return parts.join(' ');
+}
+
 function renderItem(s: AppSnapshot): string {
   const hk = esc(s.settings.overlay.itemHotkey);
   const how = `<div class="note">Oyunda eşyanın üstüne gel, <b>Ctrl+C</b> yap (ayrıntılı modlar için Ctrl+Alt+C), sonra <b>${hk}</b>’ye bas. Uygulama panoyu yalnızca bu tuşa bastığında bir kez okur.${
@@ -460,6 +484,11 @@ function fmt(n: number): string {
   return n.toPrecision(3);
 }
 
+function sizeOptions(values: number[], current: number): string {
+  const all = values.includes(current) ? values : [...values, current].sort((a, b) => a - b);
+  return all.map((v) => `<option value="${v}" ${v === current ? 'selected' : ''}>${v} px</option>`).join('');
+}
+
 function renderSettings(s: AppSnapshot): string {
   const st = s.settings;
   return `
@@ -486,6 +515,17 @@ function renderSettings(s: AppSnapshot): string {
       <label for="in-contact">User-Agent iletişim bilgisi (isteğe bağlı, boş bırakılabilir)</label>
       <input type="text" id="in-contact" value="${esc(st.networkContact)}" placeholder="ör. e-posta — GGG istekte iletişim bilgisi ister" />
       <div class="row"><button id="btn-save">Kaydet</button><span class="muted">${esc(settingsMessage)}</span></div>
+    </section>
+    <section><h3>Overlay boyutu</h3>
+      <div class="grid3">
+        <div><label for="in-width">Genişlik</label><select id="in-width">${sizeOptions([340, 380, 420, 480, 560], st.overlay.width)}</select></div>
+        <div><label for="in-height">Yükseklik</label><select id="in-height">${sizeOptions([420, 560, 720, 900, 1100], st.overlay.height)}</select></div>
+        <div><label for="in-zoom">Yazı</label><select id="in-zoom">${[0.8, 0.9, 1, 1.1, 1.2]
+          .map((z) => `<option value="${z}" ${Math.abs(st.overlay.zoom - z) < 0.01 ? 'selected' : ''}>%${Math.round(z * 100)}</option>`)
+          .join('')}</select></div>
+      </div>
+      <div class="row"><button id="btn-collapse-set">${st.overlay.collapsed ? 'Büyüt' : 'Mini moda geç'}</button><button id="btn-resetpos">Konumu sıfırla</button></div>
+      <div class="note">Seçince hemen uygulanır. Overlay’i başlık çubuğundan sürükleyerek taşıyabilirsin; yeri hatırlanır. ▾ düğmesi (ya da tepsi menüsü) mini moda geçirir: yalnızca son eşyanın özeti kalır.</div>
     </section>
     <section><h3>Claude Desktop (API anahtarı gerekmez)</h3>
       <label class="check"><input type="checkbox" id="in-bridge" ${st.mcpBridge ? 'checked' : ''} /> Claude Desktop köprüsünü aç (yalnızca bu bilgisayar)</label>
@@ -534,6 +574,13 @@ function render(): void {
   const short = (k: string) => k.replace(/CommandOrControl|CmdOrCtrl/g, 'Ctrl');
   document.getElementById('hotkey-hint')!.textContent = `${short(snap.settings.overlay.hotkey)} · eşya ${short(snap.settings.overlay.itemHotkey)} · giyili ${short(snap.settings.overlay.equipHotkey)}`;
   document.getElementById('btn-clickthrough')!.classList.toggle('on', snap.settings.overlay.clickThrough);
+  const collapsed = snap.settings.overlay.collapsed;
+  document.body.classList.toggle('collapsed', collapsed);
+  const cb = document.getElementById('btn-collapse')!;
+  cb.textContent = collapsed ? '▴' : '▾';
+  cb.title = collapsed ? 'Büyüt' : 'Küçült (mini mod)';
+  document.getElementById('mini')!.innerHTML = renderMini(snap);
+  if (collapsed) return;
   const scroll = content.scrollTop;
   const html =
     tab === 'status'
@@ -645,6 +692,14 @@ function wire(): void {
     confirmReset = false;
     await api.resetProfile();
   });
+  for (const [id, key] of [['in-width', 'width'], ['in-height', 'height'], ['in-zoom', 'zoom']] as const) {
+    document.getElementById(id)?.addEventListener('change', async () => {
+      snap = await api.updateSettings({ overlay: { [key]: Number(val(id)) } });
+      render();
+    });
+  }
+  document.getElementById('btn-collapse-set')?.addEventListener('click', () => void api.setCollapsed(!snap?.settings.overlay.collapsed));
+  document.getElementById('btn-resetpos')?.addEventListener('click', () => void api.resetOverlayPosition());
   document.getElementById('btn-extension')?.addEventListener('click', async () => {
     extensionMessage = 'açılıyor…';
     render();
@@ -699,6 +754,15 @@ function wire(): void {
 document.querySelectorAll<HTMLButtonElement>('#tabs button').forEach((b) => b.addEventListener('click', () => setTab(b.dataset['tab'] as Tab)));
 api.onShowItem((t) => setTab(t));
 document.getElementById('btn-hide')!.addEventListener('click', () => void api.hideOverlay());
+document.getElementById('btn-collapse')!.addEventListener('click', () => {
+  if (snap) void api.setCollapsed(!snap.settings.overlay.collapsed);
+});
+document.getElementById('mini')!.addEventListener('click', () => {
+  if (snap?.settings.overlay.collapsed) {
+    void api.setCollapsed(false);
+    if (snap.item) setTab('item');
+  }
+});
 document.getElementById('btn-clickthrough')!.addEventListener('click', () => {
   if (snap) void api.setClickThrough(!snap.settings.overlay.clickThrough);
 });

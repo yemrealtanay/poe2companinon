@@ -50,19 +50,38 @@ function resource(name: string): string {
   return app.isPackaged ? join(process.resourcesPath, name) : join(__dirname, '../../resources', name);
 }
 
-function createOverlay(): BrowserWindow {
+/** Height of the mini mode (title bar + one summary line + GGG notice) at zoom 1. */
+const COLLAPSED_HEIGHT = 92;
+
+/** Window bounds from settings; the saved position is used only if it is still on a screen. */
+function overlayBounds(): { x: number; y: number; width: number; height: number } {
+  const o = controller.settings.get().overlay;
+  const width = Math.round(o.width * o.zoom);
+  const full = Math.round(o.height * o.zoom);
+  const height = o.collapsed ? Math.round(COLLAPSED_HEIGHT * o.zoom) : full;
+  if (o.x !== undefined && o.y !== undefined) {
+    const area = screen.getDisplayMatching({ x: o.x, y: o.y, width, height: Math.min(height, 200) }).workArea;
+    const visible = o.x + 80 > area.x && o.x < area.x + area.width - 80 && o.y >= area.y - 10 && o.y < area.y + area.height - 40;
+    if (visible) return { x: o.x, y: o.y, width, height: Math.min(height, area.height) };
+  }
   const { workArea } = screen.getPrimaryDisplay();
-  const width = 420;
-  const height = Math.min(720, workArea.height - 80);
-  const win = new BrowserWindow({
-    width,
-    height,
+  return {
     x: workArea.x + workArea.width - width - 24,
     y: workArea.y + 40,
+    width: Math.min(width, workArea.width),
+    height: Math.min(height, workArea.height - 80),
+  };
+}
+
+function createOverlay(): BrowserWindow {
+  const bounds = overlayBounds();
+  const win = new BrowserWindow({
+    ...bounds,
     show: false,
     frame: false,
     transparent: true,
-    resizable: true,
+    // Transparent frameless windows cannot be resized by their edges on Windows; size comes from settings.
+    resizable: false,
     skipTaskbar: true,
     alwaysOnTop: true,
     hasShadow: false,
@@ -92,12 +111,31 @@ function createOverlay(): BrowserWindow {
   win.on('closed', () => {
     overlay = null;
   });
+  // Remember where the user dragged the overlay (saved once the drag has settled).
+  let moveTimer: NodeJS.Timeout | null = null;
+  win.on('moved', () => {
+    if (moveTimer) clearTimeout(moveTimer);
+    moveTimer = setTimeout(() => {
+      moveTimer = null;
+      if (win.isDestroyed()) return;
+      const [x, y] = win.getPosition();
+      void controller.updateSettings({ overlay: { x: x!, y: y! } });
+    }, 600);
+  });
   return win;
 }
 
 function applyOverlaySettings(win: BrowserWindow): void {
-  const { clickThrough, opacity } = controller.settings.get().overlay;
+  const { clickThrough, opacity, zoom } = controller.settings.get().overlay;
   win.setOpacity(opacity);
+  win.webContents.setZoomFactor(zoom);
+  const b = overlayBounds();
+  const [w, h] = win.getSize();
+  if (w !== b.width || h !== b.height) {
+    win.setResizable(true);
+    win.setSize(b.width, b.height);
+    win.setResizable(false);
+  }
   // forward: true keeps hover events flowing so the UI can still react visually.
   win.setIgnoreMouseEvents(clickThrough, { forward: true });
 }
@@ -208,6 +246,21 @@ function refreshTrayMenu(): void {
         label: `Ekipman kısayolu: ${s.overlay.equipHotkey}${controller.equipHotkeyRegistered ? '' : ' (kayıt edilemedi)'}`,
         enabled: false,
       },
+      {
+        label: 'Mini mod (yalnızca özet satırı)',
+        type: 'checkbox',
+        checked: s.overlay.collapsed,
+        click: (item) =>
+          void controller.updateSettings({ overlay: { collapsed: item.checked } }).then(() => {
+            if (overlay) applyOverlaySettings(overlay);
+          }),
+      },
+      {
+        label: 'Konumu sıfırla (sağ üst)',
+        click: () =>
+          void controller.updateSettings({ overlay: { x: null, y: null } }).then(() => overlay?.setBounds(overlayBounds())),
+      },
+      { type: 'separator' },
       { label: 'Ayarlar klasörünü aç', click: () => void shell.openPath(app.getPath('userData')) },
       { type: 'separator' },
       { label: 'Çıkış', click: () => app.quit() },
@@ -254,6 +307,14 @@ function registerIpc(): void {
   ipcMain.handle(IPC.hideOverlay, () => {
     overlay?.hide();
     refreshTrayMenu();
+  });
+  ipcMain.handle(IPC.setCollapsed, async (_e, on: unknown) => {
+    await controller.updateSettings({ overlay: { collapsed: Boolean(on) } });
+    if (overlay) applyOverlaySettings(overlay);
+  });
+  ipcMain.handle(IPC.resetOverlayPosition, async () => {
+    await controller.updateSettings({ overlay: { x: null, y: null } });
+    if (overlay) overlay.setBounds(overlayBounds());
   });
   ipcMain.handle(IPC.refreshMarket, () => controller.refreshMarket());
   const itemId = (id: unknown): number | undefined => (typeof id === 'number' && Number.isInteger(id) ? id : undefined);
@@ -338,6 +399,8 @@ function sanitizePatch(p: SettingsPatchView): SettingsPatchView {
     if (typeof p.overlay.equipHotkey === 'string' && p.overlay.equipHotkey.trim()) o.equipHotkey = p.overlay.equipHotkey.trim();
     if (typeof p.overlay.clickThrough === 'boolean') o.clickThrough = p.overlay.clickThrough;
     if (typeof p.overlay.opacity === 'number') o.opacity = p.overlay.opacity;
+    for (const k of ['width', 'height', 'zoom'] as const) if (typeof p.overlay[k] === 'number') o[k] = p.overlay[k];
+    if (typeof p.overlay.collapsed === 'boolean') o.collapsed = p.overlay.collapsed;
     out.overlay = o;
   }
   if (typeof p.autoPrice === 'boolean') out.autoPrice = p.autoPrice;
