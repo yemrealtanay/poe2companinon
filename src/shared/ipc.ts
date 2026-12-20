@@ -306,8 +306,8 @@ export interface ItemHistoryEntry {
 }
 
 /**
- * New-version state. `installer`: download and install from the app;
- * `portable`: only a link; `dev`: running from source, no updates.
+ * New-version state. `installer` and `portable` update from the app with one
+ * click (`selfUpdate`); `dev`: running from source, no updates.
  */
 export interface UpdateView {
   mode: 'installer' | 'portable' | 'dev';
@@ -317,8 +317,10 @@ export interface UpdateView {
   notes?: string;
   /** Release page on github.com. */
   url?: string;
-  /** Direct download for this build type (portable) when the release has it. */
+  /** Direct download for this build type when the release has it. */
   downloadUrl?: string;
+  /** "Güncelle" can download and restart into the new version. */
+  selfUpdate?: boolean;
   percent?: number;
   error?: string;
   checkedAt?: string;
@@ -383,9 +385,9 @@ export interface CompanionApi {
   /** Forget the dragged position and go back to the top right corner. */
   resetOverlayPosition(): Promise<void>;
   checkUpdate(): Promise<void>;
-  /** Installer builds only: download the new version in the background. */
+  /** "Güncelle": download the new version, then restart into it. */
   downloadUpdate(): Promise<void>;
-  /** Installer builds only: quit, install the downloaded version and start it. */
+  /** Quit, put the downloaded version in place and start it. */
   installUpdate(): Promise<void>;
   refreshMarket(): Promise<void>;
   openExternal(url: string): Promise<void>;

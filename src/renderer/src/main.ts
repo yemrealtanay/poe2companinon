@@ -485,21 +485,45 @@ function fmt(n: number): string {
   return n.toPrecision(3);
 }
 
+/** "Sonra" hides the banner until a newer version comes out. */
+let dismissedUpdate = localStorage.getItem('update.dismissed') ?? '';
+
+/** Release notes are markdown; show them as plain text without the markup. */
+function plainNotes(md: string): string {
+  const cut = md.search(/^#{1,6}\s*İndir\b/m); // the download block every release ends with
+  return (cut >= 0 ? md.slice(0, cut) : md)
+    .split('\n')
+    .map((l) => l.replace(/^#{1,6}\s*/, '').replace(/\*\*(.+?)\*\*/g, '$1').replace(/`([^`]+)`/g, '$1').replace(/^- /, '• '))
+    .join('\n')
+    .trim();
+}
+
 /** Banner above every tab while a new version is available, downloading or ready. */
 function renderUpdateBanner(u: UpdateView): string {
+  const v = esc(u.latest ?? '');
   if (u.status === 'available') {
-    const action =
-      u.mode === 'installer'
-        ? '<button data-update="download" class="primary">İndir</button>'
-        : `<button data-open="${esc(u.downloadUrl ?? u.url ?? '')}" class="primary">İndir</button>`;
-    return `<section class="update"><div><b>Yeni sürüm: ${esc(u.latest)}</b> <span class="muted">(sende ${esc(u.current)})</span></div>
-      <div class="row">${action}${u.url ? `<button data-open="${esc(u.url)}">Neler değişti?</button>` : ''}</div>
-      ${u.mode === 'portable' ? '<div class="note">Portable sürüm kendini güncelleyemez: yeni exe’yi indirip eskisinin yerine koy. Ayarların ve profilin korunur.</div>' : ''}</section>`;
+    if (u.latest === dismissedUpdate) return '';
+    const action = u.selfUpdate
+      ? '<button data-update="update" class="primary">Güncelle</button>'
+      : `<button data-open="${esc(u.downloadUrl ?? u.url ?? '')}" class="primary">İndir</button>`;
+    const notes = u.notes ? `<details><summary>Neler değişti?</summary><div class="notes">${esc(plainNotes(u.notes))}</div></details>` : '';
+    return `<section class="update"><div><b>Yeni sürüm ${v}</b> <span class="muted">(sende ${esc(u.current)})</span></div>
+      <div class="row">${action}<button data-update-later="${v}">Sonra</button></div>
+      <div class="note">${u.selfUpdate ? 'İndirir ve Companion’ı yeniden başlatır; oyun etkilenmez. Ayarların ve profilin korunur.' : 'Yeni exe’yi indirip eskisinin yerine koy; ayarların ve profilin korunur.'}</div>${notes}</section>`;
   }
-  if (u.status === 'downloading') return `<section class="update"><div>Yeni sürüm ${esc(u.latest ?? '')} indiriliyor… %${u.percent ?? 0}</div></section>`;
+  if (u.status === 'downloading') {
+    const pct = u.percent ?? 0;
+    return `<section class="update"><div>Sürüm ${v} indiriliyor… %${pct}</div><div class="bar"><i style="width:${pct}%"></i></div>
+      <div class="note">Bitince Companion yeniden başlar.</div></section>`;
+  }
   if (u.status === 'ready') {
-    return `<section class="update"><div><b>${esc(u.latest ?? 'Yeni sürüm')} hazır.</b></div>
-      <div class="row"><button data-update="install" class="primary">Yeniden başlat ve kur</button><span class="muted">ya da uygulamadan çıkınca kurulur</span></div></section>`;
+    return `<section class="update"><div><b>Sürüm ${v} hazır.</b></div>
+      <div class="row"><button data-update="install" class="primary">Yeniden başlat</button><span class="muted">${u.mode === 'installer' ? 'ya da uygulamadan çıkınca kurulur' : ''}</span></div></section>`;
+  }
+  // Download or swap failed (a failed check clears downloadUrl).
+  if (u.status === 'error' && u.downloadUrl && u.selfUpdate !== undefined) {
+    return `<section class="update"><div class="error">${esc(u.error ?? '')}</div>
+      <div class="row"><button data-update="update">Tekrar dene</button><button data-open="${esc(u.downloadUrl)}">Elle indir</button></div></section>`;
   }
   return '';
 }
@@ -743,6 +767,13 @@ function wire(): void {
     b.addEventListener('click', () => {
       b.disabled = true;
       void (b.dataset['update'] === 'install' ? api.installUpdate() : api.downloadUpdate());
+    }),
+  );
+  content.querySelectorAll<HTMLButtonElement>('[data-update-later]').forEach((b) =>
+    b.addEventListener('click', () => {
+      dismissedUpdate = b.dataset['updateLater'] ?? '';
+      localStorage.setItem('update.dismissed', dismissedUpdate);
+      render();
     }),
   );
   document.getElementById('btn-update-check')?.addEventListener('click', () => void api.checkUpdate());

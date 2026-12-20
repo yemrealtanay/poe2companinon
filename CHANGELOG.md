@@ -4,6 +4,12 @@ Sürüm numaraları [semver](https://semver.org/lang/tr/) kuralına uyar: `0.MIN
 
 ## [Yayınlanmadı]
 
+## [0.2.1] - 2026-12-20
+
+### Eklendi
+- **Tek tıkla güncelleme**: yeni sürüm çıkınca Windows bildirimi ve overlay'de şerit; **Güncelle** indirir ve Companion'ı yeniden başlatır. **Sonra** şeridi bir sonraki sürüme kadar gizler. Sürüm notları overlay'de okunabilir.
+- **Portable sürüm de kendini günceller**: yeni exe yanına indirilir, GitHub'daki sha256 özetiyle doğrulanır ve yeniden başlarken eskisinin yerine geçer.
+
 ## [0.2.0] - 2026-12-20
 
 İlk test sürümü.

@@ -113,3 +113,8 @@ body.collapsed #hotkey-hint { display: none; }
 .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 @media (max-width: 380px) { #hotkey-hint { display: none; } }
 section.update { border-color: var(--accent); }
+section.update details { margin-top: 6px; }
+section.update summary { cursor: pointer; color: var(--muted); font-size: 12px; }
+section.update .notes { white-space: pre-wrap; font-size: 12px; max-height: 220px; overflow: auto; margin-top: 4px; }
+section.update .bar { height: 6px; background: rgba(255, 255, 255, 0.08); border-radius: 3px; margin: 6px 0 2px; overflow: hidden; }
+section.update .bar i { display: block; height: 100%; background: var(--accent); transition: width 0.3s; }

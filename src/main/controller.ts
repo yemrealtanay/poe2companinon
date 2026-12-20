@@ -216,7 +216,7 @@ export class AppController extends EventEmitter<ControllerEvents> {
   private updateHosts(): void {
     const hosts = [...MARKET_HOSTS];
     if (this.settings.getPublic().hasApiKey) hosts.push(`${AI_HOST} (yalnızca “Companion yorumu al” ile)`);
-    if (this.settings.get().updateCheck) hosts.push('api.github.com, github.com (yeni sürüm kontrolü)');
+    if (this.settings.get().updateCheck) hosts.push('api.github.com (yeni sürüm kontrolü); github.com ve release-assets.githubusercontent.com (yalnızca “Güncelle”ye basınca indirme)');
     this.reads.network.hosts = hosts;
   }
 

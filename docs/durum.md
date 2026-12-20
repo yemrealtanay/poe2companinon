@@ -2,7 +2,7 @@
 
 > **Bu dosya oturumlar arası hafızadır.** Her oturumun başında oku; anlamlı bir iş bitince (commit/push öncesi) güncelle. Kısa tut: ayrıntı kodda ve commit geçmişinde, burada yalnızca "neredeyiz, neden böyle, sırada ne var".
 >
-> Son güncelleme: 2026-12-20 (v0.2.0 GitHub Release olarak yayımlandı; indirme sayfası PR merge + Pages ayarını bekliyor)
+> Son güncelleme: 2026-12-20 (v0.2.0 yayımlandı; 0.2.1 hazır: tek tıkla güncelleme + portable kendini günceller + yeni indirme sayfası; etiket kullanıcıyı bekliyor)
 
 ## Neredeyiz
 
@@ -16,8 +16,8 @@
 - Çalışma branch'i: `claude/gracious-cori-2bnvap` → PR: yemrealtanay/poe2companinon#1 (Faz 0 + Faz 1, açık, merge edilmedi).
 - CI her push'ta: ubuntu (lint, typecheck, test, `.mcpb` paketi) + windows (portable, setup). Artifact'lar: `PoE2-Companion-Portable`, `PoE2-Companion-Setup`, `PoE2-Companion-Claude-Desktop-Extension`.
 - **Sürümler:** sürüm `package.json`'da (şu an 0.2.0), notlar `CHANGELOG.md`'de (Türkçe). `vX.Y.Z` etiketi push'lanınca `release.yml` GitHub Release oluşturur; dosya adları sabit (`PoE2-Companion-Setup.exe`, `PoE2-Companion-Portable.exe`, `poe2-companion.mcpb`, + `latest.yml`, `.blockmap`) ki `releases/latest/download/<ad>` linkleri hep çalışsın. Ayrıntı README "Sürüm çıkarma". Etiket push'lamak herkese açık yayın demek: kullanıcıya sormadan yapma. **Bulut oturumu etiket push'layamıyor** (git proxy yalnızca çalışma branch'ine izin veriyor, 403): etiketi kullanıcı GitHub'da Releases → Draft a new release ile oluşturur; `release.yml` var olan sürümü doldurur.
-- **Güncelleme:** Setup kurulumunda electron-updater (GitHub provider, `autoDownload` kapalı; kullanıcı "İndir" → "Yeniden başlat ve kur"). Portable yalnızca haber verir. Denetim `api.github.com/.../releases/latest` (6 saatte bir, ayardan kapatılabilir, Okunanlar'da görünür). Dev modda kapalı.
-- **İndirme sayfası:** `site/` → `pages.yml` (yalnızca `main`'e push). Repo **public**, yani sürümler ve sayfa arkadaşlara açık. Sayfanın yayına girmesi için PR'ın main'e merge edilmesi ve bir kerelik Settings → Pages → Source: GitHub Actions gerekir.
+- **Güncelleme (0.2.1+):** yeni sürüm → Windows bildirimi (sürüm başına bir kez) + overlay şeridi; **Güncelle** indirir ve yeniden başlatır, **Sonra** o sürüm için gizler (renderer localStorage). Setup: electron-updater (GitHub provider, `autoDownload` kapalı). Portable: `src/core/update/download.ts` yeni exe'yi `<exe>.update` olarak indirir, GitHub API'nin asset `digest` (sha256) değeriyle doğrular, yeniden başlarken `<exe>` → `<exe>.old`, `.update` → `<exe>` (çalışan exe Windows'ta yeniden adlandırılabilir), `app.relaunch({execPath})`; sonraki açılışta `.old` silinir. Exe yazılamaz klasördeyse "Elle indir". 0.2.0 portable'ları bunu bilmez (yalnızca link); 0.2.0 Setup'ları 0.2.1'i iki tıkla alır. Denetim `api.github.com/.../releases/latest` (6 saatte bir, ayardan kapatılabilir, Okunanlar'da görünür). Dev modda kapalı. Smoke testte `globalThis.__companionSetUpdate(patch)` şeridi gösterir.
+- **İndirme sayfası:** `site/` (tek sayfa, harici font/kütüphane yok; `img/*.webp` gerçek uygulama ekran görüntüleri, karakter adı "Exile" ile değiştirildi; sürüm/boyut/"ile gelenler" GitHub API'den) → `pages.yml` (yalnızca `main`'e push). Repo **public**, yani sürümler ve sayfa arkadaşlara açık. Sayfanın yayına girmesi için PR'ın main'e merge edilmesi ve bir kerelik Settings → Pages → Source: GitHub Actions gerekir.
 
 ## Kullanıcının verdiği kararlar (değiştirmeden önce sor)
 
@@ -50,6 +50,7 @@
 
 ## Sırada
 
+0. **0.2.1'i yayımla** (kullanıcı GitHub'da Release açar, Target: çalışma branch'i). Gerçek güncelleme akışı ilk kez burada denenir: 0.2.0 Setup → 0.2.1. Portable kendini güncellemeyi ancak 0.2.1 → 0.2.2'de gösterir.
 0. ✅ **v0.2.0 yayımlandı** (2026-12-20, etiket `eca38ee`, Release iş akışı başarılı, 5 dosya + `latest.yml`). Ders: GitHub'da sürüm açarken **Target** varsayılan `main` kalırsa etiket main'e gider ve iş akışı çalışmaz; PR merge edilene kadar hedef çalışma branch'i olmalı. Sırada: PR merge + Pages kaynağı → indirme sayfası; arkadaşlar Setup'ı kurup güncellemeyi bir sonraki sürümde (0.2.1) deneyecek. Pages için PR merge + Pages kaynağı. Sonraki her sürümde CHANGELOG + `npm version` + etiket.
 1. **Kullanıcı testi (Windows):** ekipman kısayolu (Alt+Shift+D) karakter panelinde çalışıyor mu (oyun bu tuşu kullanıyor mu?), yüzük/silah slotları doğru mu, Claude Desktop yeni araçları görüyor mu ve sohbet başında hedef soruyor mu. Eklentinin yeniden kurulması gerekir (yeni `.mcpb`).
 2. **Client.txt tetikleyicileri + build danışmanı:** level atlayınca açık önerileri ve o seviyede değişen build slotlarını overlay'de hatırlat (`controller.onEvent` içindeki Faz 2 kancası). Yapay zekasız; Claude'a yalnızca kullanıcı isterse.

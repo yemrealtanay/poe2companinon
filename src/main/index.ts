@@ -15,7 +15,7 @@ import {
 } from 'electron';
 import { FOCUS_VALUES, type ProfilePatch } from '../core/profile';
 import { SecretStorageUnavailableError, SettingsStore, type SecretCodec } from '../core/settings/store';
-import { IPC, type SettingsPatchView } from '../shared/ipc';
+import { IPC, type SettingsPatchView, type UpdateView } from '../shared/ipc';
 import { AppController } from './controller';
 import { Updater } from './updater';
 
@@ -198,6 +198,7 @@ async function captureItem(kind: 'item' | 'equip' = 'item'): Promise<void> {
 // Smoke tests drive the item hotkey through this hook; it exists only when the variable is set.
 if (process.env['POE2_COMPANION_SMOKE'] === '1') {
   (globalThis as { __companionCaptureItem?: (kind?: 'item' | 'equip') => Promise<void> }).__companionCaptureItem = captureItem;
+  (globalThis as { __companionSetUpdate?: (p: Partial<UpdateView>) => void }).__companionSetUpdate = (p) => controller.setUpdate(p);
 }
 
 function extensionPath(): string | undefined {
@@ -329,7 +330,7 @@ function registerIpc(): void {
     if (overlay) overlay.setBounds(overlayBounds());
   });
   ipcMain.handle(IPC.checkUpdate, () => updater.check());
-  ipcMain.handle(IPC.downloadUpdate, () => updater.download());
+  ipcMain.handle(IPC.downloadUpdate, () => updater.update());
   ipcMain.handle(IPC.installUpdate, () => updater.install());
   ipcMain.handle(IPC.refreshMarket, () => controller.refreshMarket());
   const itemId = (id: unknown): number | undefined => (typeof id === 'number' && Number.isInteger(id) ? id : undefined);
@@ -440,7 +441,10 @@ app.whenReady().then(async () => {
   controller = new AppController(new SettingsStore(join(app.getPath('userData'), 'settings.json'), codec), __APP_VERSION__);
   controller.extensionPath = extensionPath();
   controller.on('changed', broadcast);
-  updater = new Updater(controller);
+  updater = new Updater(controller, () => {
+    if (overlay && !overlay.isDestroyed()) overlay.show();
+    else overlay = createOverlay();
+  });
   registerIpc();
   await controller.start();
   updater.start();

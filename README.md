@@ -13,14 +13,14 @@ This product isn't affiliated with or endorsed by Grinding Gear Games in any way
 Doğrudan son sürüm ([tüm sürümler ve değişiklik notları](https://github.com/yemrealtanay/poe2companinon/releases)):
 
 - [PoE2-Companion-Setup.exe](https://github.com/yemrealtanay/poe2companinon/releases/latest/download/PoE2-Companion-Setup.exe) — **önerilen.** Normal kurulum (Başlat menüsü + masaüstü kısayolu); yeni sürümleri uygulama içinden tek tıkla kurar.
-- [PoE2-Companion-Portable.exe](https://github.com/yemrealtanay/poe2companinon/releases/latest/download/PoE2-Companion-Portable.exe) — kurulumsuz tek `.exe`; yeni sürüm çıkınca yalnızca haber verir, elle indirirsin.
+- [PoE2-Companion-Portable.exe](https://github.com/yemrealtanay/poe2companinon/releases/latest/download/PoE2-Companion-Portable.exe) — kurulumsuz tek `.exe`; o da yeni sürümü kendisi alır (0.2.1'den itibaren; exe yazılabilir bir klasörde olmalı).
 - [poe2-companion.mcpb](https://github.com/yemrealtanay/poe2companinon/releases/latest/download/poe2-companion.mcpb) — Claude Desktop eklentisi. Uygulamanın içinde de var (Ayarlar → Eklenti dosyasını hazırla).
 
 Exe imzasız olduğu için Windows SmartScreen "Windows bilgisayarınızı korudu" diyebilir: **Ek bilgi → Yine de çalıştır**.
 
 ### Güncellemeler
 
-Uygulama açılışta ve 6 saatte bir GitHub'a tek istek atıp yeni sürüm var mı bakar (Ayarlar → Sürüm ve güncelleme'den kapatılabilir; istek "Okunanlar"da görünür). Yeni sürüm varsa overlay'in üstünde bir şerit çıkar: Setup kurulumunda **İndir** → **Yeniden başlat ve kur**; portable'da indirme sayfası açılır. Değişiklikler: [CHANGELOG.md](CHANGELOG.md).
+Uygulama açılışta ve 6 saatte bir GitHub'a tek istek atıp yeni sürüm var mı bakar (Ayarlar → Sürüm ve güncelleme'den kapatılabilir; istek "Okunanlar"da görünür). Yeni sürüm varsa Windows bildirimi gelir ve overlay'in üstünde bir şerit çıkar: **Güncelle**'ye basınca indirir ve Companion yeniden başlar (Setup: electron-updater, sha512; Portable: yeni exe yanına indirilir, GitHub'ın sha256 özetiyle doğrulanır, yeniden başlarken eskisinin yerine geçer). **Sonra** şeridi bir sonraki sürüme kadar gizler. İndirme hiçbir zaman tıklamadan başlamaz. Değişiklikler: [CHANGELOG.md](CHANGELOG.md).
 
 ### Geliştirme sürümleri (her push)
 

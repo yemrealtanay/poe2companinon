@@ -4,7 +4,8 @@
  * Only `GET https://api.github.com/repos/<repo>/releases/latest` with the
  * app's User-Agent: no account, no personal data. Installed builds download
  * and install through electron-updater (main process); the portable build
- * only links to the download.
+ * downloads its new exe (checked against GitHub's sha256 digest) and swaps it
+ * in on restart (`download.ts`).
  */
 
 export const REPO = 'yemrealtanay/poe2companinon';
@@ -67,6 +68,9 @@ export interface ReleaseInfo {
   /** Release notes (markdown), shortened. */
   notes: string;
   assets: Partial<Record<keyof typeof ASSETS, string>>;
+  /** GitHub's sha256 of each asset (lowercase hex), when the API gives it. */
+  digests: Partial<Record<keyof typeof ASSETS, string>>;
+  sizes: Partial<Record<keyof typeof ASSETS, number>>;
 }
 
 /** Read the GitHub "latest release" response; undefined when it is not usable. */
@@ -83,13 +87,21 @@ export function parseRelease(raw: unknown): ReleaseInfo | undefined {
     url: typeof r['html_url'] === 'string' && r['html_url'].startsWith('https://github.com/') ? r['html_url'] : `${RELEASES_URL}/tag/${tag}`,
     notes: typeof r['body'] === 'string' ? shorten(r['body'], 1200) : '',
     assets: {},
+    digests: {},
+    sizes: {},
   };
   if (typeof r['published_at'] === 'string') info.publishedAt = r['published_at'];
   if (Array.isArray(r['assets'])) {
     for (const a of r['assets'] as Record<string, unknown>[]) {
       const url = a['browser_download_url'];
       if (typeof url !== 'string' || !url.startsWith('https://github.com/')) continue;
-      for (const [key, name] of Object.entries(ASSETS) as [keyof typeof ASSETS, string][]) if (a['name'] === name) info.assets[key] = url;
+      for (const [key, name] of Object.entries(ASSETS) as [keyof typeof ASSETS, string][]) {
+        if (a['name'] !== name) continue;
+        info.assets[key] = url;
+        const d = typeof a['digest'] === 'string' ? /^sha256:([0-9a-f]{64})$/i.exec(a['digest']) : null;
+        if (d) info.digests[key] = d[1]!.toLowerCase();
+        if (typeof a['size'] === 'number') info.sizes[key] = a['size'];
+      }
     }
   }
   return info;
