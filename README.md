@@ -29,6 +29,7 @@ Her push'ta CI da exe üretir: Repo'da **Actions** → **CI** → yeşil (✓) �
 ## Kullanım
 
 - Uygulama sistem tepsisinde (saatin yanı) çalışır. Tepsi simgesine tıklamak ya da **Ctrl+Shift+Space** overlay'i açar/kapatır (kısayol Ayarlar'dan değişir).
+- **▾** overlay'i tek ince şeride indirir (eşya adı + rozetler); şeride tıklayınca büyür. **⇄** (ya da **Ctrl+Shift+X**) tıklama geçirgenliği: fare overlay'in içinden oyuna geçer, yalnızca üst şerit tıklanabilir kalır.
 - Overlay oyunun üstünde durur. Oyun **Windowed Fullscreen / Borderless** modunda olmalı; tam ekran (exclusive) modda overlay görünmez.
 - **▾** düğmesi overlay'i **mini moda** alır: yalnızca son eşyanın tek satırlık özeti kalır (ad, build uyumu, giyiliye göre, fiyat). Satıra tıklamak geri büyütür. Boyut (genişlik, yükseklik, yazı) Ayarlar → **Overlay boyutu**'ndan; overlay başlık çubuğundan sürüklenir ve yeri hatırlanır (tepsi menüsünde "Konumu sıfırla").
 - **⇄** düğmesi tıklama geçirgenliğini açar: fare tıklamaları overlay'den oyuna geçer. Kapatmak için tepsi menüsündeki "Tıklama geçirgen" seçeneğini kullan.

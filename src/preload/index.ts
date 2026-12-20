@@ -13,6 +13,7 @@ const api: CompanionApi = {
   clearApiKey: () => ipcRenderer.invoke(IPC.clearApiKey),
   detectPaths: () => ipcRenderer.invoke(IPC.detectPaths),
   setClickThrough: (on) => ipcRenderer.invoke(IPC.setClickThrough, on),
+  setMouseIgnore: (ignore) => ipcRenderer.invoke(IPC.setMouseIgnore, ignore),
   hideOverlay: () => ipcRenderer.invoke(IPC.hideOverlay),
   setCollapsed: (on) => ipcRenderer.invoke(IPC.setCollapsed, on),
   resetOverlayPosition: () => ipcRenderer.invoke(IPC.resetOverlayPosition),

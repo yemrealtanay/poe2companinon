@@ -17,6 +17,8 @@ export interface Settings {
     itemHotkey: string;
     /** Global hotkey that reads the clipboard once and saves the item as worn (character panel, after the user's Ctrl+C). */
     equipHotkey: string;
+    /** Global hotkey that turns click-through on and off (the ⇄ button cannot be clicked while it is on). */
+    clickThroughHotkey: string;
     clickThrough: boolean;
     opacity: number;
     /** Mini mode: only the title bar and a one-line summary of the last item. */
@@ -79,7 +81,7 @@ export const DEFAULT_SETTINGS: Settings = {
   clientLogPath: '',
   buildPlannerDir: '',
   league: 'Standard',
-  overlay: { hotkey: 'CommandOrControl+Shift+Space', itemHotkey: 'Alt+D', equipHotkey: 'Alt+Shift+D', clickThrough: false, opacity: 0.92, collapsed: false, width: 420, height: 720, zoom: 1 },
+  overlay: { hotkey: 'CommandOrControl+Shift+Space', itemHotkey: 'Alt+D', equipHotkey: 'Alt+Shift+D', clickThroughHotkey: 'CommandOrControl+Shift+X', clickThrough: false, opacity: 0.92, collapsed: false, width: 420, height: 720, zoom: 1 },
   networkContact: '',
   autoPrice: true,
   ai: { model: 'claude-opus-5-5', effort: 'medium' },
@@ -139,6 +141,7 @@ function merge(base: Settings, raw: unknown): Settings {
     if (typeof o.hotkey === 'string' && o.hotkey) s.overlay.hotkey = o.hotkey;
     if (typeof o.itemHotkey === 'string' && o.itemHotkey) s.overlay.itemHotkey = o.itemHotkey;
     if (typeof o.equipHotkey === 'string' && o.equipHotkey) s.overlay.equipHotkey = o.equipHotkey;
+    if (typeof o.clickThroughHotkey === 'string' && o.clickThroughHotkey) s.overlay.clickThroughHotkey = o.clickThroughHotkey;
     if (typeof o.clickThrough === 'boolean') s.overlay.clickThrough = o.clickThrough;
     if (typeof o.opacity === 'number' && o.opacity >= 0.2 && o.opacity <= 1) s.overlay.opacity = o.opacity;
     if (typeof o.collapsed === 'boolean') s.overlay.collapsed = o.collapsed;

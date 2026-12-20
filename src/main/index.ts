@@ -52,8 +52,8 @@ function resource(name: string): string {
   return app.isPackaged ? join(process.resourcesPath, name) : join(__dirname, '../../resources', name);
 }
 
-/** Height of the mini mode (title bar + one summary line + GGG notice) at zoom 1. */
-const COLLAPSED_HEIGHT = 92;
+/** Height of the mini mode (one strip: grip, last item summary, buttons) at zoom 1. */
+const COLLAPSED_HEIGHT = 36;
 
 /** Window bounds from settings; the saved position is used only if it is still on a screen. */
 function overlayBounds(): { x: number; y: number; width: number; height: number } {
@@ -176,6 +176,7 @@ function registerHotkeys(): void {
   controller.hotkeyRegistered = reg(o.hotkey, toggleOverlay);
   controller.itemHotkeyRegistered = reg(o.itemHotkey, () => void captureItem('item'));
   controller.equipHotkeyRegistered = reg(o.equipHotkey, () => void captureItem('equip'));
+  controller.clickThroughHotkeyRegistered = reg(o.clickThroughHotkey, () => void setClickThrough(!controller.settings.get().overlay.clickThrough));
 }
 
 /**
@@ -234,7 +235,7 @@ function refreshTrayMenu(): void {
     Menu.buildFromTemplate([
       { label: overlay?.isVisible() ? 'Overlay’i gizle' : 'Overlay’i göster', click: toggleOverlay },
       {
-        label: 'Tıklama geçirgen (click-through)',
+        label: `Tıklama geçirgen (${s.overlay.clickThroughHotkey})`,
         type: 'checkbox',
         checked: s.overlay.clickThrough,
         click: (item) => void setClickThrough(item.checked),
@@ -317,6 +318,10 @@ function registerIpc(): void {
   });
   ipcMain.handle(IPC.detectPaths, () => controller.detectPaths());
   ipcMain.handle(IPC.setClickThrough, (_e, on: unknown) => setClickThrough(Boolean(on)));
+  ipcMain.handle(IPC.setMouseIgnore, (_e, ignore: unknown) => {
+    // Only narrows click-through to "everything but the title bar"; never turns it on by itself.
+    if (overlay && controller.settings.get().overlay.clickThrough) overlay.setIgnoreMouseEvents(Boolean(ignore), { forward: true });
+  });
   ipcMain.handle(IPC.hideOverlay, () => {
     overlay?.hide();
     refreshTrayMenu();
@@ -413,6 +418,7 @@ function sanitizePatch(p: SettingsPatchView): SettingsPatchView {
     if (typeof p.overlay.hotkey === 'string' && p.overlay.hotkey.trim()) o.hotkey = p.overlay.hotkey.trim();
     if (typeof p.overlay.itemHotkey === 'string' && p.overlay.itemHotkey.trim()) o.itemHotkey = p.overlay.itemHotkey.trim();
     if (typeof p.overlay.equipHotkey === 'string' && p.overlay.equipHotkey.trim()) o.equipHotkey = p.overlay.equipHotkey.trim();
+    if (typeof p.overlay.clickThroughHotkey === 'string' && p.overlay.clickThroughHotkey.trim()) o.clickThroughHotkey = p.overlay.clickThroughHotkey.trim();
     if (typeof p.overlay.clickThrough === 'boolean') o.clickThrough = p.overlay.clickThrough;
     if (typeof p.overlay.opacity === 'number') o.opacity = p.overlay.opacity;
     for (const k of ['width', 'height', 'zoom'] as const) if (typeof p.overlay[k] === 'number') o[k] = p.overlay[k];

@@ -106,10 +106,21 @@ ul.advice .row { margin-top: 2px; }
 ol.steps { margin: 6px 0 0; padding-left: 18px; }
 ol.steps li { margin: 3px 0; }
 a { color: var(--accent); }
-#mini { display: none; padding: 6px 10px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-top: 1px solid var(--border); }
-body.collapsed #mini { display: block; flex: 1; }
-body.collapsed #tabs, body.collapsed #content { display: none; }
-body.collapsed #hotkey-hint { display: none; }
+/* Mini mode: one thin strip — grip, last item summary, buttons. */
+.grip { display: none; color: var(--muted); cursor: move; padding: 0 2px; }
+#mini {
+  display: none; flex: 1; min-width: 0; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  -webkit-app-region: no-drag;
+}
+#mini .badge { font-size: 11px; padding: 0 5px; }
+body.collapsed #frame { border-radius: 6px; }
+body.collapsed #titlebar { flex: 1; padding: 4px 6px; gap: 6px; }
+body.collapsed .grip, body.collapsed #mini { display: block; }
+body.collapsed .brand, body.collapsed #hotkey-hint, body.collapsed .spacer,
+body.collapsed #tabs, body.collapsed #content, body.collapsed #disclaimer { display: none; }
+body.collapsed #titlebar button.icon { padding: 1px 6px; }
+/* Click-through: only the title bar takes clicks; show that the rest passes through. */
+body.clickthrough #content, body.clickthrough #tabs { opacity: 0.85; }
 .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 @media (max-width: 380px) { #hotkey-hint { display: none; } }
 section.update { border-color: var(--accent); }

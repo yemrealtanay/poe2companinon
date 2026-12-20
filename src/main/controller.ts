@@ -122,6 +122,7 @@ export class AppController extends EventEmitter<ControllerEvents> {
   hotkeyRegistered = false;
   itemHotkeyRegistered = false;
   equipHotkeyRegistered = false;
+  clickThroughHotkeyRegistered = false;
   /** Set by the Electron layer's updater. */
   update: UpdateView;
   /** Path of the bundled .mcpb, set by the Electron layer when it exists. */
@@ -910,6 +911,7 @@ export class AppController extends EventEmitter<ControllerEvents> {
       hotkeyRegistered: this.hotkeyRegistered,
       itemHotkeyRegistered: this.itemHotkeyRegistered,
       equipHotkeyRegistered: this.equipHotkeyRegistered,
+      clickThroughHotkeyRegistered: this.clickThroughHotkeyRegistered,
       settings: {
         clientLogPath: pub.clientLogPath,
         buildPlannerDir: pub.buildPlannerDir,

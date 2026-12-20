@@ -1,7 +1,7 @@
 {
   "name": "poe2-companion",
   "productName": "PoE2 Companion",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "AI-assisted overlay companion for Path of Exile 2 (Faz 0 skeleton)",
   "private": true,
   "license": "UNLICENSED",

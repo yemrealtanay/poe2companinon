@@ -5,6 +5,8 @@ type Tab = 'status' | 'item' | 'equipment' | 'reads' | 'market' | 'settings';
 const api = window.companion;
 const content = document.getElementById('content')!;
 let snap: AppSnapshot | null = null;
+/** Pointer is over the title bar (see the click-through handlers at the end). */
+let overTitlebar = false;
 let tab: Tab = 'status';
 let settingsMessage = '';
 let extensionMessage = '';
@@ -564,6 +566,8 @@ function renderSettings(s: AppSnapshot): string {
       <input type="text" id="in-itemhotkey" value="${esc(st.overlay.itemHotkey)}" />
       <label for="in-equiphotkey">Ekipman kısayolu (karakter panelinde Ctrl+C’den sonra) ${s.equipHotkeyRegistered ? '' : '<span class="error">(kayıt edilemedi)</span>'}</label>
       <input type="text" id="in-equiphotkey" value="${esc(st.overlay.equipHotkey)}" />
+      <label for="in-cthotkey">Tıklama geçirgenliği aç/kapat (⇄) ${s.clickThroughHotkeyRegistered ? '' : '<span class="error">(kayıt edilemedi)</span>'}</label>
+      <input type="text" id="in-cthotkey" value="${esc(st.overlay.clickThroughHotkey)}" />
       <label class="check"><input type="checkbox" id="in-autoprice" ${st.autoPrice ? 'checked' : ''} /> Eşya yakalanınca fiyatına otomatik bak (tek sorgu)</label>
       <label for="in-opacity">Opaklık (${Math.round(st.overlay.opacity * 100)}%)</label>
       <input type="range" id="in-opacity" min="0.3" max="1" step="0.05" value="${st.overlay.opacity}" />
@@ -638,7 +642,14 @@ function render(): void {
   if (!snap) return;
   const short = (k: string) => k.replace(/CommandOrControl|CmdOrCtrl/g, 'Ctrl');
   document.getElementById('hotkey-hint')!.textContent = `${short(snap.settings.overlay.hotkey)} · eşya ${short(snap.settings.overlay.itemHotkey)} · giyili ${short(snap.settings.overlay.equipHotkey)}`;
-  document.getElementById('btn-clickthrough')!.classList.toggle('on', snap.settings.overlay.clickThrough);
+  const ct = snap.settings.overlay.clickThrough;
+  const ctBtn = document.getElementById('btn-clickthrough')!;
+  ctBtn.classList.toggle('on', ct);
+  ctBtn.title = ct
+    ? `Tıklama geçirgen AÇIK: fare oyuna geçer (bu şerit hariç). Kapatmak için tıkla ya da ${short(snap.settings.overlay.clickThroughHotkey)}`
+    : `Tıklama geçirgenliği: fare overlay’in içinden oyuna geçsin (${short(snap.settings.overlay.clickThroughHotkey)})`;
+  document.body.classList.toggle('clickthrough', ct);
+  if (ct && overTitlebar) void api.setMouseIgnore(false);
   const collapsed = snap.settings.overlay.collapsed;
   document.body.classList.toggle('collapsed', collapsed);
   const cb = document.getElementById('btn-collapse')!;
@@ -816,7 +827,13 @@ function wire(): void {
       networkContact: val('in-contact'),
       autoPrice: checked('in-autoprice'),
       mcpBridge: checked('in-bridge'),
-      overlay: { hotkey: val('in-hotkey'), itemHotkey: val('in-itemhotkey'), equipHotkey: val('in-equiphotkey'), opacity: Number(val('in-opacity')) },
+      overlay: {
+        hotkey: val('in-hotkey'),
+        itemHotkey: val('in-itemhotkey'),
+        equipHotkey: val('in-equiphotkey'),
+        clickThroughHotkey: val('in-cthotkey'),
+        opacity: Number(val('in-opacity')),
+      },
     });
     settingsMessage = 'kaydedildi';
     render();
@@ -848,6 +865,19 @@ document.getElementById('mini')!.addEventListener('click', () => {
 });
 document.getElementById('btn-clickthrough')!.addEventListener('click', () => {
   if (snap) void api.setClickThrough(!snap.settings.overlay.clickThrough);
+});
+
+// Click-through passes the mouse to the game, which would make the ⇄ button
+// itself unclickable. The window still receives mouse moves (forward: true),
+// so the title bar takes clicks while the pointer is over it.
+const titlebar = document.getElementById('titlebar')!;
+titlebar.addEventListener('mouseenter', () => {
+  overTitlebar = true;
+  if (snap?.settings.overlay.clickThrough) void api.setMouseIgnore(false);
+});
+titlebar.addEventListener('mouseleave', () => {
+  overTitlebar = false;
+  if (snap?.settings.overlay.clickThrough) void api.setMouseIgnore(true);
 });
 
 api.onSnapshot((s) => {

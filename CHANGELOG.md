@@ -4,6 +4,15 @@ Sürüm numaraları [semver](https://semver.org/lang/tr/) kuralına uyar: `0.MIN
 
 ## [Yayınlanmadı]
 
+## [0.2.2] - 2026-12-20
+
+### Eklendi
+- **Mini mod artık tek ince şerit**: ▾ ile overlay yalnızca eşya adı, rozetler ve düğmelerden oluşan bir satıra iner; şeride tıklayınca büyür, ⠿ ile sürüklenir.
+- **Tıklama geçirgenliği kısayolu**: Ctrl+Shift+X ile açılıp kapanır (Ayarlar'dan değişir); tepsi menüsünde de yazar.
+
+### Düzeltildi
+- Tıklama geçirgenliği (⇄) açılınca düğmenin kendisi de tıklanamıyor ve kapanmıyordu. Artık geçirgen modda üst şerit tıklanabilir kalır; overlay'in geri kalanı fareyi oyuna geçirir.
+
 ## [0.2.1] - 2026-12-20
 
 ### Eklendi

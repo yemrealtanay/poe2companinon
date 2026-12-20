@@ -11,6 +11,7 @@ export const IPC = {
   clearApiKey: 'settings:clear-api-key',
   detectPaths: 'settings:detect-paths',
   setClickThrough: 'overlay:set-click-through',
+  setMouseIgnore: 'overlay:mouse-ignore',
   hideOverlay: 'overlay:hide',
   refreshMarket: 'market:refresh',
   openExternal: 'app:open-external',
@@ -133,6 +134,7 @@ export interface PublicSettingsView {
     hotkey: string;
     itemHotkey: string;
     equipHotkey: string;
+    clickThroughHotkey: string;
     clickThrough: boolean;
     opacity: number;
     collapsed: boolean;
@@ -331,6 +333,7 @@ export interface AppSnapshot {
   hotkeyRegistered: boolean;
   itemHotkeyRegistered: boolean;
   equipHotkeyRegistered: boolean;
+  clickThroughHotkeyRegistered: boolean;
   settings: PublicSettingsView;
   state: GameStateView;
   activity: ActivityItem[];
@@ -379,6 +382,8 @@ export interface CompanionApi {
   clearApiKey(): Promise<void>;
   detectPaths(): Promise<DetectedPaths>;
   setClickThrough(on: boolean): Promise<void>;
+  /** While click-through is on: let the title bar take clicks while the pointer is over it. */
+  setMouseIgnore(ignore: boolean): Promise<void>;
   hideOverlay(): Promise<void>;
   /** Mini mode on/off: only the title bar and a one-line summary. */
   setCollapsed(on: boolean): Promise<void>;

@@ -100,6 +100,9 @@ describe('SettingsStore (overlay size and position)', () => {
     const s = new SettingsStore(file, fakeCodec());
     const loaded = await s.load();
     expect(loaded.overlay).toMatchObject({ width: 420, height: 720, zoom: 1, collapsed: false });
+    expect(loaded.overlay.clickThroughHotkey).toBe('CommandOrControl+Shift+X');
+    await s.update({ overlay: { clickThroughHotkey: 'Alt+Shift+X' } });
+    expect(s.get().overlay.clickThroughHotkey).toBe('Alt+Shift+X');
     expect(loaded.overlay.x).toBeUndefined();
 
     await s.update({ overlay: { width: 340, height: 560, zoom: 0.9, collapsed: true, x: 1200, y: 30 } });
