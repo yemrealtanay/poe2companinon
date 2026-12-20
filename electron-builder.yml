@@ -1,0 +1,47 @@
+appId: com.poe2companion.app
+productName: PoE2 Companion
+copyright: "Not affiliated with or endorsed by Grinding Gear Games."
+directories:
+  output: release
+  buildResources: resources
+files:
+  - out/**
+  - "!out/mcp-ext/**"
+  - "!out/*.mcpb"
+  - package.json
+extraResources:
+  - from: resources/icon.png
+    to: icon.png
+  - from: resources/tray.png
+    to: tray.png
+  # Claude Desktop extension, built by scripts/build-mcp.mjs.
+  - from: out/poe2-companion.mcpb
+    to: poe2-companion.mcpb
+asar: true
+npmRebuild: false
+win:
+  icon: resources/icon.png
+  target:
+    - target: nsis
+      arch: [x64]
+    - target: portable
+      arch: [x64]
+  # No code signing (Faz 0). Windows SmartScreen will warn on first run.
+  signAndEditExecutable: true
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  # Fixed names: releases/latest/download/<name> always points at the newest
+  # version (download page), and latest.yml for the updater names this file.
+  artifactName: PoE2-Companion-Setup.${ext}
+portable:
+  artifactName: PoE2-Companion-Portable.${ext}
+# Writes latest.yml (and app-update.yml inside the app) for electron-updater.
+# CI builds with --publish never; the release workflow uploads the files itself.
+publish:
+  - provider: github
+    owner: yemrealtanay
+    repo: poe2companinon
+    releaseType: release

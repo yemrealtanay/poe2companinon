@@ -1,0 +1,29 @@
+Item Class: Body Armours
+Rarity: Rare
+Hate Shell
+Advanced Full Plate
+--------
+Quality: +20% (augmented)
+Armour: 815 (augmented)
+--------
+Requires: Level 65, 121 Str
+--------
+Sockets: S S S 
+--------
+Item Level: 79
+--------
++15% to Fire Resistance (rune)
++15% to Fire Resistance (rune)
+--------
+{ Prefix Modifier "Impenetrable" (Tier: 1) — Defences, Armour }
+92(80-92)% increased Armour
+{ Prefix Modifier "Hale" (Tier: 4) — Life }
++81(80-89) to maximum Life
+{ Suffix Modifier "of the Volcano" (Tier: 2) — Elemental, Fire, Resistance }
++38(36-40)% to Fire Resistance
+{ Suffix Modifier "of Haast" (Tier: 3) — Elemental, Cold, Resistance }
++33(31-35)% to Cold Resistance
+{ Suffix Modifier "of the Titan" (Tier: 3) — Attribute }
++24(21-24) to Strength
+--------
+Note: ~price 2 divine

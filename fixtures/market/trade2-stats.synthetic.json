@@ -1,0 +1,38 @@
+{
+  "_note": "SYNTHETIC: hand-written in the documented trade2 shape (trimmed). Replace with a recording from a home connection.",
+  "url": "https://www.pathofexile.com/api/trade2/data/stats",
+  "status": 200,
+  "headers": {
+    "content-type": "application/json",
+    "x-rate-limit-policy": "trade-data-request-limit",
+    "x-rate-limit-rules": "Ip",
+    "x-rate-limit-ip": "10:5:10,30:60:300",
+    "x-rate-limit-ip-state": "2:5:0,2:60:0"
+  },
+  "body": {
+    "result": [
+      {
+        "id": "pseudo",
+        "label": "Pseudo",
+        "entries": [
+          { "id": "pseudo.pseudo_total_life", "text": "+# total maximum Life", "type": "pseudo" },
+          { "id": "pseudo.pseudo_total_cold_resistance", "text": "+#% total to Cold Resistance", "type": "pseudo" }
+        ]
+      },
+      {
+        "id": "explicit",
+        "label": "Explicit",
+        "entries": [
+          { "id": "explicit.stat_3299347043", "text": "+# to maximum Life", "type": "explicit" },
+          { "id": "explicit.stat_4220027924", "text": "+#% to Cold Resistance", "type": "explicit" },
+          { "id": "explicit.stat_1509134228", "text": "#% increased Physical Damage", "type": "explicit" }
+        ]
+      },
+      {
+        "id": "implicit",
+        "label": "Implicit",
+        "entries": [{ "id": "implicit.stat_4220027924", "text": "+#% to Cold Resistance", "type": "implicit" }]
+      }
+    ]
+  }
+}

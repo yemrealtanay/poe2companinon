@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PoE2 Companion: Path of Exile 2 için yol arkadaşı</title>
+  <meta name="description" content="Path of Exile 2 için oyunun üstünde duran yol arkadaşı: build uyumu, fiyat, giyili ekipman kıyası ve Claude ile build danışmanlığı. Windows için ücretsiz." />
+  <meta property="og:title" content="PoE2 Companion" />
+  <meta property="og:description" content="Build’ini bilen, eşyalarını değerlendiren Path of Exile 2 overlay’i. Windows için ücretsiz." />
+  <meta property="og:image" content="https://yemrealtanay.github.io/poe2companinon/img/item.webp" />
+  <meta name="theme-color" content="#120f0d" />
+  <link rel="icon" href="icon.png" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <nav class="top">
+    <a class="logo" href="#"><img src="icon.png" alt="" width="28" height="28" />PoE2 Companion</a>
+    <div class="links">
+      <a href="#ozellikler">Özellikler</a>
+      <a href="#kurulum">Kurulum</a>
+      <a href="#claude">Claude</a>
+      <a href="#sss">SSS</a>
+      <a class="gh" href="https://github.com/yemrealtanay/poe2companinon">GitHub</a>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="copy">
+      <p class="eyebrow"><span lang="en">Path of Exile 2</span> · Windows · ücretsiz</p>
+      <h1>Build’ini bilen<br /><span>yol arkadaşı.</span></h1>
+      <p class="lead">Oyunun üstünde duran küçük bir pencere. Kopyaladığın eşyanın build’ine uyup uymadığını, giydiğinden iyi olup olmadığını ve kaç para ettiğini söyler. İstersen Claude ile oturup build’ini konuşursun.</p>
+      <div class="cta">
+        <a class="btn primary" id="dl-setup" href="https://github.com/yemrealtanay/poe2companinon/releases/latest/download/PoE2-Companion-Setup.exe">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16" /></svg>
+          <span>Windows için indir<small id="dl-meta">Kurulum · kendini günceller</small></span>
+        </a>
+        <a class="btn ghost" href="#kurulum">Nasıl kurulur?</a>
+      </div>
+      <p class="fine">
+        <a href="https://github.com/yemrealtanay/poe2companinon/releases/latest/download/PoE2-Companion-Portable.exe">Portable exe</a> ·
+        <a href="https://github.com/yemrealtanay/poe2companinon/releases/latest/download/poe2-companion.mcpb">Claude eklentisi</a> ·
+        <a id="release-link" href="https://github.com/yemrealtanay/poe2companinon/releases/latest">Sürüm notları</a>
+      </p>
+    </div>
+    <div class="shot hero-shot">
+      <img src="img/item-top.webp" width="420" height="613" alt="Overlay’in Eşya sekmesi: Grim Shell (Corsair Coat), modları ve build uyumu: 5/5 hedef mod" />
+      <img class="float" src="img/mini.webp" width="420" height="92" alt="Mini mod: tek satırda eşya adı, Build’e uygun ve Daha iyi rozetleri" />
+    </div>
+  </header>
+
+  <ul class="trust">
+    <li><b>Oyuna dokunmaz</b><span>Bellek okumaz, tuş göndermez</span></li>
+    <li><b>Tek tuş, tek iş</b><span>Pano yalnızca sen basınca okunur</span></li>
+    <li><b>Her şey görünür</b><span>Okunan dosya ve istekler listede</span></li>
+    <li><b>Kendini günceller</b><span>Yeni sürüm tek tıkla</span></li>
+  </ul>
+
+  <main>
+    <section id="ozellikler" class="feature">
+      <div class="text">
+        <p class="eyebrow">Eşya</p>
+        <h2>Ctrl+C, Alt+D. Gerisini o söyler.</h2>
+        <p>Yerden aldığın ya da trade’de gördüğün eşyanın üstünde Ctrl+C, sonra Alt+D. Companion eşyayı okur ve tek bakışta gösterir:</p>
+        <ul class="ticks">
+          <li><b>Build’e uygun mu?</b> Hedef build’indeki slotla mod mod kıyas.</li>
+          <li><b>Giydiğinden iyi mi?</b> Kayıtlı ekipmanınla stat stat artı/eksi.</li>
+          <li><b>Kaç para?</b> poe.ninja ve resmi trade sitesinden fiyat.</li>
+        </ul>
+      </div>
+      <div class="shot"><img src="img/item.webp" width="420" height="503" loading="lazy" alt="Eşya sekmesi: build uyumu ve giyili olana göre kıyas" /></div>
+    </section>
+
+    <section class="feature flip">
+      <div class="text">
+        <p class="eyebrow">Ekipman ve hedefler</p>
+        <h2>Ne giydiğini ve nereye gittiğini bilir.</h2>
+        <p>Karakter panelinde her eşyada Ctrl+C, sonra Alt+Shift+D: giydiklerin slot slot kaydedilir ve hedef build’le yan yana durur. Eksik modlar, hedeflerin, bütçen ve önerilerin takibi aynı sekmede.</p>
+      </div>
+      <div class="shot"><img src="img/equipment.webp" width="420" height="473" loading="lazy" alt="Ekipman sekmesi: slot slot giyili eşyalar ve hedef build" /></div>
+    </section>
+
+    <section class="feature">
+      <div class="text">
+        <p class="eyebrow">Durum</p>
+        <h2>Oyunun kendi dosyalarından.</h2>
+        <p>Karakterin, seviyen, bulunduğun bölge ve oyunun Build Planner’ında seçtiğin hedef build kendiliğinden gelir. Overlay’i <b>▾</b> ile tek satıra indirip haritanın kenarında tutabilirsin.</p>
+      </div>
+      <div class="shot"><img src="img/status.webp" width="420" height="528" loading="lazy" alt="Durum sekmesi: karakter, hedef build ve son olaylar" /></div>
+    </section>
+
+    <section id="kurulum" class="install">
+      <p class="eyebrow center">Kurulum</p>
+      <h2 class="center">Üç adım, bir kere.</h2>
+      <ol class="steps">
+        <li>
+          <span class="n">1</span>
+          <h3>İndir</h3>
+          <p><a href="https://github.com/yemrealtanay/poe2companinon/releases/latest/download/PoE2-Companion-Setup.exe">PoE2-Companion-Setup.exe</a>’yi indir. Tarayıcı “yaygın olarak indirilmiyor” derse <b>Sakla</b>.</p>
+        </li>
+        <li>
+          <span class="n">2</span>
+          <h3>Çalıştır</h3>
+          <p>Windows “bilgisayarınızı korudu” derse <b>Ek bilgi</b> → <b>Yine de çalıştır</b>. <a href="#sss-imza">Neden?</a></p>
+        </li>
+        <li>
+          <span class="n">3</span>
+          <h3>Oyna</h3>
+          <p>Oyunu <b>Windowed Fullscreen</b>’de aç. <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Space</kbd> overlay’i açar; ilk iş Ayarlar’dan ligini seç.</p>
+        </li>
+      </ol>
+      <div class="update-note">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v4h-4" /></svg>
+        <p><b>Bir daha buraya gelmen gerekmez.</b> Yeni sürüm çıkınca Windows bildirimi gelir; overlay’de <b>Güncelle</b>’ye basarsın, Companion indirir ve yeniden başlar. Ayarların ve profilin olduğu gibi kalır.</p>
+      </div>
+
+      <h3 class="keys-title">Kısayollar</h3>
+      <table class="keys">
+        <tr><td>Overlay’i aç / kapat</td><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Space</kbd></td></tr>
+        <tr><td>Eşyaya bak</td><td>eşyada <kbd>Ctrl</kbd>+<kbd>C</kbd>, sonra <kbd>Alt</kbd>+<kbd>D</kbd></td></tr>
+        <tr><td>Giydiğini kaydet</td><td>karakter panelinde <kbd>Ctrl</kbd>+<kbd>C</kbd>, sonra <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>D</kbd></td></tr>
+        <tr><td>Ayrıntılı modlar (prefix/suffix)</td><td><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>C</kbd> ile kopyala</td></tr>
+      </table>
+      <p class="fine center">Hepsi overlay → Ayarlar’dan değişir. Uygulama sistem tepsisinde, saatin yanında çalışır.</p>
+    </section>
+
+    <section id="claude" class="claude">
+      <div class="text">
+        <p class="eyebrow">Claude Desktop ile</p>
+        <h2>“Build danışmanım ol.”</h2>
+        <p>Claude Desktop kullanıyorsan Companion’ı ona bağla: Claude karakterini, build’ini, giydiklerini, hedeflerini ve kopyaladığın eşyaları görür. İlk sohbette ne hedeflediğini sorar, verdiği önerileri hatırlar. API anahtarı gerekmez; yorumu kendi Claude hesabın yapar.</p>
+      </div>
+      <ol class="mini-steps">
+        <li><a href="https://github.com/yemrealtanay/poe2companinon/releases/latest/download/poe2-companion.mcpb">poe2-companion.mcpb</a>’yi indir (ya da overlay → Ayarlar → “Eklenti dosyasını hazırla”). Çift tıklamak çalışmaz.</li>
+        <li>Claude Desktop → <b>Settings</b> → <b>Extensions</b> (yeni sürümlerde Desktop app → Extensions yanında <b>Manage</b>) → <b>Advanced settings</b> → <b>Install Extension…</b> → dosyayı seç.</li>
+        <li>Companion açıkken yeni sohbette: <i>“son eşyamı yorumla”</i> ya da <i>“build danışmanım ol”</i>.</li>
+      </ol>
+    </section>
+
+    <section id="sss" class="faq">
+      <h2 class="center">Sık sorulanlar</h2>
+      <details id="sss-imza">
+        <summary>Windows neden “Yine de çalıştır” diyor?</summary>
+        <p>Exe kod imzalı değil. SmartScreen imzasız ya da az indirilmiş dosyalarda bu adımı gösterir. İmza için ücretli bir sertifika gerekiyor ve imzalı dosyalar da indirme sayısı birikene kadar bir süre uyarı alabiliyor. Kaynak kodun tamamı <a href="https://github.com/yemrealtanay/poe2companinon">GitHub’da</a>; exe’ler GitHub Actions’ta bu koddan derleniyor.</p>
+      </details>
+      <details>
+        <summary>Hesabım için risk var mı?</summary>
+        <p>Companion GGG’nin üçüncü parti araç kurallarına göre yazıldı: oyunun belleğini okumaz, oyun istemcisine dokunmaz, oyuna tuş ya da makro göndermez. Bir kısayol en fazla bir iş yapar; panoyu yalnızca sen kısayola bastığında, bir kez okur. Oyunun yazdığı Client.txt’yi ve Build Planner dosyalarını okur, hepsi overlay’in “Okunanlar” sekmesinde görünür.</p>
+      </details>
+      <details>
+        <summary>Verilerim nereye gidiyor?</summary>
+        <p>Hiçbir yere. Ayarlar, giydiğin eşyalar, hedeflerin ve öneriler yalnızca senin bilgisayarında durur (<code>%APPDATA%\PoE2 Companion</code>). Ağa giden istekler: fiyat için poe.ninja ve resmi trade sitesi, yeni sürüm için GitHub. Claude’a yalnızca sen istediğinde, o eşya ve build bilgisi gider.</p>
+      </details>
+      <details>
+        <summary>Overlay oyunda görünmüyor.</summary>
+        <p>Oyunu <b>Windowed Fullscreen</b> ya da <b>Windowed</b> modda çalıştır; exclusive tam ekranda hiçbir overlay görünmez. Sonra <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Space</kbd>.</p>
+      </details>
+      <details>
+        <summary>Setup mı Portable mı?</summary>
+        <p>Setup: Başlat menüsüne ve masaüstüne kısayol koyar, önerilen bu. Portable: kurulumsuz tek exe, istediğin klasörde durur. İkisi de yeni sürümü uygulama içinden alır (Portable bunu 0.2.1’den itibaren yapar ve yazılabilir bir klasörde olmalı; Masaüstü ya da İndirilenler olur).</p>
+      </details>
+      <details>
+        <summary>Mac ya da Linux?</summary>
+        <p>Şimdilik yalnızca Windows.</p>
+      </details>
+      <details>
+        <summary>Bir hata buldum.</summary>
+        <p><a href="https://github.com/yemrealtanay/poe2companinon/issues">GitHub Issues</a>’a yaz. Eşyayla ilgiliyse oyundan kopyaladığın metni de ekle; sürümünü overlay → Ayarlar → “Sürüm ve güncelleme”de görürsün.</p>
+      </details>
+    </section>
+
+    <section class="final">
+      <h2>Haritaya dönmeden önce.</h2>
+      <a class="btn primary" href="https://github.com/yemrealtanay/poe2companinon/releases/latest/download/PoE2-Companion-Setup.exe">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16" /></svg>
+        <span>Windows için indir<small class="dl-meta">Kurulum · kendini günceller</small></span>
+      </a>
+      <div id="whatsnew" class="whatsnew" hidden></div>
+    </section>
+  </main>
+
+  <footer>
+    <p>This product isn't affiliated with or endorsed by Grinding Gear Games in any way.</p>
+    <p class="fine"><a href="https://github.com/yemrealtanay/poe2companinon">Kaynak kod</a> · <a href="https://github.com/yemrealtanay/poe2companinon/releases">Tüm sürümler</a> · <a href="https://github.com/yemrealtanay/poe2companinon/blob/main/CHANGELOG.md">Değişiklikler</a></p>
+  </footer>
+
+  <script>
+    // Version, size and "what's new" from the latest release. The page works without it.
+    fetch('https://api.github.com/repos/yemrealtanay/poe2companinon/releases/latest', { headers: { Accept: 'application/vnd.github+json' } })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((r) => {
+        if (!r || !r.tag_name) return;
+        const setup = (r.assets || []).find((a) => a.name === 'PoE2-Companion-Setup.exe');
+        const mb = setup && setup.size ? ` · ${Math.round(setup.size / 1048576)} MB` : '';
+        const meta = `${r.tag_name} · Kurulum${mb}`;
+        document.querySelectorAll('#dl-meta, .dl-meta').forEach((el) => (el.textContent = meta));
+        if (r.html_url && r.html_url.startsWith('https://github.com/')) document.getElementById('release-link').href = r.html_url;
+        // First section of the notes, plain text only.
+        const lines = String(r.body || '').replace(/\r/g, '').split('\n');
+        const items = [];
+        for (const l of lines) {
+          if (/^#{1,6}\s*İndir/.test(l)) break;
+          const m = /^[-*]\s+(.*)$/.exec(l);
+          if (m) items.push(m[1].replace(/\*\*(.+?)\*\*/g, '$1').replace(/`([^`]+)`/g, '$1'));
+          if (items.length === 4) break;
+        }
+        if (!items.length) return;
+        const box = document.getElementById('whatsnew');
+        const h = document.createElement('p');
+        h.className = 'eyebrow';
+        h.textContent = `${r.tag_name} ile gelenler`;
+        const ul = document.createElement('ul');
+        for (const t of items) {
+          const li = document.createElement('li');
+          li.textContent = t;
+          ul.append(li);
+        }
+        box.append(h, ul);
+        box.hidden = false;
+      })
+      .catch(() => {});
+  </script>
+</body>
+</html>

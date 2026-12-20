@@ -1,0 +1,99 @@
+name: Release
+
+# Publishes a GitHub release (installer, portable exe, Claude Desktop
+# extension, latest.yml for in-app updates; notes from CHANGELOG.md) for the
+# version in package.json.
+#
+# Automatic: push a commit that changes package.json "version" (with a
+# matching CHANGELOG.md section) to a release branch. If no release exists
+# for that version yet, this workflow builds it and creates the tag vX.Y.Z on
+# that commit. Pushes that do not change the version do nothing.
+# Manual: run this workflow from the Actions tab (Run workflow → branch).
+on:
+  push:
+    # The work branch releases until the pull request is merged; then main only.
+    branches: [main, claude/gracious-cori-2bnvap]
+    paths: [package.json, CHANGELOG.md, .github/workflows/release.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  decide:
+    name: Is this version released?
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.v.outputs.tag }}
+      build: ${{ steps.v.outputs.build }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: v
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="v$(node -p "require('./package.json').version")"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          # A release that already has its installer is done; one without files
+          # (published on github.com) still needs them.
+          if gh release view "$tag" --json assets --jq '.assets[].name' 2>/dev/null | grep -qx 'PoE2-Companion-Setup.exe'; then
+            echo "build=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::$tag is already released; nothing to do."
+            exit 0
+          fi
+          node scripts/release-notes.mjs "$tag" > /dev/null || {
+            echo "::error::CHANGELOG.md has no section for ${tag#v}"
+            exit 1
+          }
+          echo "build=true" >> "$GITHUB_OUTPUT"
+
+  release:
+    name: Build and publish (Windows)
+    needs: decide
+    if: needs.decide.outputs.build == 'true'
+    runs-on: windows-latest
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      TAG: ${{ needs.decide.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - run: npx electron-builder --win --publish never
+      - name: Release notes from CHANGELOG.md
+        shell: bash
+        run: node scripts/release-notes.mjs "$TAG" > release-notes.md
+      - name: Create or update the GitHub release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          pre="--prerelease=false"
+          case "$TAG" in *-*) pre="--prerelease" ;; esac
+          files=(
+            release/PoE2-Companion-Setup.exe
+            release/PoE2-Companion-Setup.exe.blockmap
+            release/latest.yml
+            release/PoE2-Companion-Portable.exe
+            out/poe2-companion.mcpb
+          )
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "${files[@]}" --clobber
+            gh release edit "$TAG" $pre --title "PoE2 Companion $TAG" --notes-file release-notes.md
+          else
+            # Creates the tag on the commit that was built.
+            [ "$pre" = "--prerelease" ] || pre=""
+            gh release create "$TAG" $pre --target "$GITHUB_SHA" --title "PoE2 Companion $TAG" \
+              --notes-file release-notes.md "${files[@]}"
+          fi

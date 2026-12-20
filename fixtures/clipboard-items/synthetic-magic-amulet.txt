@@ -1,0 +1,12 @@
+Item Class: Amulets
+Rarity: Magic
+Vigorous Amber Amulet of the Wind
+--------
+Requires: Level 33
+--------
+Item Level: 45
+--------
++12 to Strength (implicit)
+--------
++52 to maximum Life
++18 to Dexterity

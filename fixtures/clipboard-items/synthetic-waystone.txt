@@ -1,0 +1,19 @@
+Item Class: Waystones
+Rarity: Rare
+Dread Hollow
+Waystone (Tier 15)
+--------
+Waystone Tier: 15
+Monster Pack Size: +25% (augmented)
+Magic Monsters: +30% (augmented)
+Item Rarity: +52% (augmented)
+Waystone Drop Chance: +120% (augmented)
+--------
+Item Level: 79
+--------
+Monsters deal 30% of Damage as Extra Fire
+Players are Cursed with Elemental Weakness
+Area contains 2 additional packs of Bramble Monsters
+Monsters have 40% increased Critical Hit Chance
+--------
+Corrupted

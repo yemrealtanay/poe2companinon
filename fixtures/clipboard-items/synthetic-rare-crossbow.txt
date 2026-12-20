@@ -1,0 +1,29 @@
+Item Class: Crossbows
+Rarity: Rare
+Havoc Core
+Bombard Crossbow
+--------
+Quality: +20% (augmented)
+Physical Damage: 85-298 (augmented)
+Critical Hit Chance: 5.00%
+Attacks per Second: 1.65
+Reload Time: 0.80
+--------
+Requires: Level 79, 152 Str, 52 Dex
+--------
+Sockets: S S 
+--------
+Item Level: 81
+--------
+Grenade Skills Fire an additional Projectile (implicit)
+--------
+30% increased Physical Damage (rune)
+--------
++5 to Level of all Projectile Skills
+112% increased Physical Damage
+Adds 21 to 36 Physical Damage
++152 to Accuracy Rating
+Leeches 8.12% of Physical Damage as Life
+12% increased Attack Speed (fractured)
+--------
+Corrupted
