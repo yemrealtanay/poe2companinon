@@ -4,6 +4,7 @@ on:
   push:
     branches: ['**']
   workflow_dispatch:
+# Tags (v*) are built by release.yml.
 
 permissions:
   contents: read
@@ -52,14 +53,14 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: PoE2-Companion-Portable
-          path: release/PoE2-Companion-Portable-*.exe
+          path: release/PoE2-Companion-Portable.exe
           if-no-files-found: error
           retention-days: 30
       - name: Upload installer
         uses: actions/upload-artifact@v7
         with:
           name: PoE2-Companion-Setup
-          path: release/PoE2-Companion-Setup-*.exe
+          path: release/PoE2-Companion-Setup.exe
           if-no-files-found: error
           retention-days: 30
       - name: Upload Claude Desktop extension

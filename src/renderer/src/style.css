@@ -112,3 +112,4 @@ body.collapsed #tabs, body.collapsed #content { display: none; }
 body.collapsed #hotkey-hint { display: none; }
 .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 @media (max-width: 380px) { #hotkey-hint { display: none; } }
+section.update { border-color: var(--accent); }

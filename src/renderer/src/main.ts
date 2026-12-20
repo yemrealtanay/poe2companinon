@@ -1,4 +1,4 @@
-import type { AppSnapshot, FocusId, ItemPriceView, ItemView, SourceStatus } from '../../shared/ipc';
+import type { AppSnapshot, FocusId, ItemPriceView, ItemView, SourceStatus, UpdateView } from '../../shared/ipc';
 
 type Tab = 'status' | 'item' | 'equipment' | 'reads' | 'market' | 'settings';
 
@@ -317,6 +317,7 @@ function renderMini(s: AppSnapshot): string {
     if (r.kind === 'ninja') parts.push(`${fmt(r.divine)} div`);
     else if (r.kind === 'trade') parts.push(r.minDivine !== undefined ? `≥ ${fmt(r.minDivine)} div` : `${r.total} ilan`);
   }
+  if (s.update.status === 'available' || s.update.status === 'ready') parts.push(badge(['mid', 'Yeni sürüm']));
   if (item.review.status === 'done' && item.review.result) parts.push(badge(VERDICT_REVIEW[item.review.result.verdict] ?? ['none', item.review.result.verdict]));
   return parts.join(' ');
 }
@@ -484,6 +485,36 @@ function fmt(n: number): string {
   return n.toPrecision(3);
 }
 
+/** Banner above every tab while a new version is available, downloading or ready. */
+function renderUpdateBanner(u: UpdateView): string {
+  if (u.status === 'available') {
+    const action =
+      u.mode === 'installer'
+        ? '<button data-update="download" class="primary">İndir</button>'
+        : `<button data-open="${esc(u.downloadUrl ?? u.url ?? '')}" class="primary">İndir</button>`;
+    return `<section class="update"><div><b>Yeni sürüm: ${esc(u.latest)}</b> <span class="muted">(sende ${esc(u.current)})</span></div>
+      <div class="row">${action}${u.url ? `<button data-open="${esc(u.url)}">Neler değişti?</button>` : ''}</div>
+      ${u.mode === 'portable' ? '<div class="note">Portable sürüm kendini güncelleyemez: yeni exe’yi indirip eskisinin yerine koy. Ayarların ve profilin korunur.</div>' : ''}</section>`;
+  }
+  if (u.status === 'downloading') return `<section class="update"><div>Yeni sürüm ${esc(u.latest ?? '')} indiriliyor… %${u.percent ?? 0}</div></section>`;
+  if (u.status === 'ready') {
+    return `<section class="update"><div><b>${esc(u.latest ?? 'Yeni sürüm')} hazır.</b></div>
+      <div class="row"><button data-update="install" class="primary">Yeniden başlat ve kur</button><span class="muted">ya da uygulamadan çıkınca kurulur</span></div></section>`;
+  }
+  return '';
+}
+
+const UPDATE_STATUS: Record<UpdateView['status'], string> = {
+  idle: 'henüz bakılmadı',
+  checking: 'bakılıyor…',
+  none: 'güncel',
+  available: 'yeni sürüm var',
+  downloading: 'indiriliyor',
+  ready: 'kurulmaya hazır',
+  error: 'hata',
+  off: 'kapalı',
+};
+
 function sizeOptions(values: number[], current: number): string {
   const all = values.includes(current) ? values : [...values, current].sort((a, b) => a - b);
   return all.map((v) => `<option value="${v}" ${v === current ? 'selected' : ''}>${v} px</option>`).join('');
@@ -515,6 +546,16 @@ function renderSettings(s: AppSnapshot): string {
       <label for="in-contact">User-Agent iletişim bilgisi (isteğe bağlı, boş bırakılabilir)</label>
       <input type="text" id="in-contact" value="${esc(st.networkContact)}" placeholder="ör. e-posta — GGG istekte iletişim bilgisi ister" />
       <div class="row"><button id="btn-save">Kaydet</button><span class="muted">${esc(settingsMessage)}</span></div>
+    </section>
+    <section><h3>Sürüm ve güncelleme</h3>
+      <dl>
+        <dt>Sürüm</dt><dd>${esc(s.version)} <span class="muted">(${{ installer: 'kurulum', portable: 'portable', dev: 'geliştirme' }[s.update.mode]})</span></dd>
+        <dt>Durum</dt><dd>${esc(UPDATE_STATUS[s.update.status])}${s.update.latest && s.update.status === 'none' ? ` <span class="muted">(son: ${esc(s.update.latest)})</span>` : ''}${
+          s.update.checkedAt ? ` <span class="muted">· ${esc(s.update.checkedAt)}</span>` : ''
+        }${s.update.error ? ` <span class="error">${esc(s.update.error)}</span>` : ''}</dd>
+      </dl>
+      <label class="check"><input type="checkbox" id="in-updatecheck" ${st.updateCheck ? 'checked' : ''} /> Yeni sürümü otomatik kontrol et (açılışta ve 6 saatte bir, GitHub’a tek istek)</label>
+      <div class="row"><button id="btn-update-check" ${s.update.mode === 'dev' ? 'disabled' : ''}>Şimdi kontrol et</button><button data-open="https://yemrealtanay.github.io/poe2companinon/">İndirme sayfası</button></div>
     </section>
     <section><h3>Overlay boyutu</h3>
       <div class="grid3">
@@ -594,7 +635,7 @@ function render(): void {
           : tab === 'market'
             ? renderMarket(snap)
             : renderSettings(snap);
-  content.innerHTML = html;
+  content.innerHTML = renderUpdateBanner(snap.update) + html;
   content.scrollTop = scroll;
   wire();
 }
@@ -698,6 +739,17 @@ function wire(): void {
       render();
     });
   }
+  content.querySelectorAll<HTMLButtonElement>('[data-update]').forEach((b) =>
+    b.addEventListener('click', () => {
+      b.disabled = true;
+      void (b.dataset['update'] === 'install' ? api.installUpdate() : api.downloadUpdate());
+    }),
+  );
+  document.getElementById('btn-update-check')?.addEventListener('click', () => void api.checkUpdate());
+  document.getElementById('in-updatecheck')?.addEventListener('change', async () => {
+    snap = await api.updateSettings({ updateCheck: checked('in-updatecheck') });
+    render();
+  });
   document.getElementById('btn-collapse-set')?.addEventListener('click', () => void api.setCollapsed(!snap?.settings.overlay.collapsed));
   document.getElementById('btn-resetpos')?.addEventListener('click', () => void api.resetOverlayPosition());
   document.getElementById('btn-extension')?.addEventListener('click', async () => {

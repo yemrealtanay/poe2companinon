@@ -2,7 +2,7 @@
 
 > **Bu dosya oturumlar arası hafızadır.** Her oturumun başında oku; anlamlı bir iş bitince (commit/push öncesi) güncelle. Kısa tut: ayrıntı kodda ve commit geçmişinde, burada yalnızca "neredeyiz, neden böyle, sırada ne var".
 >
-> Son güncelleme: 2026-12-20 (Faz 2'nin ilk işi yazıldı: giyili ekipman + oyuncu profili + öneri takibi; Windows'ta kullanıcı testi bekliyor)
+> Son güncelleme: 2026-12-20 (sürümleme + GitHub Releases + uygulama içi güncelleme + indirme sayfası yazıldı; ilk sürüm v0.2.0 etiketi kullanıcının onayını bekliyor)
 
 ## Neredeyiz
 
@@ -15,6 +15,9 @@
 
 - Çalışma branch'i: `claude/gracious-cori-2bnvap` → PR: yemrealtanay/poe2companinon#1 (Faz 0 + Faz 1, açık, merge edilmedi).
 - CI her push'ta: ubuntu (lint, typecheck, test, `.mcpb` paketi) + windows (portable, setup). Artifact'lar: `PoE2-Companion-Portable`, `PoE2-Companion-Setup`, `PoE2-Companion-Claude-Desktop-Extension`.
+- **Sürümler:** sürüm `package.json`'da (şu an 0.2.0), notlar `CHANGELOG.md`'de (Türkçe). `vX.Y.Z` etiketi push'lanınca `release.yml` GitHub Release oluşturur; dosya adları sabit (`PoE2-Companion-Setup.exe`, `PoE2-Companion-Portable.exe`, `poe2-companion.mcpb`, + `latest.yml`, `.blockmap`) ki `releases/latest/download/<ad>` linkleri hep çalışsın. Ayrıntı README "Sürüm çıkarma". Etiket push'lamak herkese açık yayın demek: kullanıcıya sormadan yapma.
+- **Güncelleme:** Setup kurulumunda electron-updater (GitHub provider, `autoDownload` kapalı; kullanıcı "İndir" → "Yeniden başlat ve kur"). Portable yalnızca haber verir. Denetim `api.github.com/.../releases/latest` (6 saatte bir, ayardan kapatılabilir, Okunanlar'da görünür). Dev modda kapalı.
+- **İndirme sayfası:** `site/` → `pages.yml` (yalnızca `main`'e push). Repo **public**, yani sürümler ve sayfa arkadaşlara açık. Sayfanın yayına girmesi için PR'ın main'e merge edilmesi ve bir kerelik Settings → Pages → Source: GitHub Actions gerekir.
 
 ## Kullanıcının verdiği kararlar (değiştirmeden önce sor)
 
@@ -22,6 +25,7 @@
 - **Claude Desktop (MCP) öncelikli.** Türkiye'de kullanıcılar zaten Pro aboneliği ödüyor; ayrıca API kredisi almak zor. API anahtarı (BYOK) ikincil, isteğe bağlı.
 - Uygulama içi yorumda varsayılan model `claude-opus-5-5`, effort `medium`; kullanıcı Ayarlar'dan Sonnet 5.5 / Haiku 5.5 seçebilir. Sunucu tarafı fallback (`fallbacks: "default"`) açık.
 - **Giyili ekipman görünmeli** (2026-12-20 isteği): asistan "şu an ne giyiyorum"u bilmeli.
+- **Test eden arkadaşlar** (2026-12-20): kurulum kolay olmalı (indirme sayfası, sabit linkler), düzgün sürüm numarası ve patch notları.
 - **Oyuncu bağlamı** (2026-12-20 isteği): Companion oyuncunun hedefini sormalı, hatırlamalı ve öneriyi ona göre vermeli; verdiği önerileri takip etmeli.
 
 ## Mimari (kısa)
@@ -46,6 +50,7 @@
 
 ## Sırada
 
+0. **İlk sürüm:** kullanıcı onaylarsa `v0.2.0` etiketi (branch commit'ine) → Release. Pages için PR merge + Pages kaynağı. Sonraki her sürümde CHANGELOG + `npm version` + etiket.
 1. **Kullanıcı testi (Windows):** ekipman kısayolu (Alt+Shift+D) karakter panelinde çalışıyor mu (oyun bu tuşu kullanıyor mu?), yüzük/silah slotları doğru mu, Claude Desktop yeni araçları görüyor mu ve sohbet başında hedef soruyor mu. Eklentinin yeniden kurulması gerekir (yeni `.mcpb`).
 2. **Client.txt tetikleyicileri + build danışmanı:** level atlayınca açık önerileri ve o seviyede değişen build slotlarını overlay'de hatırlat (`controller.onEvent` içindeki Faz 2 kancası). Yapay zekasız; Claude'a yalnızca kullanıcı isterse.
 3. Karakter adı log'da yalnızca level atlama/ölümde geçiyor. İlk kurulumda elle girilebiliyor; daha iyi bir kaynak bulunursa (ör. başka log satırı) ekle.

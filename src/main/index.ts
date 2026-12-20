@@ -17,6 +17,7 @@ import { FOCUS_VALUES, type ProfilePatch } from '../core/profile';
 import { SecretStorageUnavailableError, SettingsStore, type SecretCodec } from '../core/settings/store';
 import { IPC, type SettingsPatchView } from '../shared/ipc';
 import { AppController } from './controller';
+import { Updater } from './updater';
 
 /*
  * GGG third-party policy, enforced by design:
@@ -35,6 +36,7 @@ const isDev = !app.isPackaged && Boolean(process.env['ELECTRON_RENDERER_URL']);
 let overlay: BrowserWindow | null = null;
 let tray: Tray | null = null;
 let controller: AppController;
+let updater: Updater;
 
 if (!app.requestSingleInstanceLock()) {
   app.quit();
@@ -226,7 +228,7 @@ async function installClaudeExtension(): Promise<{ ok: boolean; message: string;
 function refreshTrayMenu(): void {
   if (!tray) return;
   const s = controller.settings.get();
-  tray.setToolTip(`PoE2 Companion — ${s.overlay.hotkey}`);
+  tray.setToolTip(`PoE2 Companion ${controller.version} — ${s.overlay.hotkey}`);
   tray.setContextMenu(
     Menu.buildFromTemplate([
       { label: overlay?.isVisible() ? 'Overlay’i gizle' : 'Overlay’i göster', click: toggleOverlay },
@@ -261,6 +263,11 @@ function refreshTrayMenu(): void {
           void controller.updateSettings({ overlay: { x: null, y: null } }).then(() => overlay?.setBounds(overlayBounds())),
       },
       { type: 'separator' },
+      {
+        label: controller.update.status === 'ready' ? `Yeniden başlat ve ${controller.update.latest ?? ''} sürümünü kur` : 'Güncellemeleri denetle',
+        enabled: updater?.mode !== 'dev',
+        click: () => (controller.update.status === 'ready' ? updater.install() : void updater.check()),
+      },
       { label: 'Ayarlar klasörünü aç', click: () => void shell.openPath(app.getPath('userData')) },
       { type: 'separator' },
       { label: 'Çıkış', click: () => app.quit() },
@@ -275,7 +282,12 @@ function createTray(): void {
   refreshTrayMenu();
 }
 
+let lastUpdateStatus = '';
 function broadcast(): void {
+  if (controller.update.status !== lastUpdateStatus) {
+    lastUpdateStatus = controller.update.status;
+    refreshTrayMenu();
+  }
   if (overlay && !overlay.isDestroyed()) overlay.webContents.send(IPC.snapshot, controller.snapshot());
 }
 
@@ -316,6 +328,9 @@ function registerIpc(): void {
     await controller.updateSettings({ overlay: { x: null, y: null } });
     if (overlay) overlay.setBounds(overlayBounds());
   });
+  ipcMain.handle(IPC.checkUpdate, () => updater.check());
+  ipcMain.handle(IPC.downloadUpdate, () => updater.download());
+  ipcMain.handle(IPC.installUpdate, () => updater.install());
   ipcMain.handle(IPC.refreshMarket, () => controller.refreshMarket());
   const itemId = (id: unknown): number | undefined => (typeof id === 'number' && Number.isInteger(id) ? id : undefined);
   ipcMain.handle(IPC.selectItem, (_e, id: unknown) => {
@@ -365,7 +380,7 @@ function registerIpc(): void {
   ipcMain.handle(IPC.resetProfile, () => quiet(() => controller.resetProfile()));
   ipcMain.handle(IPC.setCharacter, (_e, name: unknown) => quiet(async () => str(name, 64) && controller.setCharacter(str(name, 64)!)));
   ipcMain.handle(IPC.openExternal, (_e, url: unknown) => {
-    if (typeof url === 'string' && /^https:\/\/(www\.)?(pathofexile\.com|poe\.ninja|github\.com|claude\.ai)\//.test(url)) {
+    if (typeof url === 'string' && /^https:\/\/(www\.)?(pathofexile\.com|poe\.ninja|github\.com|claude\.ai|yemrealtanay\.github\.io)\//.test(url)) {
       return shell.openExternal(url);
     }
     return undefined;
@@ -405,6 +420,7 @@ function sanitizePatch(p: SettingsPatchView): SettingsPatchView {
   }
   if (typeof p.autoPrice === 'boolean') out.autoPrice = p.autoPrice;
   if (typeof p.mcpBridge === 'boolean') out.mcpBridge = p.mcpBridge;
+  if (typeof p.updateCheck === 'boolean') out.updateCheck = p.updateCheck;
   if (p.ai && typeof p.ai === 'object') {
     const ai: NonNullable<SettingsPatchView['ai']> = {};
     if (p.ai.model === 'claude-opus-5-5' || p.ai.model === 'claude-sonnet-5-5' || p.ai.model === 'claude-haiku-5-5') ai.model = p.ai.model;
@@ -424,14 +440,17 @@ app.whenReady().then(async () => {
   controller = new AppController(new SettingsStore(join(app.getPath('userData'), 'settings.json'), codec), __APP_VERSION__);
   controller.extensionPath = extensionPath();
   controller.on('changed', broadcast);
+  updater = new Updater(controller);
   registerIpc();
   await controller.start();
+  updater.start();
   registerHotkeys();
   createTray();
   overlay = createOverlay();
 });
 
 app.on('will-quit', () => {
+  updater?.stop();
   globalShortcut.unregisterAll();
   controller?.stop();
 });

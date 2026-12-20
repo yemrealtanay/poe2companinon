@@ -6,20 +6,25 @@ Path of Exile 2 için yapay zeka destekli overlay asistanı: karakterini ve buil
 
 This product isn't affiliated with or endorsed by Grinding Gear Games in any way.
 
-## İndirme ve çalıştırma (Windows)
+## İndirme ve kurulum (Windows)
 
-Bilgisayarına bir şey kurmana gerek yok; uygulama her push'ta GitHub Actions'ta derlenir.
+**İndirme sayfası:** https://yemrealtanay.github.io/poe2companinon/ — test eden arkadaşlara bu linki ver.
 
-1. Repo'da **Actions** sekmesine gir → soldan **CI** iş akışını seç.
-2. En üstteki yeşil (✓) çalıştırmaya tıkla.
-3. Sayfanın altındaki **Artifacts** bölümünden birini indir (GitHub hesabınla giriş yapmış olmalısın):
-   - **PoE2-Companion-Portable** — kurulum gerektirmez, tek `.exe`.
-   - **PoE2-Companion-Setup** — normal kurulum (Başlat menüsü + masaüstü kısayolu).
-   - **PoE2-Companion-Claude-Desktop-Extension** — Claude Desktop eklentisi (`.mcpb`). Uygulamanın içinde de var; ayrıca indirmen gerekmez.
-4. İndirdiğin `.zip`'i aç, içindeki `.exe`'yi çalıştır.
-5. Exe imzasız olduğu için Windows SmartScreen "Windows bilgisayarınızı korudu" diyebilir: **Ek bilgi → Yine de çalıştır**.
+Doğrudan son sürüm ([tüm sürümler ve değişiklik notları](https://github.com/yemrealtanay/poe2companinon/releases)):
 
-Artifact'lar 30 gün saklanır; daha eskiyse son çalıştırmadan indir ya da Actions'ta **Run workflow** ile yenisini başlat.
+- [PoE2-Companion-Setup.exe](https://github.com/yemrealtanay/poe2companinon/releases/latest/download/PoE2-Companion-Setup.exe) — **önerilen.** Normal kurulum (Başlat menüsü + masaüstü kısayolu); yeni sürümleri uygulama içinden tek tıkla kurar.
+- [PoE2-Companion-Portable.exe](https://github.com/yemrealtanay/poe2companinon/releases/latest/download/PoE2-Companion-Portable.exe) — kurulumsuz tek `.exe`; yeni sürüm çıkınca yalnızca haber verir, elle indirirsin.
+- [poe2-companion.mcpb](https://github.com/yemrealtanay/poe2companinon/releases/latest/download/poe2-companion.mcpb) — Claude Desktop eklentisi. Uygulamanın içinde de var (Ayarlar → Eklenti dosyasını hazırla).
+
+Exe imzasız olduğu için Windows SmartScreen "Windows bilgisayarınızı korudu" diyebilir: **Ek bilgi → Yine de çalıştır**.
+
+### Güncellemeler
+
+Uygulama açılışta ve 6 saatte bir GitHub'a tek istek atıp yeni sürüm var mı bakar (Ayarlar → Sürüm ve güncelleme'den kapatılabilir; istek "Okunanlar"da görünür). Yeni sürüm varsa overlay'in üstünde bir şerit çıkar: Setup kurulumunda **İndir** → **Yeniden başlat ve kur**; portable'da indirme sayfası açılır. Değişiklikler: [CHANGELOG.md](CHANGELOG.md).
+
+### Geliştirme sürümleri (her push)
+
+Her push'ta CI da exe üretir: Repo'da **Actions** → **CI** → yeşil (✓) çalıştırma → **Artifacts** (GitHub hesabıyla giriş gerekir, 30 gün saklanır). Bunlar güncelleme denetimine girmez; test için sürüm sayfasındakileri kullan.
 
 ## Kullanım
 
@@ -74,6 +79,22 @@ npm run lint && npm run typecheck && npm test
 npm run dev
 ```
 
+### Sürüm çıkarma
+
+Sürüm numarası [semver](https://semver.org/lang/tr/): `MAJOR.MINOR.PATCH` (0.x boyunca MINOR = yeni özellik, PATCH = düzeltme; test sürümleri `0.3.0-beta.1` gibi).
+
+1. `CHANGELOG.md`'de `[Yayınlanmadı]` altındakileri yeni bir `## [X.Y.Z] - YYYY-AA-GG` bölümüne taşı.
+2. `npm version X.Y.Z --no-git-tag-version`, commit, push.
+3. Etiketi push'la:
+
+```bash
+git tag vX.Y.Z && git push origin vX.Y.Z
+```
+
+`release.yml` etiketin `package.json` sürümüyle aynı olduğunu ve CHANGELOG'da bölümü olduğunu denetler, Windows'ta derler ve GitHub Release'i (Setup, Portable, `.mcpb`, `latest.yml`) CHANGELOG notlarıyla oluşturur. Etikette `-` varsa (ör. `-beta.1`) ön sürüm olarak işaretlenir; ön sürümler "latest" sayılmaz, uygulama da onları önermez.
+
+İndirme sayfası `site/` klasöründedir; `main`'e push'ta `pages.yml` yayımlar (bir kerelik: Settings → Pages → Source: **GitHub Actions**).
+
 | Klasör | İçerik |
 |---|---|
 | `src/core/clientlog` | Client.txt satır ayrıştırıcısı, tailer (sondan okur, eklemeleri izler), oyun durumu |
@@ -84,8 +105,10 @@ npm run dev
 | `src/core/settings` | Ayar deposu + şifreli API anahtarı |
 | `src/core/ai` | Ortak yorum bağlamı ve talimatı (`context.ts`), Claude API ile uygulama içi yorum (`claude.ts`) |
 | `src/core/bridge` | Claude Desktop eklentisi için yerel köprü (127.0.0.1 + anahtar) |
+| `src/core/update` | GitHub Releases sürüm denetimi (semver kıyası, yanıt ayrıştırma) |
 | `src/mcp` | Claude Desktop eklentisi (MCP sunucusu + manifest); `npm run build:mcp` ile `out/poe2-companion.mcpb` üretir |
-| `src/main`, `src/preload`, `src/renderer` | Electron: overlay, tepsi, kısayol, IPC, arayüz |
+| `src/main`, `src/preload`, `src/renderer` | Electron: overlay, tepsi, kısayol, IPC, arayüz; `src/main/updater.ts` güncelleme (electron-updater) |
+| `site/` | GitHub Pages indirme sayfası |
 | `fixtures/` | Gerçek oyun verisi örnekleri (anonimleştirilmiş) ve kayıtlı API yanıtları |
 
 Market fixture'larını yenilemek için (CI'da çalışmaz, elle; proxy arkasında `NODE_USE_ENV_PROXY=1` gerekir):

@@ -33,6 +33,15 @@ nsis:
   perMachine: false
   allowToChangeInstallationDirectory: true
   createDesktopShortcut: true
-  artifactName: PoE2-Companion-Setup-${version}.${ext}
+  # Fixed names: releases/latest/download/<name> always points at the newest
+  # version (download page), and latest.yml for the updater names this file.
+  artifactName: PoE2-Companion-Setup.${ext}
 portable:
-  artifactName: PoE2-Companion-Portable-${version}.${ext}
+  artifactName: PoE2-Companion-Portable.${ext}
+# Writes latest.yml (and app-update.yml inside the app) for electron-updater.
+# CI builds with --publish never; the release workflow uploads the files itself.
+publish:
+  - provider: github
+    owner: yemrealtanay
+    repo: poe2companinon
+    releaseType: release

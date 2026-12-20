@@ -70,6 +70,7 @@ import type {
   ProfileView,
   ReadsInfo,
   TaskState,
+  UpdateView,
 } from '../shared/ipc';
 import { detectAll } from './probe';
 
@@ -121,6 +122,8 @@ export class AppController extends EventEmitter<ControllerEvents> {
   hotkeyRegistered = false;
   itemHotkeyRegistered = false;
   equipHotkeyRegistered = false;
+  /** Set by the Electron layer's updater. */
+  update: UpdateView;
   /** Path of the bundled .mcpb, set by the Electron layer when it exists. */
   extensionPath: string | undefined;
 
@@ -131,6 +134,7 @@ export class AppController extends EventEmitter<ControllerEvents> {
     super();
     this.http = this.createHttp();
     this.market = { league: 'Standard', leagues: [], currencies: [] };
+    this.update = { mode: 'dev', status: 'idle', current: version };
     this.reads = {
       clientLog: { path: '', autoDetected: false, status: 'not-configured', bytesOffset: 0, linesSeen: 0, eventsSeen: 0 },
       buildPlanner: { dir: '', autoDetected: false, status: 'not-configured', fileCount: 0 },
@@ -157,9 +161,11 @@ export class AppController extends EventEmitter<ControllerEvents> {
     };
   }
 
-  private userAgent(): string {
+  userAgent(): string {
     return buildUserAgent(this.version, this.settings.get().networkContact);
   }
+
+  private fetchLogged!: FetchLike;
 
   private createHttp(): HttpClient {
     const base = globalThis.fetch as unknown as FetchLike;
@@ -174,6 +180,7 @@ export class AppController extends EventEmitter<ControllerEvents> {
         throw err;
       }
     };
+    this.fetchLogged = logged;
     const http = new HttpClient({ userAgent: this.userAgent(), fetch: logged, minIntervalMs: 1500 });
     const trade = new Trade2Client(http);
     this.priceService = new ItemPriceService({
@@ -209,6 +216,7 @@ export class AppController extends EventEmitter<ControllerEvents> {
   private updateHosts(): void {
     const hosts = [...MARKET_HOSTS];
     if (this.settings.getPublic().hasApiKey) hosts.push(`${AI_HOST} (yalnızca “Companion yorumu al” ile)`);
+    if (this.settings.get().updateCheck) hosts.push('api.github.com, github.com (yeni sürüm kontrolü)');
     this.reads.network.hosts = hosts;
   }
 
@@ -384,8 +392,21 @@ export class AppController extends EventEmitter<ControllerEvents> {
       await this.applySources();
     }
     if (after.mcpBridge !== before.mcpBridge) await this.applyBridge();
+    if (after.updateCheck !== before.updateCheck) this.updateHosts();
     this.reads.clipboard.hotkey = after.overlay.itemHotkey;
     this.emit('changed');
+  }
+
+  /** The updater reports a new state. */
+  setUpdate(patch: Partial<UpdateView>): void {
+    this.update = { ...this.update, ...patch };
+    for (const k of Object.keys(patch) as (keyof UpdateView)[]) if (patch[k] === undefined) delete this.update[k];
+    this.emit('changed');
+  }
+
+  /** fetch that shows up in the reads panel's request list. */
+  get loggedFetch(): FetchLike {
+    return this.fetchLogged;
   }
 
   /** Called after the API key was set or cleared. */
@@ -899,6 +920,7 @@ export class AppController extends EventEmitter<ControllerEvents> {
         ai: pub.ai,
         aiUsage: pub.aiUsage,
         mcpBridge: pub.mcpBridge,
+        updateCheck: pub.updateCheck,
         hasApiKey: pub.hasApiKey,
         secretStorageAvailable: pub.secretStorageAvailable,
       },
@@ -927,6 +949,7 @@ export class AppController extends EventEmitter<ControllerEvents> {
       ),
       claudeExtension: { available: Boolean(this.extensionPath), ...(this.extensionPath && { path: this.extensionPath }) },
       equipment: this.equipmentView(),
+      update: { ...this.update },
     };
     const profile = this.profileView();
     if (profile) snap.profile = profile;

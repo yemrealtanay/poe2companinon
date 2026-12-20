@@ -29,6 +29,9 @@ export const IPC = {
   setCharacter: 'profile:set-character',
   moveEquipped: 'equipment:move',
   setCollapsed: 'overlay:set-collapsed',
+  checkUpdate: 'update:check',
+  downloadUpdate: 'update:download',
+  installUpdate: 'update:install',
   resetOverlayPosition: 'overlay:reset-position',
 } as const;
 
@@ -144,6 +147,7 @@ export interface PublicSettingsView {
   ai: { model: AiModelId; effort: AiEffortId };
   aiUsage: { month: string; usd: number; calls: number; inputTokens: number; outputTokens: number };
   mcpBridge: boolean;
+  updateCheck: boolean;
   hasApiKey: boolean;
   secretStorageAvailable: boolean;
 }
@@ -301,6 +305,25 @@ export interface ItemHistoryEntry {
   capturedAt: string;
 }
 
+/**
+ * New-version state. `installer`: download and install from the app;
+ * `portable`: only a link; `dev`: running from source, no updates.
+ */
+export interface UpdateView {
+  mode: 'installer' | 'portable' | 'dev';
+  status: 'idle' | 'checking' | 'none' | 'available' | 'downloading' | 'ready' | 'error' | 'off';
+  current: string;
+  latest?: string;
+  notes?: string;
+  /** Release page on github.com. */
+  url?: string;
+  /** Direct download for this build type (portable) when the release has it. */
+  downloadUrl?: string;
+  percent?: number;
+  error?: string;
+  checkedAt?: string;
+}
+
 export interface AppSnapshot {
   version: string;
   hotkeyRegistered: boolean;
@@ -325,6 +348,7 @@ export interface AppSnapshot {
   equipment: EquipmentSlotView[];
   /** Last equipment-hotkey problem or confirmation. */
   equipMessage?: string;
+  update: UpdateView;
 }
 
 export interface SettingsPatchView {
@@ -334,6 +358,7 @@ export interface SettingsPatchView {
   networkContact?: string;
   autoPrice?: boolean;
   mcpBridge?: boolean;
+  updateCheck?: boolean;
   ai?: Partial<PublicSettingsView['ai']>;
   overlay?: Partial<Omit<PublicSettingsView['overlay'], 'x' | 'y'>>;
 }
@@ -357,6 +382,11 @@ export interface CompanionApi {
   setCollapsed(on: boolean): Promise<void>;
   /** Forget the dragged position and go back to the top right corner. */
   resetOverlayPosition(): Promise<void>;
+  checkUpdate(): Promise<void>;
+  /** Installer builds only: download the new version in the background. */
+  downloadUpdate(): Promise<void>;
+  /** Installer builds only: quit, install the downloaded version and start it. */
+  installUpdate(): Promise<void>;
   refreshMarket(): Promise<void>;
   openExternal(url: string): Promise<void>;
   selectItem(id: number): Promise<void>;

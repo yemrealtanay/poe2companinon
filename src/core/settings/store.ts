@@ -41,6 +41,8 @@ export interface Settings {
   aiUsage: AiUsage;
   /** Local bridge for the Claude Desktop extension (127.0.0.1 only, token protected). */
   mcpBridge: boolean;
+  /** Look for a new version on GitHub at start and every few hours (no personal data sent). */
+  updateCheck: boolean;
   /** Optional contact added to the User-Agent of market requests (GGG asks for one). Empty by default. */
   networkContact: string;
   /** Claude API key encrypted with Electron safeStorage (base64). Never stored in plain text. */
@@ -83,6 +85,7 @@ export const DEFAULT_SETTINGS: Settings = {
   ai: { model: 'claude-opus-5-5', effort: 'medium' },
   aiUsage: { month: '', usd: 0, calls: 0, inputTokens: 0, outputTokens: 0 },
   mcpBridge: true,
+  updateCheck: true,
 };
 
 /** Encryption backend: Electron safeStorage in the app, a fake in tests. */
@@ -114,6 +117,7 @@ function merge(base: Settings, raw: unknown): Settings {
   if (typeof r.apiKeyEncrypted === 'string' && r.apiKeyEncrypted) s.apiKeyEncrypted = r.apiKeyEncrypted;
   if (typeof r.autoPrice === 'boolean') s.autoPrice = r.autoPrice;
   if (typeof r.mcpBridge === 'boolean') s.mcpBridge = r.mcpBridge;
+  if (typeof r.updateCheck === 'boolean') s.updateCheck = r.updateCheck;
   const ai = r.ai as Partial<Settings['ai']> | undefined;
   if (ai && typeof ai === 'object') {
     if ((AI_MODELS as readonly string[]).includes(ai.model as string)) s.ai.model = ai.model as AiModel;

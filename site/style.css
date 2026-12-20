@@ -1,0 +1,30 @@
+:root {
+  --bg: #141117; --panel: #1f1b24; --border: #4a3a24; --text: #e8dfcf; --muted: #9a8f80; --accent: #d68c30; --warn: #e0b24a;
+  color-scheme: dark;
+  font-family: 'Segoe UI', system-ui, sans-serif; font-size: 16px; line-height: 1.55; color: var(--text); background: var(--bg);
+}
+body { margin: 0 auto; max-width: 820px; padding: 24px 18px 40px; }
+header { display: flex; gap: 16px; align-items: flex-start; margin-bottom: 12px; }
+header img { border-radius: 10px; flex: none; }
+h1 { margin: 0; color: var(--accent); font-size: 28px; }
+h2 { color: var(--accent); font-size: 19px; margin: 0 0 8px; }
+.lead { margin: 6px 0; }
+.version { color: var(--muted); font-size: 14px; margin: 4px 0 0; }
+section { background: var(--panel); border: 1px solid #2f2833; border-radius: 10px; padding: 16px 18px; margin: 14px 0; }
+section.download { border-color: var(--accent); }
+.buttons { display: flex; gap: 12px; flex-wrap: wrap; }
+.btn { display: flex; flex-direction: column; padding: 12px 18px; border-radius: 8px; border: 1px solid var(--border); color: var(--text); text-decoration: none; font-weight: 600; min-width: 240px; }
+.btn small { font-weight: 400; color: var(--muted); font-size: 13px; }
+.btn.primary { background: var(--accent); color: #111; border-color: var(--accent); }
+.btn.primary small { color: #3a2a10; }
+.btn:hover { filter: brightness(1.1); }
+.warn { border-left: 3px solid var(--warn); padding-left: 10px; font-size: 14px; }
+.note { color: var(--muted); font-size: 14px; }
+a { color: var(--accent); }
+kbd { background: #2c2632; border: 1px solid #4a4050; border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; font-size: 13px; font-family: inherit; }
+table { width: 100%; border-collapse: collapse; font-size: 15px; }
+th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #2f2833; vertical-align: top; }
+th { color: var(--muted); font-weight: 600; }
+code { background: #2c2632; padding: 0 4px; border-radius: 3px; font-size: 14px; }
+li { margin: 4px 0; }
+footer { text-align: center; color: var(--muted); font-size: 12px; margin-top: 24px; }

@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PoE2 Companion — indir ve kur</title>
+  <meta name="description" content="Path of Exile 2 için oyunun üstünde çalışan yapay zeka destekli yol arkadaşı. Windows için indir." />
+  <link rel="icon" href="icon.png" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <img src="icon.png" alt="" width="56" height="56" />
+    <div>
+      <h1>PoE2 Companion</h1>
+      <p class="lead">Path of Exile 2 için oyunun üstünde duran bir yol arkadaşı: karakterini, hedef build’ini ve giydiklerini bilir; kopyaladığın eşyanın build’ine uyup uymadığını, giydiğinden iyi olup olmadığını ve kaç para ettiğini söyler. Claude Desktop ile sohbet ederek build danışmanlığı yapar.</p>
+      <p class="version" id="version">Son sürüm: <a href="https://github.com/yemrealtanay/poe2companinon/releases/latest">GitHub Releases</a></p>
+    </div>
+  </header>
+
+  <main>
+    <section class="download">
+      <h2>1. İndir (Windows 10/11)</h2>
+      <div class="buttons">
+        <a class="btn primary" href="https://github.com/yemrealtanay/poe2companinon/releases/latest/download/PoE2-Companion-Setup.exe">Kurulum (önerilen)<small>PoE2-Companion-Setup.exe · kendini günceller</small></a>
+        <a class="btn" href="https://github.com/yemrealtanay/poe2companinon/releases/latest/download/PoE2-Companion-Portable.exe">Portable<small>kurulumsuz tek exe · güncellemeyi elle indirirsin</small></a>
+      </div>
+      <p class="warn"><b>Windows uyarı verirse:</b> uygulama henüz kod imzalı değil, bu yüzden SmartScreen ilk açılışta “Windows bilgisayarınızı korudu” der. <b>Ek bilgi</b> → <b>Yine de çalıştır</b>. Tarayıcı “yaygın olarak indirilmiyor” derse indirmeyi “Koru / Sakla” ile onayla.</p>
+    </section>
+
+    <section>
+      <h2>2. İlk açılış</h2>
+      <ol>
+        <li>Oyunu <b>Windowed Fullscreen / Borderless</b> modunda çalıştır; tam ekran (exclusive) modda overlay görünmez.</li>
+        <li>Uygulama saatin yanındaki sistem tepsisinde çalışır. <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Space</kbd> overlay’i açar/kapatır; <b>▾</b> ile tek satırlık mini moda küçülür.</li>
+        <li>Client.txt ve Build Planner klasörü genelde kendiliğinden bulunur. Bulunamazsa overlay’de <b>Ayarlar</b> → “Otomatik bul” ya da yolu elle yaz.</li>
+        <li>Oyunda Build Planner’dan hedef build’ini seç; overlay onu otomatik yükler.</li>
+        <li>Ayarlar’da ligini seç (fiyatlar için).</li>
+      </ol>
+    </section>
+
+    <section>
+      <h2>3. Kullanım</h2>
+      <table>
+        <tr><th>Ne yapmak istiyorsun?</th><th>Nasıl?</th></tr>
+        <tr><td>Bir eşyaya bakmak (build’e uyuyor mu, kaç para, giydiğimden iyi mi)</td><td>Eşyanın üstünde <kbd>Ctrl</kbd>+<kbd>C</kbd>, sonra <kbd>Alt</kbd>+<kbd>D</kbd></td></tr>
+        <tr><td>Giydiğin eşyaları kaydetmek</td><td>Karakter panelinde (<kbd>C</kbd>) her eşyada <kbd>Ctrl</kbd>+<kbd>C</kbd>, sonra <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>D</kbd></td></tr>
+        <tr><td>Hedeflerini yazmak, önerileri takip etmek</td><td>Overlay → <b>Ekipman</b> sekmesi</td></tr>
+        <tr><td>Kısayolları ve boyutu değiştirmek</td><td>Overlay → <b>Ayarlar</b></td></tr>
+      </table>
+      <p class="note">Ayrıntılı modlar için <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>C</kbd> da olur. Uygulama oyuna hiçbir tuş göndermez; panoyu yalnızca sen kısayola bastığında bir kez okur.</p>
+    </section>
+
+    <section>
+      <h2>4. Claude ile konuş (isteğe bağlı, API anahtarı gerekmez)</h2>
+      <p>Claude Desktop kullanıyorsan Companion’ı ona bağlayabilirsin. Claude karakterini, build’ini, giydiklerini, hedeflerini ve kopyaladığın eşyaları görür; yorumu kendi Claude hesabın yapar.</p>
+      <ol>
+        <li><a href="https://claude.ai/download">Claude Desktop</a>’u kur ve aç.</li>
+        <li><a href="https://github.com/yemrealtanay/poe2companinon/releases/latest/download/poe2-companion.mcpb">poe2-companion.mcpb</a> dosyasını indir (ya da overlay → Ayarlar → “Eklenti dosyasını hazırla”). <b>Çift tıklamak çalışmaz.</b></li>
+        <li>Claude Desktop → <b>Settings</b> → <b>Extensions</b> (yeni sürümlerde Settings → Desktop app → Extensions yanında <b>Manage</b>) → <b>Advanced settings</b> → Extension Developer → <b>Install Extension…</b> → dosyayı seç → <b>Install</b>.</li>
+        <li>Companion açıkken yeni bir sohbette yaz: <i>“build danışmanım ol”</i> ya da <i>“son eşyamı yorumla”</i>. İlk sohbette sana ne hedeflediğini soracak.</li>
+      </ol>
+    </section>
+
+    <section>
+      <h2>Güncelleme</h2>
+      <p><b>Kurulum</b> sürümü açılışta ve birkaç saatte bir yeni sürüme bakar; varsa overlay’de “Yeni sürüm” çıkar: <b>İndir</b>, sonra <b>Yeniden başlat ve kur</b>. <b>Portable</b> sürümde “İndir” bu sayfadaki yeni exe’yi verir; eskisinin yerine koyman yeterli. Ayarların ve profilin korunur. Claude Desktop eklentisi değiştiğinde sürüm notlarında yazar; o zaman eklentiyi yeniden kur.</p>
+    </section>
+
+    <section>
+      <h2>Gizlilik ve oyun kuralları</h2>
+      <ul>
+        <li>Oyun belleği okunmaz, oyuna tuş ya da makro gönderilmez; her kısayol tek bir iş yapar. Ekran okunmaz.</li>
+        <li>Okunan dosyalar (Client.txt’nin sonu, Build Planner dosyaları) ve yapılan her ağ isteği overlay’in “Okunanlar” sekmesinde görünür.</li>
+        <li>Hedeflerin, giydiğin eşyalar ve öneriler yalnızca senin bilgisayarında durur (<code>%APPDATA%\PoE2 Companion</code>); Ekipman sekmesinden silebilirsin.</li>
+        <li>Fiyatlar poe.ninja ve resmi trade sitesinden, yalnızca sen istediğinde (ya da eşya kısayolunda tek sorgu) alınır.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Sorun mu var?</h2>
+      <p>Hata ya da öneri için <a href="https://github.com/yemrealtanay/poe2companinon/issues">GitHub Issues</a>. Eşyayla ilgili bir hatada oyundan kopyaladığın metni (Ctrl+C) de ekle. Sürümünü overlay → Ayarlar → “Sürüm ve güncelleme”de görürsün.</p>
+    </section>
+  </main>
+
+  <footer>This product isn't affiliated with or endorsed by Grinding Gear Games in any way.</footer>
+
+  <script>
+    // Shows the newest version number; the download links work without it.
+    fetch('https://api.github.com/repos/yemrealtanay/poe2companinon/releases/latest', { headers: { Accept: 'application/vnd.github+json' } })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((r) => {
+        if (!r || !r.tag_name) return;
+        const el = document.getElementById('version');
+        const a = document.createElement('a');
+        a.href = r.html_url;
+        a.textContent = r.tag_name;
+        const date = r.published_at ? ` · ${new Date(r.published_at).toLocaleDateString('tr-TR')}` : '';
+        el.textContent = 'Son sürüm: ';
+        el.append(a, date + ' · ');
+        const notes = document.createElement('a');
+        notes.href = r.html_url;
+        notes.textContent = 'neler değişti?';
+        el.append(notes);
+      })
+      .catch(() => {});
+  </script>
+</body>
+</html>
