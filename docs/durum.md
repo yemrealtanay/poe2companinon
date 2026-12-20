@@ -2,7 +2,7 @@
 
 > **Bu dosya oturumlar arası hafızadır.** Her oturumun başında oku; anlamlı bir iş bitince (commit/push öncesi) güncelle. Kısa tut: ayrıntı kodda ve commit geçmişinde, burada yalnızca "neredeyiz, neden böyle, sırada ne var".
 >
-> Son güncelleme: 2026-12-20 (sürümleme + GitHub Releases + uygulama içi güncelleme + indirme sayfası yazıldı; ilk sürüm v0.2.0 etiketi kullanıcının onayını bekliyor)
+> Son güncelleme: 2026-12-20 (v0.2.0 GitHub Release olarak yayımlandı; indirme sayfası PR merge + Pages ayarını bekliyor)
 
 ## Neredeyiz
 
@@ -50,7 +50,7 @@
 
 ## Sırada
 
-0. **İlk sürüm:** kullanıcı onayladı (2026-12-20); `v0.2.0` etiketini GitHub arayüzünden oluşturacak (hedef: `claude/gracious-cori-2bnvap`). Sonra release iş akışının sonucunu ve sürüm sayfasındaki dosyaları kontrol et. Pages için PR merge + Pages kaynağı. Sonraki her sürümde CHANGELOG + `npm version` + etiket.
+0. ✅ **v0.2.0 yayımlandı** (2026-12-20, etiket `eca38ee`, Release iş akışı başarılı, 5 dosya + `latest.yml`). Ders: GitHub'da sürüm açarken **Target** varsayılan `main` kalırsa etiket main'e gider ve iş akışı çalışmaz; PR merge edilene kadar hedef çalışma branch'i olmalı. Sırada: PR merge + Pages kaynağı → indirme sayfası; arkadaşlar Setup'ı kurup güncellemeyi bir sonraki sürümde (0.2.1) deneyecek. Pages için PR merge + Pages kaynağı. Sonraki her sürümde CHANGELOG + `npm version` + etiket.
 1. **Kullanıcı testi (Windows):** ekipman kısayolu (Alt+Shift+D) karakter panelinde çalışıyor mu (oyun bu tuşu kullanıyor mu?), yüzük/silah slotları doğru mu, Claude Desktop yeni araçları görüyor mu ve sohbet başında hedef soruyor mu. Eklentinin yeniden kurulması gerekir (yeni `.mcpb`).
 2. **Client.txt tetikleyicileri + build danışmanı:** level atlayınca açık önerileri ve o seviyede değişen build slotlarını overlay'de hatırlat (`controller.onEvent` içindeki Faz 2 kancası). Yapay zekasız; Claude'a yalnızca kullanıcı isterse.
 3. Karakter adı log'da yalnızca level atlama/ölümde geçiyor. İlk kurulumda elle girilebiliyor; daha iyi bir kaynak bulunursa (ör. başka log satırı) ekle.
