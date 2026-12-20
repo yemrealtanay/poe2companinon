@@ -4,6 +4,15 @@ Sürüm numaraları [semver](https://semver.org/lang/tr/) kuralına uyar: `0.MIN
 
 ## [Yayınlanmadı]
 
+## [0.3.0] - 2026-12-20
+
+### Eklendi
+- **Seviye atlama hatırlatması**: karakter seviye atlayınca overlay'in üstünde bir kart açılır: o seviyede Build Planner planında yeni skill / support, planda biten gem'ler, pasif puan değişimi ve değişen ekipman slotları (giydiğin eşya ve hedef modlarının kaçına uyduğu dahil) ile açık önerilerin. **Tamam** ile kapanır; mini şeritte "Lv N: yeni" rozeti görünür. Plan o seviyede değişmiyorsa kart yalnızca açık önerilerini ve her 5 seviyede bir hatırlatır. Yapay zeka kullanmaz, yeni bir şey okumaz (zaten okunan Client.txt ve Build Planner). Ayarlar'dan kapatılır.
+- **Craft koçu (ilk sürüm)**: Eşya sekmesinde yeni "Craft koçu" bölümü. Eşyanın durumuna bakıp (normal / magic / rare / unique / bozulmuş / tanımlanmamış) sıradaki adımı söyler: boş ön ek / son ek yerleri (Ctrl+Alt+C ile), hedef build'de eksik ve fazla modlar, düşük gelen değerler, kilitli (fractured) modlar; her adım güvenli / rastgele / geri alınamaz diye işaretli. Currency'yi sen kullanırsın, ardından eşyayı tekrar kopyalarsın; plan yeni duruma göre yenilenir. Kural tabanlı, yapay zekasız; Claude Desktop'taki `son_esya` aracı da aynı planı döndürür, böylece Claude craft koçluğu yapabilir. Orb davranışı yamalarla değişebilir; gerçek eşyalarla denenip geri bildirimle iyileştirilecek.
+
+### İyileştirme
+- **Performans**: çok eşya kopyalarken ya da giyili eşyaları doldururken oluşan takılma azaltıldı. Fiyat sorguları artık en yeni eşya önce sıralanır (eskiden en eskisi önce gidiyordu, son kopyalanan en son fiyatlanıyordu); art arda kopyalanan eski eşyalar "Atlandı" olur, açınca ya da "Fiyata bak" ile fiyatlanır. Overlay güncellemeleri birleştirilir, gizliyken gönderilmez, değişmeyen arayüz yeniden çizilmez; profil dosyası art arda yazılmak yerine birleştirilir; giyili eşyaların metni her seferinde yeniden ayrıştırılmaz.
+
 ## [0.2.2] - 2026-12-20
 
 ### Eklendi

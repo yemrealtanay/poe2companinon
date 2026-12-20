@@ -34,6 +34,8 @@ export interface Settings {
   };
   /** Look up the price right after an item is captured (one poe.ninja or trade2 lookup per press). */
   autoPrice: boolean;
+  /** Show a reminder card when the character levels up (from the Client.txt and the Build Planner plan already read). */
+  levelReminders: boolean;
   /** Optional in-overlay companion review (Claude API, user's own key). Called only on explicit request. */
   ai: {
     model: AiModel;
@@ -84,6 +86,7 @@ export const DEFAULT_SETTINGS: Settings = {
   overlay: { hotkey: 'CommandOrControl+Shift+Space', itemHotkey: 'Alt+D', equipHotkey: 'Alt+Shift+D', clickThroughHotkey: 'CommandOrControl+Shift+X', clickThrough: false, opacity: 0.92, collapsed: false, width: 420, height: 720, zoom: 1 },
   networkContact: '',
   autoPrice: true,
+  levelReminders: true,
   ai: { model: 'claude-opus-5-5', effort: 'medium' },
   aiUsage: { month: '', usd: 0, calls: 0, inputTokens: 0, outputTokens: 0 },
   mcpBridge: true,
@@ -118,6 +121,7 @@ function merge(base: Settings, raw: unknown): Settings {
   if (typeof r.networkContact === 'string') s.networkContact = r.networkContact;
   if (typeof r.apiKeyEncrypted === 'string' && r.apiKeyEncrypted) s.apiKeyEncrypted = r.apiKeyEncrypted;
   if (typeof r.autoPrice === 'boolean') s.autoPrice = r.autoPrice;
+  if (typeof r.levelReminders === 'boolean') s.levelReminders = r.levelReminders;
   if (typeof r.mcpBridge === 'boolean') s.mcpBridge = r.mcpBridge;
   if (typeof r.updateCheck === 'boolean') s.updateCheck = r.updateCheck;
   const ai = r.ai as Partial<Settings['ai']> | undefined;

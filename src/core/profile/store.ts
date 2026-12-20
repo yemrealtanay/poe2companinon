@@ -7,8 +7,15 @@ import { emptyProfile, normalizeProfile, type PlayerProfile } from './profile';
  * remembers the last character seen (the log names the character only on
  * level-up and death, so the app may start without knowing it).
  */
+interface PendingWrite {
+  data: unknown;
+  waiters: { resolve: () => void; reject: (err: unknown) => void }[];
+}
+
 export class ProfileStore {
   private writes: Promise<void> = Promise.resolve();
+  /** Writes waiting their turn, per file: a newer save replaces the data of one that has not started. */
+  private pending = new Map<string, PendingWrite>();
 
   constructor(readonly dir: string) {}
 
@@ -31,11 +38,9 @@ export class ProfileStore {
     }
   }
 
-  /** Writes are queued so two quick saves never interleave. */
+  /** Writes are queued so two quick saves never interleave; saves of one file that pile up share one write. */
   save(profile: PlayerProfile): Promise<void> {
-    const run = this.writes.then(() => this.write(this.pathFor(profile.character), profile));
-    this.writes = run.catch(() => undefined);
-    return run;
+    return this.queueWrite(this.pathFor(profile.character), profile);
   }
 
   async remove(character: string): Promise<void> {
@@ -53,9 +58,29 @@ export class ProfileStore {
   }
 
   setLastCharacter(character: string): Promise<void> {
-    const run = this.writes.then(() => this.write(join(this.dir, 'index.json'), { lastCharacter: character }));
-    this.writes = run.catch(() => undefined);
-    return run;
+    return this.queueWrite(join(this.dir, 'index.json'), { lastCharacter: character });
+  }
+
+  private queueWrite(file: string, data: unknown): Promise<void> {
+    return new Promise<void>((resolve, reject) => {
+      const waiting = this.pending.get(file);
+      if (waiting) {
+        waiting.data = data;
+        waiting.waiters.push({ resolve, reject });
+        return;
+      }
+      const entry: PendingWrite = { data, waiters: [{ resolve, reject }] };
+      this.pending.set(file, entry);
+      this.writes = this.writes.then(async () => {
+        this.pending.delete(file);
+        try {
+          await this.write(file, entry.data);
+          for (const w of entry.waiters) w.resolve();
+        } catch (err) {
+          for (const w of entry.waiters) w.reject(err);
+        }
+      });
+    });
   }
 
   private async write(file: string, data: unknown): Promise<void> {

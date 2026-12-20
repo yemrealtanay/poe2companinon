@@ -57,7 +57,7 @@ export function createServer(bridge = new BridgeClient()): McpServer {
     {
       title: 'Son eşya',
       description:
-        'Oyuncunun en son kopyaladığı eşya (oyunda Ctrl+C, ardından uygulamanın eşya kısayolu): oyundan kopyalanan tam metin, kural tabanlı build uyumu, o slotta giyili eşyayla kural tabanlı kıyas (vsEquipped), oyuncunun hedefleri (player), varsa fiyat sonucu, karakter ve ilgili build slotları. id verilirse geçmişteki o eşya döner.',
+        'Oyuncunun en son kopyaladığı eşya (oyunda Ctrl+C, ardından uygulamanın eşya kısayolu): oyundan kopyalanan tam metin, kural tabanlı build uyumu, o slotta giyili eşyayla kural tabanlı kıyas (vsEquipped), oyuncunun hedefleri (player), varsa fiyat sonucu, kural tabanlı craft planı (craft: aşama, boş mod yerleri, hedefte eksik/fazla modlar, sıradaki adımlar; craft koçluğu için bunu temel al ve her adımdan sonra eşyanın tekrar kopyalanmasını iste), karakter ve ilgili build slotları. id verilirse geçmişteki o eşya döner.',
       inputSchema: { id: z.number().int().positive().optional().describe('esya_gecmisi’nden bir eşya id’si; boşsa en son eşya') },
       annotations: { readOnlyHint: true },
     },

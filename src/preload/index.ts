@@ -17,6 +17,7 @@ const api: CompanionApi = {
   hideOverlay: () => ipcRenderer.invoke(IPC.hideOverlay),
   setCollapsed: (on) => ipcRenderer.invoke(IPC.setCollapsed, on),
   resetOverlayPosition: () => ipcRenderer.invoke(IPC.resetOverlayPosition),
+  dismissLevelUp: () => ipcRenderer.invoke(IPC.dismissLevelUp),
   checkUpdate: () => ipcRenderer.invoke(IPC.checkUpdate),
   downloadUpdate: () => ipcRenderer.invoke(IPC.downloadUpdate),
   installUpdate: () => ipcRenderer.invoke(IPC.installUpdate),

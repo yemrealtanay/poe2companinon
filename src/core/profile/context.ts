@@ -11,6 +11,18 @@ import { FOCUS_TR, isProfileEmpty, type AdviceEntry, type PlayerProfile } from '
  * the in-overlay review.
  */
 
+const parseCache = new Map<string, ParsedItem | null>();
+
+/** `parseItemText` with a small memo: worn items are re-read on every snapshot. */
+export function parseCached(text: string): ParsedItem | null {
+  const hit = parseCache.get(text);
+  if (hit !== undefined) return hit;
+  const parsed = parseItemText(text);
+  if (parseCache.size >= 64) parseCache.delete(parseCache.keys().next().value as string);
+  parseCache.set(text, parsed);
+  return parsed;
+}
+
 /** Display order of equipment slots (Build Planner inventory ids). */
 export const EQUIPMENT_SLOTS = [
   'Weapon1', 'Offhand1', 'Weapon2', 'Offhand2', 'Helm1', 'BodyArmour1', 'Gloves1', 'Boots1',
@@ -94,7 +106,7 @@ export function equipmentContext(p: PlayerProfile, build?: Build, level?: number
     }
     const e = p.equipment[slot];
     if (e) {
-      const parsed = parseItemText(e.text);
+      const parsed = parseCached(e.text);
       c.equipped = { savedAt: e.savedAt, text: e.text };
       if (parsed?.name) c.equipped.name = parsed.name;
       if (parsed?.base) c.equipped.base = parsed.base;
@@ -116,7 +128,7 @@ export function compareWithProfile(item: ParsedItem, p: PlayerProfile | undefine
   for (const slot of slotsForItemClass(item.itemClass)) {
     const e = p.equipment[slot];
     if (!e) continue;
-    const worn = parseItemText(e.text);
+    const worn = parseCached(e.text);
     if (!worn) continue;
     // A weapon in an off-hand slot (or a shield in a weapon slot) is only compared with its own kind.
     if (worn.itemClass && item.itemClass && worn.itemClass !== item.itemClass && slotsForItemClass(worn.itemClass).join() !== slotsForItemClass(item.itemClass).join()) continue;

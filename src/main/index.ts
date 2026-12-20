@@ -110,6 +110,7 @@ function createOverlay(): BrowserWindow {
     applyOverlaySettings(win);
     win.showInactive();
   });
+  win.on('show', sendSnapshot);
   win.on('closed', () => {
     overlay = null;
   });
@@ -285,16 +286,37 @@ function createTray(): void {
 }
 
 let lastUpdateStatus = '';
+let broadcastTimer: NodeJS.Timeout | null = null;
+let lastSent = '';
+
+/** Send the current state to the overlay: coalesced (bursts become one send), skipped while hidden, skipped when unchanged. */
+function sendSnapshot(): void {
+  if (!overlay || overlay.isDestroyed() || !overlay.isVisible()) return;
+  const snapshot = controller.snapshot();
+  const json = JSON.stringify(snapshot);
+  if (json === lastSent) return;
+  lastSent = json;
+  overlay.webContents.send(IPC.snapshot, snapshot);
+}
+
 function broadcast(): void {
   if (controller.update.status !== lastUpdateStatus) {
     lastUpdateStatus = controller.update.status;
     refreshTrayMenu();
   }
-  if (overlay && !overlay.isDestroyed()) overlay.webContents.send(IPC.snapshot, controller.snapshot());
+  if (broadcastTimer) return;
+  broadcastTimer = setTimeout(() => {
+    broadcastTimer = null;
+    sendSnapshot();
+  }, 50);
 }
 
 function registerIpc(): void {
-  ipcMain.handle(IPC.getSnapshot, () => controller.snapshot());
+  ipcMain.handle(IPC.getSnapshot, () => {
+    const snapshot = controller.snapshot();
+    lastSent = JSON.stringify(snapshot);
+    return snapshot;
+  });
   ipcMain.handle(IPC.updateSettings, async (_e, patch: SettingsPatchView) => {
     await controller.updateSettings(sanitizePatch(patch));
     registerHotkeys();
@@ -339,6 +361,7 @@ function registerIpc(): void {
   ipcMain.handle(IPC.installUpdate, () => updater.install());
   ipcMain.handle(IPC.refreshMarket, () => controller.refreshMarket());
   const itemId = (id: unknown): number | undefined => (typeof id === 'number' && Number.isInteger(id) ? id : undefined);
+  ipcMain.handle(IPC.dismissLevelUp, () => controller.dismissLevelUp());
   ipcMain.handle(IPC.selectItem, (_e, id: unknown) => {
     const n = itemId(id);
     if (n !== undefined) controller.selectItem(n);
@@ -426,6 +449,7 @@ function sanitizePatch(p: SettingsPatchView): SettingsPatchView {
     out.overlay = o;
   }
   if (typeof p.autoPrice === 'boolean') out.autoPrice = p.autoPrice;
+  if (typeof p.levelReminders === 'boolean') out.levelReminders = p.levelReminders;
   if (typeof p.mcpBridge === 'boolean') out.mcpBridge = p.mcpBridge;
   if (typeof p.updateCheck === 'boolean') out.updateCheck = p.updateCheck;
   if (p.ai && typeof p.ai === 'object') {

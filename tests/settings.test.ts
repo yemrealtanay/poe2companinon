@@ -71,6 +71,10 @@ describe('SettingsStore (Faz 1 fields)', () => {
     const loaded = await s.load();
     expect(loaded.ai).toEqual(DEFAULT_SETTINGS.ai);
     expect(loaded.autoPrice).toBe(true);
+    expect(loaded.levelReminders).toBe(true);
+    await s.update({ levelReminders: false });
+    expect(s.get().levelReminders).toBe(false);
+    await s.update({ levelReminders: true });
     await s.update({ ai: { model: 'claude-haiku-5-5' }, overlay: { itemHotkey: 'Alt+F' } });
     expect(s.get().ai).toEqual({ model: 'claude-haiku-5-5', effort: 'medium' });
     expect(s.get().overlay.itemHotkey).toBe('Alt+F');

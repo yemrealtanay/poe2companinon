@@ -3,8 +3,9 @@ import { basename, dirname, join } from 'node:path';
 import { NO_KEY_HINT, type ItemReview } from '../core/ai/advisor';
 import { ClaudeReviewer, ReviewError } from '../core/ai/claude';
 import { buildContext, characterContext, reviewInput } from '../core/ai/context';
+import { craftPlan } from '../core/craft';
 import { BridgeHttpError, BridgeServer, type BridgeHandlers } from '../core/bridge';
-import { buildAtLevel, listBuildFiles, loadBuildFile, type Build } from '../core/buildplanner';
+import { buildAtLevel, levelUpChanges, listBuildFiles, loadBuildFile, type Build } from '../core/buildplanner';
 import {
   describeEvent,
   initialGameState,
@@ -30,6 +31,7 @@ import {
   HttpError,
   ItemPriceService,
   PoeNinjaClient,
+  PriceQueue,
   RateLimitedError,
   Trade2Client,
   Trade2SearchClient,
@@ -48,6 +50,7 @@ import {
   FOCUS_VALUES,
   profileContext,
   ProfileStore,
+  parseCached,
   removeAdvice,
   setAdviceStatus,
   unequip,
@@ -66,6 +69,7 @@ import type {
   ItemFitView,
   ItemHistoryEntry,
   ItemView,
+  LevelUpView,
   MarketView,
   ProfileView,
   ReadsInfo,
@@ -110,6 +114,10 @@ export class AppController extends EventEmitter<ControllerEvents> {
   private http: HttpClient;
   private priceService!: ItemPriceService;
   private items: CapturedItem[] = [];
+  private priceQueue = new PriceQueue();
+  /** Level-up card, session only: kept until dismissed; later level-ups extend it. */
+  private levelUp: { from: number; to: number } | undefined;
+  private lastAdviceReminderLevel = 0;
   private selectedItemId: number | undefined;
   private nextItemId = 1;
   private captureMessage: string | undefined;
@@ -314,9 +322,61 @@ export class AppController extends EventEmitter<ControllerEvents> {
     if (this.state.activeBuildPath && this.state.activeBuildPath !== prevBuild) {
       void this.loadActiveBuild(this.state.activeBuildPath);
     }
-    if (!backfill && this.state.level !== prevLevel) {
-      // Faz 2 hook: level-up triggers for the build advisor go here.
+    if (!backfill && prevLevel !== undefined && this.state.level !== undefined && this.state.level > prevLevel) {
+      this.noteLevelUp(prevLevel, this.state.level);
     }
+  }
+
+  /** Open the level-up card when the plan changes at the new level, or open advice is due a reminder (every 5 levels). */
+  private noteLevelUp(from: number, to: number): void {
+    if (!this.settings.get().levelReminders) return;
+    if (this.levelUp) {
+      this.levelUp.to = to;
+      return;
+    }
+    const changes = this.build ? levelUpChanges(this.build, from, to) : undefined;
+    const open = this.profile?.advice.some((a) => a.status === 'open') ?? false;
+    const adviceDue = open && to - this.lastAdviceReminderLevel >= 5;
+    if (!changes || changes.empty) {
+      if (!adviceDue) return;
+    }
+    if (adviceDue) this.lastAdviceReminderLevel = to;
+    this.levelUp = { from, to };
+  }
+
+  dismissLevelUp(): void {
+    if (!this.levelUp) return;
+    this.levelUp = undefined;
+    this.emit('changed');
+  }
+
+  private levelUpView(): LevelUpView | undefined {
+    const lu = this.levelUp;
+    if (!lu) return undefined;
+    const changes = this.build ? levelUpChanges(this.build, lu.from, lu.to) : undefined;
+    const ctx = this.profile && this.build ? equipmentContext(this.profile, this.build, lu.to) : [];
+    const slots = (changes?.slots ?? []).map((s) => {
+      const c = ctx.find((x) => x.slot === s.slot);
+      const row: LevelUpView['slots'][number] = { slot: s.slot, label: slotLabel(s.slot), target: s.target };
+      if (c?.equipped) {
+        row.worn = c.equipped.name ?? c.equipped.base ?? 'kayıtlı eşya';
+        if (c.targetMatch && c.targetMatch.total > 0) row.match = `${c.targetMatch.matched}/${c.targetMatch.total} mod`;
+      }
+      return row;
+    });
+    return {
+      from: lu.from,
+      to: lu.to,
+      newSkills: changes?.newSkills ?? [],
+      endedSkills: changes?.endedSkills ?? [],
+      newSupports: changes?.newSupports ?? [],
+      endedSupports: changes?.endedSupports ?? [],
+      passivesAdded: changes?.passivesAdded ?? 0,
+      passivesRemoved: changes?.passivesRemoved ?? 0,
+      slots,
+      advice: (this.profile?.advice ?? []).filter((a) => a.status === 'open').slice(0, 3).map((a) => a.text),
+      adviceOnly: !changes || changes.empty,
+    };
   }
 
   private emitTimer: NodeJS.Timeout | null = null;
@@ -522,7 +582,7 @@ export class AppController extends EventEmitter<ControllerEvents> {
     const p = this.profile;
     const e = p?.equipment[from];
     if (!p || !e || from === to) return;
-    const parsed = parseItemText(e.text);
+    const parsed = parseCached(e.text);
     if (!parsed || !slotsForItemClass(parsed.itemClass).includes(to)) return;
     const other = p.equipment[to];
     await this.mutateProfile('user', (cur) => {
@@ -582,7 +642,7 @@ export class AppController extends EventEmitter<ControllerEvents> {
     return equipmentContext(this.profile, this.build, this.state.level).map((c) => {
       const v: EquipmentSlotView = { slot: c.slot, label: c.label, missing: c.targetMatch?.missing ?? [], moveTo: [] };
       if (c.equipped) {
-        const kinds = slotsForItemClass(parseItemText(c.equipped.text)?.itemClass);
+        const kinds = slotsForItemClass(parseCached(c.equipped.text)?.itemClass);
         v.moveTo = kinds.filter((x) => x !== c.slot).map((x) => ({ slot: x, label: slotLabel(x) }));
         v.equipped = { name: c.equipped.name ?? c.equipped.base ?? '?', savedAt: c.equipped.savedAt };
         if (c.equipped.base && c.equipped.base !== v.equipped.name) v.equipped.base = c.equipped.base;
@@ -646,12 +706,17 @@ export class AppController extends EventEmitter<ControllerEvents> {
     };
     this.items = [entry, ...this.items].slice(0, MAX_ITEMS);
     this.selectedItemId = entry.id;
-    if (this.settings.get().autoPrice) void this.priceItem(entry.id);
+    if (this.settings.get().autoPrice) void this.priceItem(entry.id, true);
     return entry.id;
   }
 
   selectItem(id: number): void {
-    if (this.items.some((i) => i.id === id)) this.selectedItemId = id;
+    const entry = this.items.find((i) => i.id === id);
+    if (entry) {
+      this.selectedItemId = id;
+      // An item skipped because newer ones arrived is priced when the player opens it.
+      if (entry.price.status === 'idle' && this.settings.get().autoPrice) void this.priceItem(id, true);
+    }
     this.emit('changed');
   }
 
@@ -660,24 +725,42 @@ export class AppController extends EventEmitter<ControllerEvents> {
     return this.items.find((i) => i.id === id);
   }
 
-  /** One price lookup for an item (poe.ninja or one trade2 search + fetch). Concurrent calls share the request. */
-  priceItem(id: number): Promise<void> {
+  /**
+   * One price lookup for an item (poe.ninja or one trade2 search + fetch).
+   * Lookups run one at a time, newest first; an automatic one drops the older
+   * automatic ones still waiting. Concurrent calls for one item share the request.
+   */
+  priceItem(id: number, auto = false): Promise<void> {
     const entry = this.findItem(id);
     if (!entry) return Promise.resolve();
     if (entry.pricing) return entry.pricing;
     entry.price = { status: 'loading' };
+    if (auto) this.priceQueue.dropAuto(entry.id);
     this.emit('changed');
-    entry.pricing = (async () => {
-      try {
-        const result = await this.priceService.price(entry.parsed, this.settings.get().league);
-        entry.price = { status: 'done', result, at: new Date().toLocaleTimeString() };
-      } catch (err) {
-        entry.price = { status: 'error', error: priceErrorMessage(err), at: new Date().toLocaleTimeString() };
-      } finally {
-        entry.pricing = undefined;
-        this.emit('changed');
-      }
-    })();
+    entry.pricing = new Promise<void>((resolve) => {
+      this.priceQueue.add({
+        id: entry.id,
+        auto,
+        run: async () => {
+          try {
+            const result = await this.priceService.price(entry.parsed, this.settings.get().league);
+            entry.price = { status: 'done', result, at: new Date().toLocaleTimeString() };
+          } catch (err) {
+            entry.price = { status: 'error', error: priceErrorMessage(err), at: new Date().toLocaleTimeString() };
+          } finally {
+            entry.pricing = undefined;
+            resolve();
+            this.emit('changed');
+          }
+        },
+        cancel: () => {
+          entry.price = { status: 'idle' };
+          entry.pricing = undefined;
+          resolve();
+          this.emit('changed');
+        },
+      });
+    });
     return entry.pricing;
   }
 
@@ -791,7 +874,12 @@ export class AppController extends EventEmitter<ControllerEvents> {
       item: (id) => {
         const entry = this.findItem(id);
         if (!entry) return undefined;
-        return { id: entry.id, priceStatus: entry.price.status, ...this.reviewInputFor(entry) };
+        return {
+          id: entry.id,
+          priceStatus: entry.price.status,
+          craft: craftPlan(entry.parsed, evaluateFit(entry.parsed, this.build, this.state.level)),
+          ...this.reviewInputFor(entry),
+        };
       },
       price: async ({ id, text }) => {
         let target = id;
@@ -835,7 +923,7 @@ export class AppController extends EventEmitter<ControllerEvents> {
         const worn = this.profile?.equipment[slot];
         const o: ItemView['equipSlots'][number] = { slot, label: slotLabel(slot) };
         if (worn) {
-          const wp = parseItemText(worn.text);
+          const wp = parseCached(worn.text);
           o.occupied = wp?.name ?? wp?.base ?? '?';
           if (worn.text.trim() === p.raw.trim()) o.current = true;
         }
@@ -843,6 +931,7 @@ export class AppController extends EventEmitter<ControllerEvents> {
       }),
       price: structuredClone(entry.price) as ItemView['price'],
       review: { status: entry.review.status },
+      craft: craftPlan(p, fit),
     };
     if (p.base && p.base !== view.name) view.base = p.base;
     if (p.itemClass) view.itemClass = p.itemClass;
@@ -919,6 +1008,7 @@ export class AppController extends EventEmitter<ControllerEvents> {
         overlay: pub.overlay,
         networkContact: pub.networkContact,
         autoPrice: pub.autoPrice,
+        levelReminders: pub.levelReminders,
         ai: pub.ai,
         aiUsage: pub.aiUsage,
         mcpBridge: pub.mcpBridge,
@@ -956,6 +1046,8 @@ export class AppController extends EventEmitter<ControllerEvents> {
     const profile = this.profileView();
     if (profile) snap.profile = profile;
     if (this.equipMessage) snap.equipMessage = this.equipMessage;
+    const lv = this.levelUpView();
+    if (lv) snap.levelUp = lv;
     const selected = this.findItem(this.selectedItemId) ?? this.items[0];
     if (selected) snap.item = this.itemView(selected);
     if (this.captureMessage) snap.captureMessage = this.captureMessage;

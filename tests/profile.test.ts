@@ -191,3 +191,20 @@ describe('compare with the worn item', () => {
     expect(input.player).not.toHaveProperty('recentAdvice');
   });
 });
+
+describe('ProfileStore write coalescing', () => {
+  it('lets the last of several quick saves win and resolves every caller', async () => {
+    const { mkdtemp, readFile, readdir } = await import('node:fs/promises');
+    const { tmpdir } = await import('node:os');
+    const { join } = await import('node:path');
+    const store = new ProfileStore(await mkdtemp(join(tmpdir(), 'poe2-prof-')));
+    const base = emptyProfile('Exile', NOW);
+    const saves = [1, 2, 3, 4, 5].map((n) => store.save({ ...base, goals: [`g${n}`] }));
+    await Promise.all(saves);
+    const onDisk = JSON.parse(await readFile(store.pathFor('Exile'), 'utf8')) as { goals: string[] };
+    expect(onDisk.goals).toEqual(['g5']);
+    expect((await readdir(store.dir)).filter((f) => f.endsWith('.tmp'))).toEqual([]);
+    await store.save({ ...base, goals: ['later'] });
+    expect((await store.load('Exile')).goals).toEqual(['later']);
+  });
+});

@@ -109,12 +109,37 @@ function divText(d: number | undefined, exPerDiv: number | undefined): string {
   return `${fmt(d * exPerDiv)} ex <span class="muted">(${fmt(d)} div)</span>`;
 }
 
+const RISK: Record<string, [string, string]> = {
+  safe: ['good', 'güvenli'],
+  random: ['mid', 'rastgele'],
+  irreversible: ['bad', 'geri alınamaz'],
+};
+
+function renderCraft(item: ItemView): string {
+  const c = item.craft;
+  if (c.stage === 'unsupported') return '';
+  const steps = c.steps
+    .map((st, i) => `<li><b>${esc(st.action)}</b> ${badge(RISK[st.risk] ?? ['none', st.risk])}<div class="muted">${esc(st.why)}</div></li>`.replace('<li>', `<li value="${i + 1}">`))
+    .join('');
+  const parts: string[] = [`<div>${esc(c.headline)}</div>`];
+  if (c.affixes.known && c.stage !== 'normal' && c.stage !== 'unique') {
+    parts.push(`<div class="muted">Ön ek ${c.affixes.prefixes}/${c.affixes.max / 2}, son ek ${c.affixes.suffixes}/${c.affixes.max / 2}</div>`);
+  }
+  if (c.wanted && c.wanted.missing.length) parts.push(`<div class="muted">Hedefte eksik: ${esc(c.wanted.missing.slice(0, 4).join('; '))}</div>`);
+  if (steps) parts.push(`<ol class="craft">${steps}</ol>`);
+  const notes = c.notes.length ? details(`craft-notes-${item.id}`, 'Notlar', `<ul>${c.notes.map((n) => `<li class="muted">${esc(n)}</li>`).join('')}</ul>`) : '';
+  return `<section><h3>Craft koçu</h3>${parts.join('')}${notes}</section>`;
+}
+
 function renderPrice(item: ItemView, s: AppSnapshot): string {
   const p = item.price;
   const exPerDiv =
     (p.result?.kind === 'trade' ? p.result.exaltedPerDivine : undefined) ?? s.market.currencies.find((c) => c.id === 'divine')?.exalted;
   const button = `<button data-price="${item.id}">${p.status === 'idle' ? 'Fiyata bak' : 'Tekrar bak'}</button>`;
-  if (p.status === 'idle') return `<div class="row">${button}<span class="muted">Otomatik fiyat kapalı.</span></div>`;
+  if (p.status === 'idle') {
+    const why = s.settings.autoPrice ? 'Atlandı (daha yeni eşya geldi).' : 'Otomatik fiyat kapalı.';
+    return `<div class="row">${button}<span class="muted">${why}</span></div>`;
+  }
   if (p.status === 'loading') return '<div class="muted">Fiyata bakılıyor…</div>';
   if (p.status === 'error') return `<div class="error note">${esc(p.error)}</div><div class="row">${button}</div>`;
   const r = p.result as ItemPriceView;
@@ -301,6 +326,11 @@ function renderEquipment(s: AppSnapshot): string {
 
 /** One-line summary for mini mode: the last item's verdicts, or the character. */
 function renderMini(s: AppSnapshot): string {
+  const base = renderMiniBase(s);
+  return s.levelUp ? `${badge(['mid', `Lv ${s.levelUp.to}: yeni`])} ${base}` : base;
+}
+
+function renderMiniBase(s: AppSnapshot): string {
   const item = s.item;
   if (!item) {
     const st = s.state;
@@ -385,6 +415,7 @@ function renderItem(s: AppSnapshot): string {
     <section><h3>Build uyumu</h3>${fitBody}</section>
     ${renderVsEquipped(item, s)}
     <section><h3>Fiyat</h3>${renderPrice(item, s)}</section>
+    ${renderCraft(item)}
     <section><h3>Companion yorumu</h3>${renderReview(item, s)}</section>
     ${history}
     ${how}`;
@@ -501,6 +532,28 @@ function plainNotes(md: string): string {
 }
 
 /** Banner above every tab while a new version is available, downloading or ready. */
+function renderLevelUp(s: AppSnapshot): string {
+  const lv = s.levelUp;
+  if (!lv) return '';
+  const lines: string[] = [];
+  for (const k of lv.newSkills) lines.push(`<li>Yeni skill: <b>${esc(k.name)}</b>${k.supports.length ? ` <span class="muted">· ${esc(k.supports.join(', '))}</span>` : ''}</li>`);
+  for (const x of lv.newSupports) lines.push(`<li>${esc(x.skill)} için yeni support: <b>${esc(x.support)}</b></li>`);
+  for (const k of lv.endedSkills) lines.push(`<li class="muted">Planda artık yok: ${esc(k)}</li>`);
+  for (const x of lv.endedSupports) lines.push(`<li class="muted">${esc(x.skill)}: ${esc(x.support)} planda artık yok</li>`);
+  if (lv.passivesAdded || lv.passivesRemoved) {
+    lines.push(`<li>Pasif ağacı: ${lv.passivesAdded ? `+${lv.passivesAdded} puan` : ''}${lv.passivesAdded && lv.passivesRemoved ? ', ' : ''}${lv.passivesRemoved ? `${lv.passivesRemoved} puan planda değişiyor` : ''} <span class="muted">(Build Planner’da bak)</span></li>`);
+  }
+  for (const x of lv.slots) {
+    const worn = x.worn ? ` <span class="muted">· giydiğin: ${esc(x.worn)}${x.match ? ` (${esc(x.match)})` : ''}</span>` : '';
+    lines.push(`<li>${esc(x.label)}: hedef <b>${esc(x.target)}</b>${worn}</li>`);
+  }
+  const advice = lv.advice.length ? `<div class="note"><b>Açık önerilerin:</b></div><ul>${lv.advice.map((a) => `<li>${esc(a)}</li>`).join('')}</ul>` : '';
+  const plan = lines.length ? `<ul>${lines.join('')}</ul>` : '';
+  const title = lv.adviceOnly ? 'Planda bu seviyede değişiklik yok' : 'Planında değişenler';
+  return `<section class="levelup"><div><b>Seviye ${esc(lv.from)} → ${esc(lv.to)}</b> <span class="muted">· ${esc(title)}</span></div>${plan}${advice}
+    <div class="row"><button data-levelup-dismiss class="primary">Tamam</button></div></section>`;
+}
+
 function renderUpdateBanner(u: UpdateView): string {
   const v = esc(u.latest ?? '');
   if (u.status === 'available') {
@@ -569,6 +622,7 @@ function renderSettings(s: AppSnapshot): string {
       <label for="in-cthotkey">Tıklama geçirgenliği aç/kapat (⇄) ${s.clickThroughHotkeyRegistered ? '' : '<span class="error">(kayıt edilemedi)</span>'}</label>
       <input type="text" id="in-cthotkey" value="${esc(st.overlay.clickThroughHotkey)}" />
       <label class="check"><input type="checkbox" id="in-autoprice" ${st.autoPrice ? 'checked' : ''} /> Eşya yakalanınca fiyatına otomatik bak (tek sorgu)</label>
+      <label class="check"><input type="checkbox" id="in-levelreminders" ${st.levelReminders ? 'checked' : ''} /> Seviye atlayınca planımdaki değişiklikleri hatırlat (Client.txt + Build Planner, yapay zekasız)</label>
       <label for="in-opacity">Opaklık (${Math.round(st.overlay.opacity * 100)}%)</label>
       <input type="range" id="in-opacity" min="0.3" max="1" step="0.05" value="${st.overlay.opacity}" />
       <label for="in-contact">User-Agent iletişim bilgisi (isteğe bağlı, boş bırakılabilir)</label>
@@ -638,6 +692,20 @@ function renderSettings(s: AppSnapshot): string {
     </section>`;
 }
 
+let renderQueued = false;
+/** Coalesce bursts of snapshots into one paint. */
+function scheduleRender(): void {
+  if (renderQueued) return;
+  renderQueued = true;
+  requestAnimationFrame(() => {
+    renderQueued = false;
+    render();
+  });
+}
+
+let lastMini = '';
+let lastContent = '';
+
 function render(): void {
   if (!snap) return;
   const short = (k: string) => k.replace(/CommandOrControl|CmdOrCtrl/g, 'Ctrl');
@@ -655,7 +723,11 @@ function render(): void {
   const cb = document.getElementById('btn-collapse')!;
   cb.textContent = collapsed ? '▴' : '▾';
   cb.title = collapsed ? 'Büyüt' : 'Küçült (mini mod)';
-  document.getElementById('mini')!.innerHTML = renderMini(snap);
+  const mini = renderMini(snap);
+  if (mini !== lastMini) {
+    lastMini = mini;
+    document.getElementById('mini')!.innerHTML = mini;
+  }
   if (collapsed) return;
   const scroll = content.scrollTop;
   const html =
@@ -670,7 +742,10 @@ function render(): void {
           : tab === 'market'
             ? renderMarket(snap)
             : renderSettings(snap);
-  content.innerHTML = renderUpdateBanner(snap.update) + html;
+  const full = renderUpdateBanner(snap.update) + renderLevelUp(snap) + html;
+  if (full === lastContent) return;
+  lastContent = full;
+  content.innerHTML = full;
   content.scrollTop = scroll;
   wire();
 }
@@ -774,6 +849,7 @@ function wire(): void {
       render();
     });
   }
+  content.querySelector('[data-levelup-dismiss]')?.addEventListener('click', () => void api.dismissLevelUp());
   content.querySelectorAll<HTMLButtonElement>('[data-update]').forEach((b) =>
     b.addEventListener('click', () => {
       b.disabled = true;
@@ -826,6 +902,7 @@ function wire(): void {
       league: val('in-league'),
       networkContact: val('in-contact'),
       autoPrice: checked('in-autoprice'),
+      levelReminders: checked('in-levelreminders'),
       mcpBridge: checked('in-bridge'),
       overlay: {
         hotkey: val('in-hotkey'),
@@ -885,9 +962,9 @@ api.onSnapshot((s) => {
   // Do not wipe a form the user is typing into.
   const typing = document.activeElement instanceof HTMLInputElement || document.activeElement instanceof HTMLTextAreaElement;
   if ((tab === 'settings' || tab === 'equipment') && typing && content.contains(document.activeElement)) return;
-  render();
+  scheduleRender();
 });
 void api.getSnapshot().then((s) => {
   snap = s;
-  render();
+  scheduleRender();
 });

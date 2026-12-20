@@ -34,6 +34,7 @@ export const IPC = {
   downloadUpdate: 'update:download',
   installUpdate: 'update:install',
   resetOverlayPosition: 'overlay:reset-position',
+  dismissLevelUp: 'levelup:dismiss',
 } as const;
 
 export interface ActivityItem {
@@ -146,6 +147,7 @@ export interface PublicSettingsView {
   };
   networkContact: string;
   autoPrice: boolean;
+  levelReminders: boolean;
   ai: { model: AiModelId; effort: AiEffortId };
   aiUsage: { month: string; usd: number; calls: number; inputTokens: number; outputTokens: number };
   mcpBridge: boolean;
@@ -298,6 +300,41 @@ export interface ItemView {
   equipSlots: { slot: string; label: string; occupied?: string; current?: boolean }[];
   price: TaskState<ItemPriceView>;
   review: TaskState<ItemReviewView>;
+  /** Rule-based next crafting steps for this item (no AI). */
+  craft: CraftPlan;
+}
+
+/** Craft coach (rule-based; see src/core/craft). */
+export type CraftStage = 'unsupported' | 'unidentified' | 'corrupted' | 'unique' | 'normal' | 'magic' | 'rare';
+
+export type StepRisk = 'safe' | 'random' | 'irreversible';
+
+export interface CraftStep {
+  /** What to do, e.g. "Exalted Orb kullan". */
+  action: string;
+  why: string;
+  risk: StepRisk;
+}
+
+export interface CraftRoll {
+  text: string;
+  /** 0..100, how high in its range the value rolled. */
+  percent: number;
+}
+
+export interface CraftPlan {
+  stage: CraftStage;
+  headline: string;
+  /** Prefix/suffix counts need an advanced copy (Ctrl+Alt+C); `known` is false without it. */
+  affixes: { known: boolean; prefixes: number; suffixes: number; total: number; max: number; openPrefix?: number; openSuffix?: number };
+  /** Build-target mods the item has / lacks / has that the target does not ask for. Absent without a build target for this item. */
+  wanted?: { have: string[]; missing: string[]; offTarget: string[] };
+  /** Fractured mods stay when mods are removed. */
+  locked: string[];
+  /** Mods that rolled below half of their range (advanced copy only). */
+  weakRolls: CraftRoll[];
+  steps: CraftStep[];
+  notes: string[];
 }
 
 export interface ItemHistoryEntry {
@@ -328,6 +365,24 @@ export interface UpdateView {
   checkedAt?: string;
 }
 
+/** Reminder card after a level-up: what the build plan changes and which advice is still open. No AI involved. */
+export interface LevelUpView {
+  from: number;
+  to: number;
+  newSkills: { name: string; supports: string[] }[];
+  endedSkills: string[];
+  newSupports: { skill: string; support: string }[];
+  endedSupports: { skill: string; support: string }[];
+  passivesAdded: number;
+  passivesRemoved: number;
+  /** Slots whose planned item changes, with what is worn now (when saved). */
+  slots: { slot: string; label: string; target: string; worn?: string; match?: string }[];
+  /** Open advice texts (at most three). */
+  advice: string[];
+  /** The plan has nothing new at these levels; the card only repeats open advice. */
+  adviceOnly: boolean;
+}
+
 export interface AppSnapshot {
   version: string;
   hotkeyRegistered: boolean;
@@ -354,6 +409,8 @@ export interface AppSnapshot {
   /** Last equipment-hotkey problem or confirmation. */
   equipMessage?: string;
   update: UpdateView;
+  /** Set after a level-up until the player dismisses it. */
+  levelUp?: LevelUpView;
 }
 
 export interface SettingsPatchView {
@@ -362,6 +419,7 @@ export interface SettingsPatchView {
   league?: string;
   networkContact?: string;
   autoPrice?: boolean;
+  levelReminders?: boolean;
   mcpBridge?: boolean;
   updateCheck?: boolean;
   ai?: Partial<PublicSettingsView['ai']>;
@@ -387,6 +445,7 @@ export interface CompanionApi {
   hideOverlay(): Promise<void>;
   /** Mini mode on/off: only the title bar and a one-line summary. */
   setCollapsed(on: boolean): Promise<void>;
+  dismissLevelUp(): Promise<void>;
   /** Forget the dragged position and go back to the top right corner. */
   resetOverlayPosition(): Promise<void>;
   checkUpdate(): Promise<void>;

@@ -2,7 +2,7 @@
 
 Path of Exile 2 için yapay zeka destekli overlay asistanı: karakterini ve build'ini tanır, eşyalarını değerlendirir, craft'ta yol gösterir.
 
-> **Durum: Faz 2 başladı** — eşya yakalama, build uyumu, fiyat, Claude Desktop eklentisi, isteğe bağlı uygulama içi yorum; giyili ekipman, oyuncu hedefleri ve öneri takibi. Bulgular: [docs/faz0-bulgular.md](docs/faz0-bulgular.md)
+> **Durum: Faz 2 sürüyor, Faz 3 başladı** — eşya yakalama, build uyumu, fiyat, Claude Desktop eklentisi, isteğe bağlı uygulama içi yorum; giyili ekipman, oyuncu hedefleri ve öneri takibi; seviye atlama hatırlatması; craft koçu (ilk sürüm). Bulgular: [docs/faz0-bulgular.md](docs/faz0-bulgular.md)
 
 This product isn't affiliated with or endorsed by Grinding Gear Games in any way.
 
@@ -41,6 +41,8 @@ Her push'ta CI da exe üretir: Repo'da **Actions** → **CI** → yeşil (✓) �
   - **Companion yorumu**: yalnızca düğmeye bastığında (aşağıya bak).
 - **Ekipman**: karakter panelinde (**C**) her eşyanın üstünde **Ctrl+C**, sonra **Alt+Shift+D** → eşya giyili olarak kaydedilir (fiyat sorgusu yapılmaz). Slot slot "giyili vs hedef build" tablosu; yüzük/silah setinde yanlış slota düştüyse "taşı…". Aynı sekmede:
   - **Öneriler**: Claude'un (ya da senin) kaydettiği öneriler; "Yaptım" / "İstemiyorum" ile kapatılır, sonraki sohbetlerde Claude bunları bilir.
+  - **Seviye atlama hatırlatması**: seviye atlayınca o seviyede planında değişenleri (yeni skill/support, ekipman slotları) ve açık önerilerini bir kartta gösterir. Yapay zekasız; yeni bir şey okumaz. Ayarlar'dan kapatılır.
+  - **Craft koçu** (Eşya sekmesi): eşyanın durumuna göre sıradaki craft adımını (Exalted / Annulment / Chaos / Divine / bırak) risk etiketiyle söyler. Boş ön ek / son ek yerleri için eşyayı Ctrl+Alt+C ile kopyala. Kural tabanlı; adımları sen uygularsın, eşyayı tekrar kopyalayınca plan yenilenir.
   - **Hedeflerin**: hedefler, odak (level / map / boss / ekonomi), bütçe, oyun tarzı, notlar. Claude Desktop her sohbette okur; boşsa önce sana sorar ve cevabını buraya yazar.
   - Profil karakter başına `%APPDATA%\PoE2 Companion\profiles\<karakter>.json` dosyasında durur; "Bu karakterin profilini sil" ile silinir.
 - **Companion yorumu — iki yol:**

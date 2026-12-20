@@ -2,7 +2,7 @@
 
 > **Bu dosya oturumlar arası hafızadır.** Her oturumun başında oku; anlamlı bir iş bitince (commit/push öncesi) güncelle. Kısa tut: ayrıntı kodda ve commit geçmişinde, burada yalnızca "neredeyiz, neden böyle, sırada ne var".
 >
-> Son güncelleme: 2026-12-20 (v0.2.0 yayımlandı; 0.2.1 hazır: tek tıkla güncelleme + portable kendini günceller + yeni indirme sayfası; etiket kullanıcıyı bekliyor)
+> Son güncelleme: 2026-12-20 (0.3.0: seviye atlama hatırlatması, craft koçu ilk sürüm, performans düzeltmesi)
 
 ## Neredeyiz
 
@@ -10,8 +10,9 @@
 |---|---|
 | Faz 0 — veri erişimi, iskelet, ayrıştırıcılar, market istemcileri, Windows CI | ✅ bitti |
 | Faz 1 — eşya yakalama, build uyumu, fiyat, Claude Desktop eklentisi, isteğe bağlı yorum | ✅ kod bitti, kullanıcı Windows'ta deniyor |
-| Faz 2 — giyili ekipman, oyuncu profili, öneri takibi, build danışmanı, Client.txt tetikleyicileri | 🚧 ekipman + profil + öneri takibi yazıldı; tetikleyiciler sırada |
-| Faz 3 — craft koçu · Faz 4 — loot filter, stash tarama | — |
+| Faz 2 — giyili ekipman, oyuncu profili, öneri takibi, build danışmanı, Client.txt tetikleyicileri | ✅ seviye atlama hatırlatması 0.3.0'da; build danışmanı yapay zekayı Claude Desktop'tan alır |
+| Faz 3 — craft koçu | 🚧 ilk sürüm (kural tabanlı) 0.3.0'da; gerçek eşyalarla denenip genişletilecek |
+| Faz 4 — loot filter, stash tarama | — |
 
 - Çalışma branch'i: `claude/gracious-cori-2bnvap`. PR yemrealtanay/poe2companinon#1 **2026-12-20'de main'e merge edildi**; branch main'e eşitlendi ve çalışma orada sürüyor. Yeni işler main'e ancak kullanıcı isterse açılan yeni bir PR'la gider (PR'ı kendiliğinden açma). Sürümler otomatik yayın sayesinde branch'ten de çıkar; indirme sayfası (`pages.yml`) yalnızca main'den yayımlanır.
 - CI her push'ta: ubuntu (lint, typecheck, test, `.mcpb` paketi) + windows (portable, setup). Artifact'lar: `PoE2-Companion-Portable`, `PoE2-Companion-Setup`, `PoE2-Companion-Claude-Desktop-Extension`.
@@ -51,10 +52,11 @@
 
 ## Sırada
 
-0. **0.2.1** otomatik yayınla çıktı (release.yml push'u tetikledi). Gerçek güncelleme akışı ilk kez burada denenir: 0.2.0 Setup → 0.2.1. Portable kendini güncellemeyi ancak 0.2.1 → 0.2.2'de gösterir.
-0. ✅ **v0.2.0 yayımlandı** (2026-12-20, etiket `eca38ee`, Release iş akışı başarılı, 5 dosya + `latest.yml`). Ders: GitHub'da sürüm açarken **Target** varsayılan `main` kalırsa etiket main'e gider ve iş akışı çalışmaz; PR merge edilene kadar hedef çalışma branch'i olmalı. Sırada: PR merge + Pages kaynağı → indirme sayfası; arkadaşlar Setup'ı kurup güncellemeyi bir sonraki sürümde (0.2.1) deneyecek. Pages için PR merge + Pages kaynağı. Sonraki her sürümde CHANGELOG + `npm version` + etiket.
+0. **0.3.0 yayınlandı** (2026-12-20, kullanıcı dışarıdayken "onay bekleme, geliştir ve yayına çık" dediği için tek sürümde): seviye atlama hatırlatması (`levelup.ts`, kart + mini rozet, `levelReminders` ayarı), craft koçu ilk sürüm (`src/core/craft/coach.ts`, Eşya sekmesi + `son_esya` içinde `craft`), performans (fiyat kuyruğu `core/market/queue.ts` en yeni önce; ana süreç yayını 50 ms birleştirir, gizliyken göndermez, aynıysa göndermez; arayüz aynı HTML'i yeniden çizmez; `ProfileStore` yazmaları birleştirir; `parseCached`). Linux'ta takılma hiç görülmediği için Windows'taki asıl nedeni doğrulayamadım: ölçüm 17 giyili eşya için 34 → 2 snapshot (336 → 20 KB). Kullanıcı Windows'ta yine takılma görürse sıradaki şüpheli şeffaf pencerenin yeniden çizimi (`setBackgroundThrottling` / donanım hızlandırma); gerçek profil ölçümü iste.
+0. **Sürüm sonrası:** kullanıcıya sor/ölç: (a) seviye kartı gerçek log'da çıkıyor mu, (b) craft koçu adımları gerçek eşyalarla mantıklı mı (orb davranışı bilgisi yama ile değişir; `coach.ts` başındaki not), (c) 0.2.0 → 0.2.1 → 0.2.2 → 0.3.0 uygulama içi güncelleme akışı Windows'ta çalıştı mı.
+0. **Craft koçu sonraki adımlar:** craft denemelerini oturumda say ("5 Exalted harcadın, bütçen X"), fiyata göre "craft'a değer mi" kararı (eşyanın piyasa değeri vs. tahmini maliyet), Essence/Omen/Desecrate yollarını gerçek eşyalarla doğrulayıp adımlara ekle, MCP'de ayrı `craft_plani` aracı gerekirse.
 1. **Kullanıcı testi (Windows):** ekipman kısayolu (Alt+Shift+D) karakter panelinde çalışıyor mu (oyun bu tuşu kullanıyor mu?), yüzük/silah slotları doğru mu, Claude Desktop yeni araçları görüyor mu ve sohbet başında hedef soruyor mu. Eklentinin yeniden kurulması gerekir (yeni `.mcpb`).
-2. **Client.txt tetikleyicileri + build danışmanı:** level atlayınca açık önerileri ve o seviyede değişen build slotlarını overlay'de hatırlat (`controller.onEvent` içindeki Faz 2 kancası). Yapay zekasız; Claude'a yalnızca kullanıcı isterse.
+2. ✅ Seviye atlama hatırlatması 0.3.0'da yapıldı. Sırada: ölüm sayısı / bölge tetikleyicileri gibi diğer log olayları (kullanıcı isterse).
 3. Karakter adı log'da yalnızca level atlama/ölümde geçiyor. İlk kurulumda elle girilebiliyor; daha iyi bir kaynak bulunursa (ör. başka log satırı) ekle.
 4. Gerçek pano örnekleri gelince ayrıştırıcıyı ve kıyası doğrula (şu an `fixtures/clipboard-items/synthetic-*`). İstenen: rare silah/zırh, yüzük/kolye, unique, magic, tanımlanmamış, corrupted (enhancement satırlı), currency, gem, waystone, rune/soul core, charm/flask; Ctrl+C ve Ctrl+Alt+C. Özellikle kullanıcının corrupted Corsair Coat'u.
 5. trade2 arama gövdesini gerçek yanıtla doğrula (bulut IP'si 403 alıyor; kullanıcının testine bağlı). Gerekirse `scripts/record-market.mjs` ile ev bağlantısından kayıt.
