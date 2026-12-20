@@ -85,13 +85,8 @@ Sürüm numarası [semver](https://semver.org/lang/tr/): `MAJOR.MINOR.PATCH` (0.
 
 1. `CHANGELOG.md`'de `[Yayınlanmadı]` altındakileri yeni bir `## [X.Y.Z] - YYYY-AA-GG` bölümüne taşı.
 2. `npm version X.Y.Z --no-git-tag-version`, commit, push.
-3. Etiketi oluştur: GitHub'da **Releases → Draft a new release** → **Choose a tag** kutusuna `vX.Y.Z` yazıp **Create new tag** → **Target**: sürümün branch'i → **Publish release** (başlık ve notu boş bırakabilirsin, iş akışı doldurur). Ya da git ile:
 
-```bash
-git tag vX.Y.Z && git push origin vX.Y.Z
-```
-
-`release.yml` etiketin `package.json` sürümüyle aynı olduğunu ve CHANGELOG'da bölümü olduğunu denetler, Windows'ta derler ve GitHub Release'i (Setup, Portable, `.mcpb`, `latest.yml`) CHANGELOG notlarıyla oluşturur. Etikette `-` varsa (ör. `-beta.1`) ön sürüm olarak işaretlenir; ön sürümler "latest" sayılmaz, uygulama da onları önermez.
+Hepsi bu: sürüm numarası değişen bir push gelince `release.yml` o sürümün yayımlanıp yayımlanmadığına bakar; yayımlanmamışsa Windows'ta derler, `vX.Y.Z` etiketini o commit'e koyar ve GitHub Release'i (Setup, Portable, `.mcpb`, `latest.yml`) CHANGELOG notlarıyla oluşturur. Sürüm değişmeyen push'lar bir şey yayımlamaz. CHANGELOG'da bölüm yoksa iş akışı hata verir. Sürümde `-` varsa (ör. `0.3.0-beta.1`) ön sürüm olur; ön sürümler "latest" sayılmaz, uygulama da onları önermez. Elle tetiklemek için: Actions → Release → **Run workflow**. Yayın dalları `main` ve (PR merge edilene kadar) çalışma branch'i.
 
 İndirme sayfası `site/` klasöründedir; `main`'e push'ta `pages.yml` yayımlar (bir kerelik: Settings → Pages → Source: **GitHub Actions**).
 
