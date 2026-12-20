@@ -4,6 +4,8 @@ Path of Exile 2 için yapay zeka destekli, oyunun üstünde overlay olarak çal�
 
 **Kullanıcıyla Türkçe konuş.** Kod, değişken adları ve commit mesajları İngilizce olabilir.
 
+**Oturum başında `docs/durum.md`'yi oku** (neredeyiz, kullanıcının kararları, sıradaki işler, ortam notları). Anlamlı bir iş bitince, push'tan önce onu güncelle; bağlam sohbet özetlerinde kaybolmasın diye tek kaynak orası.
+
 ## Vizyon
 Fiyat aracı ya da craft hesaplayıcı değil: oyuncunun karakterini, hedef build'ini ve eşyalarını bilen, kendiliğinden konuşan bir asistan.
 - "Bu eşya senin build'ine gider" / "bunu sat, ~3 Divine eder" uyarıları
