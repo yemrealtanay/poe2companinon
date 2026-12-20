@@ -1,0 +1,101 @@
+﻿2026/12/18 08:29:08 41363328 3ef23181 [INFO Client 14168] @From OtherPlayer: Hi, I would like to buy your Ako's Answer, Barrier Quarterstaff listed for 1 exalted in Conquerors of Wraeclast (stash tab "Pazar"; position: left 4, top 1)
+2026/12/18 08:40:48 42063031 3ef23181 [INFO Client 14168] @To OtherPlayer: This player is AFK.
+2026/12/18 08:41:05 42080890 3ef23181 [INFO Client 14168] @From OtherPlayer: Hi, I would like to buy your Ako's Answer, Barrier Quarterstaff listed for 1 exalted in Conquerors of Wraeclast (stash tab "Pazar"; position: left 4, top 1)
+2026/12/18 08:41:05 42080890 3ef23181 [INFO Client 14168] @To OtherPlayer: This player is AFK.
+2026/12/18 08:43:38 42233093 3ef23181 [INFO Client 14168] @From OtherPlayer: u there ?
+2026/12/18 08:43:38 42233187 3ef23181 [INFO Client 14168] @To OtherPlayer: This player is AFK.
+2026/12/18 08:56:19 42994890 3ef23181 [INFO Client 14168] @From OtherPlayer: Hi, I would like to buy your Ako's Answer, Barrier Quarterstaff listed for 1 exalted in Conquerors of Wraeclast (stash tab "Pazar"; position: left 4, top 1)
+2026/12/18 08:56:20 42995000 3ef23181 [INFO Client 14168] @To OtherPlayer: This player is AFK.
+2026/12/18 10:07:56 47290984 3ef23181 [INFO Client 14168] : AFK mode is now OFF.
+2026/12/19 00:42:54 7146687 3ef23181 [INFO Client 15244] @From OtherPlayer: Hi, I would like to buy your Lifesprig, Attuned Wand listed for 1 exalted in Conquerors of Wraeclast (stash tab "Pazar"; position: left 1, top 5)
+2026/12/19 00:44:06 7218531 3ef23181 [INFO Client 15244] : Trade cancelled.
+2026/12/19 00:44:25 7237093 3ef23181 [INFO Client 15244] : Trade cancelled.
+2026/12/19 00:45:37 7308984 3ef23181 [INFO Client 15244] @To OtherPlayer: Thank you! Have a nice day and good luck!
+2026/12/19 05:18:15 23667125 3ef23181 [INFO Client 15244] : Aiculiccius (Witchhunter) is now level 80
+2026/12/19 05:57:57 26049687 3ef23181 [INFO Client 15244] @From OtherPlayer: Hi, I would like to buy your Sorrow Clasp, Pearlescent Amulet listed for 1 exalted in Conquerors of Wraeclast (stash tab "Pazar"; position: left 1, top 1)
+2026/12/19 05:59:05 26117437 3ef23181 [INFO Client 15244] @To OtherPlayer: Thank you! Have a nice day and good luck!
+2026/12/19 06:27:54 27846515 3ef23181 [INFO Client 15244] : Aiculiccius (Witchhunter) is now level 81
+2026/12/19 07:23:34 31185937 3ef23181 [INFO Client 15244] : OtherPlayer has joined the area.
+2026/12/19 07:25:25 31297921 3ef23181 [INFO Client 15244] : OtherPlayer has left the area.
+2026/12/19 12:24:23 2569000 3ef23181 [INFO Client 12560] : Aiculiccius (Witchhunter) is now level 82
+2026/12/19 12:54:37 4383437 3ef23181 [INFO Client 12560] : AFK mode is now ON. Autoreply "This player is AFK."
+2026/12/19 15:06:09 12275718 3ef23181 [INFO Client 12560] : AFK mode is now ON. Autoreply "This player is AFK."
+2026/12/19 15:15:53 12858937 3ef23181 [INFO Client 12560] : AFK mode is now OFF.
+2026/12/19 15:37:23 14149437 3ef23181 [INFO Client 12560] : Aiculiccius (Witchhunter) is now level 83
+2026/12/19 16:34:25 17571265 3ef23181 [INFO Client 12560] : OtherPlayer has joined the area.
+2026/12/19 16:36:06 17672812 3ef23181 [INFO Client 12560] : OtherPlayer has left the area.
+2026/12/19 16:37:06 17732140 3ef23181 [INFO Client 12560] : OtherPlayer has joined the area.
+2026/12/19 16:37:24 17750078 3ef23181 [INFO Client 12560] : OtherPlayer has left the area.
+2026/12/19 17:35:09 21215109 3ef23181 [INFO Client 14208] : Trade accepted.
+2026/12/19 18:01:33 22799062 3ef23181 [INFO Client 14208] : Trade accepted.
+2026/12/19 18:12:44 23470390 3ef23181 [INFO Client 14208] : Trade accepted.
+2026/12/19 18:18:33 23819671 3ef23181 [INFO Client 14208] : Aiculiccius (Witchhunter) is now level 84
+2026/12/19 18:26:33 24299296 3ef23181 [INFO Client 14208] : OtherPlayer has joined the area.
+2026/12/19 18:26:53 24319406 3ef23181 [INFO Client 14208] : OtherPlayer has left the area.
+2026/12/19 19:00:49 26355484 3ef23181 [INFO Client 14208] : AFK mode is now ON. Autoreply "This player is AFK."
+2026/12/19 19:18:19 27405546 3ef23181 [INFO Client 14208] : AFK mode is now OFF.
+2026/12/19 19:29:15 28061500 3ef23181 [INFO Client 14208] : 5 Death Crystals remaining
+2026/12/19 19:29:29 28075640 3ef23181 [INFO Client 14208] : 4 Death Crystals remaining
+2026/12/19 19:29:36 28082015 3ef23181 [INFO Client 14208] : 3 Death Crystals remaining
+2026/12/19 19:29:42 28088750 3ef23181 [INFO Client 14208] : 2 Death Crystals remaining
+2026/12/19 19:29:47 28093796 3ef23181 [INFO Client 14208] : 1 Death Crystals remaining
+2026/12/19 19:29:55 28101828 3ef23181 [INFO Client 14208] : 0 Death Crystals remaining
+2026/12/19 20:11:55 30621500 3ef23181 [INFO Client 6400] : Trade accepted.
+2026/12/19 20:38:28 32214656 3ef23181 [INFO Client 6400] : OtherPlayer has joined the area.
+2026/12/19 20:38:39 32225750 3ef23181 [INFO Client 6400] : OtherPlayer has left the area.
+2026/12/20 01:17:37 48954187 3ef23181 [INFO Client 31060] : Aiculiccius (Witchhunter) is now level 85
+2026/12/20 01:30:11 49707921 3ef23181 [INFO Client 31060] : OtherPlayer has joined the area.
+2026/12/20 01:30:17 49714421 3ef23181 [INFO Client 31060] : OtherPlayer has left the area.
+2026/12/20 01:50:21 50918406 3ef23181 [INFO Client 31060] : 7 Items identified
+2026/12/20 01:55:17 51214593 3ef23181 [INFO Client 31060] : Trade cancelled.
+2026/12/20 02:06:54 51911218 3ef23181 [INFO Client 31060] : Aiculiccius has been slain.
+2026/12/20 02:10:24 52121359 3ef23181 [INFO Client 31060] : Aiculiccius has been slain.
+2026/12/20 02:10:53 52150046 3ef23181 [INFO Client 31060] : 3 Items identified
+2026/12/20 02:11:03 52160015 3ef23181 [INFO Client 31060] : Trade accepted.
+2026/12/20 11:19:53 961250 3ef23181 [INFO Client 4344] : 2 Items identified
+2026/12/20 11:21:39 1067078 3ef23181 [INFO Client 4344] : Aiculiccius has been slain.
+2026/12/20 11:42:20 189953 19801445 [DEBUG Client 11616] [BuildPlanner] Successfully loaded build 'file:C:/Users/USER/OneDrive/Belgeler/My Games/Path of Exile 2/BuildPlanner/9sky_pob-mxtghzum_01.build'
+2026/12/20 11:42:20 189953 19801445 [DEBUG Client 11616] [BuildPlanner] Successfully loaded build 'file:C:/Users/USER/OneDrive/Belgeler/My Games/Path of Exile 2/BuildPlanner/9sky_pob-mxtghzum_02.build'
+2026/12/20 11:42:20 189953 19801445 [DEBUG Client 11616] [BuildPlanner] Successfully loaded build 'file:C:/Users/USER/OneDrive/Belgeler/My Games/Path of Exile 2/BuildPlanner/9sky_pob-mxtghzum_03.build'
+2026/12/20 11:42:20 189953 19801445 [DEBUG Client 11616] [BuildPlanner] Successfully loaded build 'file:C:/Users/USER/OneDrive/Belgeler/My Games/Path of Exile 2/BuildPlanner/9sky_pob-mxtghzum_04.build'
+2026/12/20 11:42:20 189953 19801445 [DEBUG Client 11616] [BuildPlanner] Successfully loaded build 'file:C:/Users/USER/OneDrive/Belgeler/My Games/Path of Exile 2/BuildPlanner/9sky_pob-mxtghzum_05.build'
+2026/12/20 11:42:20 189953 19801445 [DEBUG Client 11616] [BuildPlanner] Successfully loaded build 'file:C:/Users/USER/OneDrive/Belgeler/My Games/Path of Exile 2/BuildPlanner/9sky_pob-mxtghzum_06.build'
+2026/12/20 11:49:25 615453 3ef23181 [INFO Client 11616] : 10 Items identified
+2026/12/20 11:53:05 835000 3ef23181 [INFO Client 11616] : Trade cancelled.
+2026/12/20 11:54:05 895937 3ef23181 [INFO Client 11616] : Trade accepted.
+2026/12/20 11:55:52 1002546 3ef23181 [INFO Client 11616] : Trade cancelled.
+2026/12/20 12:03:26 1456515 3ef23181 [INFO Client 11616] : 2 Items identified
+2026/12/20 12:17:43 2313093 2caa05ff [DEBUG Client 11616] Generating level 65 area "IncursionHubEndgame" with seed 3855485708
+2026/12/20 12:17:43 2313625 669e95f1 [DEBUG Client 11616] Joined guild named Iceberg with 6 members 
+2026/12/20 12:17:44 2314234 4cba6a99 [INFO Client 11616] [LOADING SCREEN] (Vaal Ruins) Duration = 1.30461 seconds
+2026/12/20 12:17:46 2315953 2caa05ff [DEBUG Client 11616] Generating level 65 area "HideoutFelled" with seed 1
+2026/12/20 12:17:46 2316515 669e95f1 [DEBUG Client 11616] Joined guild named Iceberg with 6 members 
+2026/12/20 12:17:47 2317281 4cba6a99 [INFO Client 11616] [LOADING SCREEN] (Felled Hideout) Duration = 1.47889 seconds
+2026/12/20 12:27:27 2897515 2caa05ff [DEBUG Client 11616] Generating level 79 area "MapVaalCity" with seed 3196760343
+2026/12/20 12:27:28 2898625 669e95f1 [DEBUG Client 11616] Joined guild named Iceberg with 6 members 
+2026/12/20 12:27:30 2900000 4cba6a99 [INFO Client 11616] [LOADING SCREEN] (Vaal City) Duration = 2.63315 seconds
+2026/12/20 12:34:58 3348343 3ef23181 [INFO Client 11616] : Aiculiccius has been slain.
+2026/12/20 12:36:20 3430390 3ef23181 [INFO Client 11616] : Aiculiccius has been slain.
+2026/12/20 12:37:54 3524468 3ef23181 [INFO Client 11616] : Aiculiccius has been slain.
+2026/12/20 12:38:03 3533468 2caa05ff [DEBUG Client 11616] Generating level 65 area "HideoutFelled" with seed 1
+2026/12/20 12:38:04 3533984 669e95f1 [DEBUG Client 11616] Joined guild named Iceberg with 6 members 
+2026/12/20 12:38:04 3534875 4cba6a99 [INFO Client 11616] [LOADING SCREEN] (Felled Hideout) Duration = 1.63061 seconds
+2026/12/20 12:38:14 3544906 3ef23181 [INFO Client 11616] : 5 Items identified
+2026/12/20 12:40:19 3669687 775ae813 [INFO Client 11616] [SCENE] Set Source [Atlas]
+2026/12/20 12:40:23 3673343 775ae813 [INFO Client 11616] [SCENE] Set Source [Felled Hideout]
+2026/12/20 12:40:25 3675546 2caa05ff [DEBUG Client 11616] Generating level 78 area "MapVaalCity" with seed 4205305951
+2026/12/20 12:40:26 3676000 775ae813 [INFO Client 11616] [SCENE] Set Source [Vaal City]
+2026/12/20 12:40:26 3676156 669e95f1 [DEBUG Client 11616] Joined guild named Iceberg with 6 members 
+2026/12/20 12:40:27 3677156 4cba6a99 [INFO Client 11616] [LOADING SCREEN] (Vaal City) Duration = 1.76151 seconds
+2026/12/20 12:45:56 4006312 2caa05ff [DEBUG Client 11616] Generating level 65 area "HideoutFelled" with seed 1
+2026/12/20 12:45:56 4006343 775ae813 [INFO Client 11616] [SCENE] Set Source [Felled Hideout]
+2026/12/20 12:45:56 4006781 669e95f1 [DEBUG Client 11616] Joined guild named Iceberg with 6 members 
+2026/12/20 12:45:57 4007656 4cba6a99 [INFO Client 11616] [LOADING SCREEN] (Felled Hideout) Duration = 1.51746 seconds
+2026/12/20 12:46:27 4037171 775ae813 [INFO Client 11616] [SCENE] Set Source [Atlas]
+2026/12/20 12:51:05 4315546 775ae813 [INFO Client 11616] [SCENE] Set Source [Felled Hideout]
+2026/12/20 12:51:51 4361796 52885197 [INFO Client 11616] [WINDOW] Lost focus
+2026/12/20 12:54:51 4541921 528852dd [INFO Client 11616] [WINDOW] Gained focus
+2026/12/20 12:55:47 4597671 52885197 [INFO Client 11616] [WINDOW] Lost focus
+2026/12/20 12:55:51 4601000 528852dd [INFO Client 11616] [WINDOW] Gained focus
+2026/12/20 12:56:02 4612671 52885197 [INFO Client 11616] [WINDOW] Lost focus
+2026/12/20 13:08:50 5380921 528852dd [INFO Client 11616] [WINDOW] Gained focus

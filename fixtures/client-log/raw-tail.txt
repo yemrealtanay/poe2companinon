@@ -1,0 +1,298 @@
+﻿2026/12/20 12:16:54 2264203 78f6ffe5 [WARN Client 11616] Atlas input suspension DISABLED
+2026/12/20 12:16:55 2265750 3ef23181 [INFO Client 11616] : 1 Item identified
+2026/12/20 12:16:56 2266234 78f6ffe5 [WARN Client 11616] Atlas input suspension DISABLED
+2026/12/20 12:17:23 2293468 3ef23181 [INFO Client 11616] : No Room Cards to Reroll
+2026/12/20 12:17:39 2308953 2d913a95 [DEBUG Client 11616] Got Instance Details from login server
+2026/12/20 12:17:39 2308953 91c6ce0 [INFO Client 11616] Connecting to instance server at 0.0.0.0:0 
+2026/12/20 12:17:39 2309031 91c4ec5 [DEBUG Client 11616] Connect time to instance server was 62ms
+2026/12/20 12:17:39 2309109 2caa2338 [DEBUG Client 11616] Client-Safe Instance ID = 2722982739
+2026/12/20 12:17:39 2309109 2caa05ff [DEBUG Client 11616] Generating level 65 area "HideoutFelled" with seed 1
+2026/12/20 12:17:39 2309156 f0c29e1e [INFO Client 11616] Tile hash: 208683925
+2026/12/20 12:17:39 2309156 f0c29e36 [INFO Client 11616] Doodad hash: 0
+2026/12/20 12:17:39 2309171 775ae813 [INFO Client 11616] [SCENE] Set Source [(null)]
+2026/12/20 12:17:39 2309171 775ae813 [INFO Client 11616] [SCENE] Set Source [Felled Hideout]
+2026/12/20 12:17:39 2309625 669e95f1 [DEBUG Client 11616] Joined guild named Iceberg with 6 members 
+2026/12/20 12:17:39 2309703 1a6203e5 [DEBUG Client 11616] InstanceClientSetSelfPartyInvitationSecurityCode = 0
+2026/12/20 12:17:41 2311046 4cba6a99 [INFO Client 11616] [LOADING SCREEN] (Felled Hideout) Duration = 2.09482 seconds
+2026/12/20 12:17:42 2312937 2d913a95 [DEBUG Client 11616] Got Instance Details from login server
+2026/12/20 12:17:42 2312937 91c6ce0 [INFO Client 11616] Connecting to instance server at 0.0.0.0:0 
+2026/12/20 12:17:43 2313015 91c4ec5 [DEBUG Client 11616] Connect time to instance server was 63ms
+2026/12/20 12:17:43 2313093 2caa2338 [DEBUG Client 11616] Client-Safe Instance ID = 817415432
+2026/12/20 12:17:43 2313093 2caa05ff [DEBUG Client 11616] Generating level 65 area "IncursionHubEndgame" with seed 3855485708
+2026/12/20 12:17:43 2313109 f0c29e1e [INFO Client 11616] Tile hash: 483413947
+2026/12/20 12:17:43 2313109 f0c29e36 [INFO Client 11616] Doodad hash: 1404674873
+2026/12/20 12:17:43 2313109 775ae813 [INFO Client 11616] [SCENE] Set Source [(null)]
+2026/12/20 12:17:43 2313125 775ae813 [INFO Client 11616] [SCENE] Set Source [Vaal Ruins]
+2026/12/20 12:17:43 2313625 669e95f1 [DEBUG Client 11616] Joined guild named Iceberg with 6 members 
+2026/12/20 12:17:43 2313656 1a6203e5 [DEBUG Client 11616] InstanceClientSetSelfPartyInvitationSecurityCode = 0
+2026/12/20 12:17:43 2313718 78f6ffe5 [WARN Client 11616] Atlas input suspension DISABLED
+2026/12/20 12:17:44 2314234 4cba6a99 [INFO Client 11616] [LOADING SCREEN] (Vaal Ruins) Duration = 1.30461 seconds
+2026/12/20 12:17:45 2315796 2d913a95 [DEBUG Client 11616] Got Instance Details from login server
+2026/12/20 12:17:45 2315796 91c6ce0 [INFO Client 11616] Connecting to instance server at 0.0.0.0:0 
+2026/12/20 12:17:45 2315890 91c4ec5 [DEBUG Client 11616] Connect time to instance server was 79ms
+2026/12/20 12:17:46 2315953 2caa2338 [DEBUG Client 11616] Client-Safe Instance ID = 2722982739
+2026/12/20 12:17:46 2315953 2caa05ff [DEBUG Client 11616] Generating level 65 area "HideoutFelled" with seed 1
+2026/12/20 12:17:46 2315968 f0c29e1e [INFO Client 11616] Tile hash: 208683925
+2026/12/20 12:17:46 2315968 f0c29e36 [INFO Client 11616] Doodad hash: 0
+2026/12/20 12:17:46 2315984 775ae813 [INFO Client 11616] [SCENE] Set Source [(null)]
+2026/12/20 12:17:46 2315984 775ae813 [INFO Client 11616] [SCENE] Set Source [Felled Hideout]
+2026/12/20 12:17:46 2316515 669e95f1 [DEBUG Client 11616] Joined guild named Iceberg with 6 members 
+2026/12/20 12:17:46 2316546 1a6203e5 [DEBUG Client 11616] InstanceClientSetSelfPartyInvitationSecurityCode = 0
+2026/12/20 12:17:47 2317281 4cba6a99 [INFO Client 11616] [LOADING SCREEN] (Felled Hideout) Duration = 1.47889 seconds
+2026/12/20 12:17:50 2320468 775ae813 [INFO Client 11616] [SCENE] Set Source [Atlas]
+2026/12/20 12:26:18 2827984 78f6ffe5 [WARN Client 11616] Atlas input suspension DISABLED
+2026/12/20 12:26:18 2828015 775ae813 [INFO Client 11616] [SCENE] Set Source [(null)]
+2026/12/20 12:26:18 2828031 775ae813 [INFO Client 11616] [SCENE] Set Source [Felled Hideout]
+2026/12/20 12:26:18 2828156 d80b114f [INFO Client 11616] [EShopResource] Attempting to request shop data
+2026/12/20 12:26:18 2828187 d80b15a4 [DEBUG Client 11616] [EShopResource] Loaded cached shop data from disk
+2026/12/20 12:26:23 2833468 78f6ffe5 [WARN Client 11616] Atlas input suspension DISABLED
+2026/12/20 12:26:45 2855390 3ef23181 [INFO Client 11616] Ange: Good news for you!
+2026/12/20 12:26:50 2860843 78f6ffe5 [WARN Client 11616] Atlas input suspension DISABLED
+2026/12/20 12:26:54 2864312 78f6ffe5 [WARN Client 11616] Atlas input suspension DISABLED
+2026/12/20 12:26:58 2867953 78f6ffe5 [WARN Client 11616] Atlas input suspension DISABLED
+2026/12/20 12:27:00 2870468 78f6ffe5 [WARN Client 11616] Atlas input suspension DISABLED
+2026/12/20 12:27:15 2885781 78f6ffe5 [WARN Client 11616] Atlas input suspension DISABLED
+2026/12/20 12:27:20 2889953 78f6ffe5 [WARN Client 11616] Atlas input suspension DISABLED
+2026/12/20 12:27:27 2897359 2d913a95 [DEBUG Client 11616] Got Instance Details from login server
+2026/12/20 12:27:27 2897359 91c6ce0 [INFO Client 11616] Connecting to instance server at 0.0.0.0:0 
+2026/12/20 12:27:27 2897437 91c4ec5 [DEBUG Client 11616] Connect time to instance server was 78ms
+2026/12/20 12:27:27 2897515 2caa2338 [DEBUG Client 11616] Client-Safe Instance ID = 1153133179
+2026/12/20 12:27:27 2897515 2caa05ff [DEBUG Client 11616] Generating level 79 area "MapVaalCity" with seed 3196760343
+2026/12/20 12:27:28 2898406 f0c29e1e [INFO Client 11616] Tile hash: 2285551342
+2026/12/20 12:27:28 2898406 f0c29e36 [INFO Client 11616] Doodad hash: 3435922084
+2026/12/20 12:27:28 2898421 775ae813 [INFO Client 11616] [SCENE] Set Source [(null)]
+2026/12/20 12:27:28 2898421 775ae813 [INFO Client 11616] [SCENE] Set Source [Vaal City]
+2026/12/20 12:27:28 2898625 669e95f1 [DEBUG Client 11616] Joined guild named Iceberg with 6 members 
+2026/12/20 12:27:28 2898718 1a6203e5 [DEBUG Client 11616] InstanceClientSetSelfPartyInvitationSecurityCode = 0
+2026/12/20 12:27:30 2900000 4cba6a99 [INFO Client 11616] [LOADING SCREEN] (Vaal City) Duration = 2.63315 seconds
+2026/12/20 12:27:31 2901312 64a60fe6 [WARN Client 11616] Failed to create effect graph node (ID: 1428025895). Node type does not exist
+2026/12/20 12:27:31 2901312 35d98df9 [WARN Client 11616] Failed to create effect graph node "VertexFlipBookOffset" in graph "Metadata/Effects/Graphs/General/FlipbookOld.fxgraph"
+2026/12/20 12:27:38 2908546 977fb559 [WARN Client 11616] No NPC found for CharacterAudioEvents response: Squire_AggroGeneric_Random
+2026/12/20 12:27:41 2911203 52885197 [INFO Client 11616] [WINDOW] Lost focus
+2026/12/20 12:27:59 2929328 528852dd [INFO Client 11616] [WINDOW] Gained focus
+2026/12/20 12:28:04 2934687 529595ef [INFO Client 11616] [SOUND] Changing to device "Hoparlör (High Definition Audio Device)"
+2026/12/20 12:28:09 2939406 977fb559 [WARN Client 11616] No NPC found for CharacterAudioEvents response: Squire_SkillResponse_Random
+2026/12/20 12:28:13 2943171 52885197 [INFO Client 11616] [WINDOW] Lost focus
+2026/12/20 12:28:22 2952296 528852dd [INFO Client 11616] [WINDOW] Gained focus
+2026/12/20 12:28:26 2956750 52885197 [INFO Client 11616] [WINDOW] Lost focus
+2026/12/20 12:28:32 2962937 52957d09 [INFO Client 11616] [SOUND] Device List changed...
+2026/12/20 12:28:33 2962984 529595ef [INFO Client 11616] [SOUND] Changing to device "Hoparlör (High Definition Audio Device)"
+2026/12/20 12:28:45 2975062 52957d09 [INFO Client 11616] [SOUND] Device List changed...
+2026/12/20 12:28:45 2975078 529595ef [INFO Client 11616] [SOUND] Changing to device "Hoparlör (High Definition Audio Device)"
+2026/12/20 12:28:47 2977140 528852dd [INFO Client 11616] [WINDOW] Gained focus
+2026/12/20 12:28:57 2987750 529595ef [INFO Client 11616] [SOUND] Changing to device "SteelSeries Sonar - Gaming (SteelSeries Sonar Virtual Audio Device)"
+2026/12/20 12:29:02 2991937 52885197 [INFO Client 11616] [WINDOW] Lost focus
+2026/12/20 12:29:07 2997265 528852dd [INFO Client 11616] [WINDOW] Gained focus
+2026/12/20 12:29:14 3004671 52885197 [INFO Client 11616] [WINDOW] Lost focus
+2026/12/20 12:29:46 3036921 528852dd [INFO Client 11616] [WINDOW] Gained focus
+2026/12/20 12:30:15 3065203 d0ae25a7 [INFO Client 11616] Achivement stored: FRMillionGold
+2026/12/20 12:30:15 3065203 d0ae25a7 [INFO Client 11616] Achivement stored: FRMillionGold
+2026/12/20 12:30:15 3065468 d7c73871 [INFO Client 11616] Steam stats stored
+2026/12/20 12:30:15 3065468 d7c73871 [INFO Client 11616] Steam stats stored
+2026/12/20 12:30:15 3065468 d7c73871 [INFO Client 11616] Steam stats stored
+2026/12/20 12:30:15 3065468 d7c73871 [INFO Client 11616] Steam stats stored
+2026/12/20 12:30:27 3077187 52885197 [INFO Client 11616] [WINDOW] Lost focus
+2026/12/20 12:30:30 3080375 528852dd [INFO Client 11616] [WINDOW] Gained focus
+2026/12/20 12:30:39 3089593 172bc7f6 [CRIT Client 11616] GetArtVariationItemInternal failed trying to access data from index 2 of skill art data (explosive_shot:0)
+2026/12/20 12:30:39 3089593 f12fe089 [CRIT Client 11616] EffectsUtility: Failed to scale to range because we don't have a valid misc anim row (did you give it a AO filepath directly?)
+2026/12/20 12:30:42 3092125 977fb559 [WARN Client 11616] No NPC found for CharacterAudioEvents response: Squire_RareKillResponse_Random
+2026/12/20 12:31:03 3113375 172bc7f6 [CRIT Client 11616] GetArtVariationItemInternal failed trying to access data from index 2 of skill art data (explosive_shot:0)
+2026/12/20 12:31:03 3113375 f12fe089 [CRIT Client 11616] EffectsUtility: Failed to scale to range because we don't have a valid misc anim row (did you give it a AO filepath directly?)
+2026/12/20 12:31:05 3115125 172bc7f6 [CRIT Client 11616] GetArtVariationItemInternal failed trying to access data from index 2 of skill art data (explosive_shot:0)
+2026/12/20 12:31:05 3115125 f12fe089 [CRIT Client 11616] EffectsUtility: Failed to scale to range because we don't have a valid misc anim row (did you give it a AO filepath directly?)
+2026/12/20 12:31:07 3116937 172bc7f6 [CRIT Client 11616] GetArtVariationItemInternal failed trying to access data from index 2 of skill art data (explosive_shot:0)
+2026/12/20 12:31:07 3116937 f12fe089 [CRIT Client 11616] EffectsUtility: Failed to scale to range because we don't have a valid misc anim row (did you give it a AO filepath directly?)
+2026/12/20 12:31:08 3118765 172bc7f6 [CRIT Client 11616] GetArtVariationItemInternal failed trying to access data from index 2 of skill art data (explosive_shot:0)
+2026/12/20 12:31:08 3118765 f12fe089 [CRIT Client 11616] EffectsUtility: Failed to scale to range because we don't have a valid misc anim row (did you give it a AO filepath directly?)
+2026/12/20 12:31:18 3128171 977fb559 [WARN Client 11616] No NPC found for CharacterAudioEvents response: Squire_AggroGeneric_Random
+2026/12/20 12:31:35 3145781 977fb559 [WARN Client 11616] No NPC found for CharacterAudioEvents response: Squire_SkillResponse_Random
+2026/12/20 12:31:46 3155984 172bc7f6 [CRIT Client 11616] GetArtVariationItemInternal failed trying to access data from index 2 of skill art data (explosive_shot:0)
+2026/12/20 12:31:46 3155984 f12fe089 [CRIT Client 11616] EffectsUtility: Failed to scale to range because we don't have a valid misc anim row (did you give it a AO filepath directly?)
+2026/12/20 12:31:47 3157718 172bc7f6 [CRIT Client 11616] GetArtVariationItemInternal failed trying to access data from index 2 of skill art data (explosive_shot:0)
+2026/12/20 12:31:47 3157718 f12fe089 [CRIT Client 11616] EffectsUtility: Failed to scale to range because we don't have a valid misc anim row (did you give it a AO filepath directly?)
+2026/12/20 12:31:49 3159578 172bc7f6 [CRIT Client 11616] GetArtVariationItemInternal failed trying to access data from index 2 of skill art data (explosive_shot:0)
+2026/12/20 12:31:49 3159578 f12fe089 [CRIT Client 11616] EffectsUtility: Failed to scale to range because we don't have a valid misc anim row (did you give it a AO filepath directly?)
+2026/12/20 12:33:40 3269968 669b674d [INFO Client 11616] [EShop Request] Attempting to request site settings
+2026/12/20 12:33:40 3269968 d80b114f [INFO Client 11616] [EShopResource] Attempting to request shop data
+2026/12/20 12:33:40 3270000 775ae813 [INFO Client 11616] [SCENE] Set Source [(unknown)]
+2026/12/20 12:33:40 3270000 d80b15a4 [DEBUG Client 11616] [EShopResource] Loaded cached shop data from disk
+2026/12/20 12:33:41 3271843 775ae813 [INFO Client 11616] [SCENE] Set Source [Vaal City]
+2026/12/20 12:34:14 3304375 977fb559 [WARN Client 11616] No NPC found for CharacterAudioEvents response: Squire_AggroGeneric_Random
+2026/12/20 12:34:21 3311187 172bc7f6 [CRIT Client 11616] GetArtVariationItemInternal failed trying to access data from index 2 of skill art data (explosive_shot:0)
+2026/12/20 12:34:21 3311187 f12fe089 [CRIT Client 11616] EffectsUtility: Failed to scale to range because we don't have a valid misc anim row (did you give it a AO filepath directly?)
+2026/12/20 12:34:23 3313437 172bc7f6 [CRIT Client 11616] GetArtVariationItemInternal failed trying to access data from index 2 of skill art data (explosive_shot:0)
+2026/12/20 12:34:23 3313437 f12fe089 [CRIT Client 11616] EffectsUtility: Failed to scale to range because we don't have a valid misc anim row (did you give it a AO filepath directly?)
+2026/12/20 12:34:25 3315328 172bc7f6 [CRIT Client 11616] GetArtVariationItemInternal failed trying to access data from index 2 of skill art data (explosive_shot:0)
+2026/12/20 12:34:25 3315328 f12fe089 [CRIT Client 11616] EffectsUtility: Failed to scale to range because we don't have a valid misc anim row (did you give it a AO filepath directly?)
+2026/12/20 12:34:27 3317453 172bc7f6 [CRIT Client 11616] GetArtVariationItemInternal failed trying to access data from index 2 of skill art data (explosive_shot:0)
+2026/12/20 12:34:27 3317453 f12fe089 [CRIT Client 11616] EffectsUtility: Failed to scale to range because we don't have a valid misc anim row (did you give it a AO filepath directly?)
+2026/12/20 12:34:29 3319265 172bc7f6 [CRIT Client 11616] GetArtVariationItemInternal failed trying to access data from index 2 of skill art data (explosive_shot:0)
+2026/12/20 12:34:29 3319265 f12fe089 [CRIT Client 11616] EffectsUtility: Failed to scale to range because we don't have a valid misc anim row (did you give it a AO filepath directly?)
+2026/12/20 12:34:32 3322234 977fb559 [WARN Client 11616] No NPC found for CharacterAudioEvents response: Squire_RareKillResponse_Random
+2026/12/20 12:34:50 3340453 977fb559 [WARN Client 11616] No NPC found for CharacterAudioEvents response: Squire_SkillResponse_Random
+2026/12/20 12:34:58 3348343 3ef23181 [INFO Client 11616] : Aiculiccius has been slain.
+2026/12/20 12:35:01 3351843 aad37799 [WARN Client 11616] Matching object found for InstanceClientActionUpdate, but no matching action was found on object to update.
+2026/12/20 12:35:19 3369812 172bc7f6 [CRIT Client 11616] GetArtVariationItemInternal failed trying to access data from index 2 of skill art data (explosive_shot:0)
+2026/12/20 12:35:19 3369812 f12fe089 [CRIT Client 11616] EffectsUtility: Failed to scale to range because we don't have a valid misc anim row (did you give it a AO filepath directly?)
+2026/12/20 12:35:21 3371671 172bc7f6 [CRIT Client 11616] GetArtVariationItemInternal failed trying to access data from index 2 of skill art data (explosive_shot:0)
+2026/12/20 12:35:21 3371671 f12fe089 [CRIT Client 11616] EffectsUtility: Failed to scale to range because we don't have a valid misc anim row (did you give it a AO filepath directly?)
+2026/12/20 12:35:23 3373703 172bc7f6 [CRIT Client 11616] GetArtVariationItemInternal failed trying to access data from index 2 of skill art data (explosive_shot:0)
+2026/12/20 12:35:23 3373703 f12fe089 [CRIT Client 11616] EffectsUtility: Failed to scale to range because we don't have a valid misc anim row (did you give it a AO filepath directly?)
+2026/12/20 12:35:37 3387203 172bc7f6 [CRIT Client 11616] GetArtVariationItemInternal failed trying to access data from index 2 of skill art data (explosive_shot:0)
+2026/12/20 12:35:37 3387203 f12fe089 [CRIT Client 11616] EffectsUtility: Failed to scale to range because we don't have a valid misc anim row (did you give it a AO filepath directly?)
+2026/12/20 12:35:44 3394031 172bc7f6 [CRIT Client 11616] GetArtVariationItemInternal failed trying to access data from index 2 of skill art data (explosive_shot:0)
+2026/12/20 12:35:44 3394031 f12fe089 [CRIT Client 11616] EffectsUtility: Failed to scale to range because we don't have a valid misc anim row (did you give it a AO filepath directly?)
+2026/12/20 12:35:49 3399640 172bc7f6 [CRIT Client 11616] GetArtVariationItemInternal failed trying to access data from index 2 of skill art data (explosive_shot:0)
+2026/12/20 12:35:49 3399640 f12fe089 [CRIT Client 11616] EffectsUtility: Failed to scale to range because we don't have a valid misc anim row (did you give it a AO filepath directly?)
+2026/12/20 12:36:02 3412828 172bc7f6 [CRIT Client 11616] GetArtVariationItemInternal failed trying to access data from index 2 of skill art data (explosive_shot:0)
+2026/12/20 12:36:02 3412828 f12fe089 [CRIT Client 11616] EffectsUtility: Failed to scale to range because we don't have a valid misc anim row (did you give it a AO filepath directly?)
+2026/12/20 12:36:04 3414406 172bc7f6 [CRIT Client 11616] GetArtVariationItemInternal failed trying to access data from index 2 of skill art data (explosive_shot:0)
+2026/12/20 12:36:04 3414406 f12fe089 [CRIT Client 11616] EffectsUtility: Failed to scale to range because we don't have a valid misc anim row (did you give it a AO filepath directly?)
+2026/12/20 12:36:04 3414640 172bc7f6 [CRIT Client 11616] GetArtVariationItemInternal failed trying to access data from index 2 of skill art data (explosive_shot:0)
+2026/12/20 12:36:04 3414640 f12fe089 [CRIT Client 11616] EffectsUtility: Failed to scale to range because we don't have a valid misc anim row (did you give it a AO filepath directly?)
+2026/12/20 12:36:12 3422281 977fb559 [WARN Client 11616] No NPC found for CharacterAudioEvents response: Squire_AggroGeneric_Random
+2026/12/20 12:36:20 3430390 3ef23181 [INFO Client 11616] : Aiculiccius has been slain.
+2026/12/20 12:36:26 3436500 aad37799 [WARN Client 11616] Matching object found for InstanceClientActionUpdate, but no matching action was found on object to update.
+2026/12/20 12:36:58 3468281 172bc7f6 [CRIT Client 11616] GetArtVariationItemInternal failed trying to access data from index 2 of skill art data (explosive_shot:0)
+2026/12/20 12:36:58 3468281 f12fe089 [CRIT Client 11616] EffectsUtility: Failed to scale to range because we don't have a valid misc anim row (did you give it a AO filepath directly?)
+2026/12/20 12:37:04 3474140 52885197 [INFO Client 11616] [WINDOW] Lost focus
+2026/12/20 12:37:06 3476703 528852dd [INFO Client 11616] [WINDOW] Gained focus
+2026/12/20 12:37:43 3513890 977fb559 [WARN Client 11616] No NPC found for CharacterAudioEvents response: Squire_SkillResponse_Random
+2026/12/20 12:37:54 3524468 3ef23181 [INFO Client 11616] : Aiculiccius has been slain.
+2026/12/20 12:38:03 3533234 2d913a95 [DEBUG Client 11616] Got Instance Details from login server
+2026/12/20 12:38:03 3533234 91c6ce0 [INFO Client 11616] Connecting to instance server at 0.0.0.0:0 
+2026/12/20 12:38:03 3533328 91c4ec5 [DEBUG Client 11616] Connect time to instance server was 78ms
+2026/12/20 12:38:03 3533468 2caa2338 [DEBUG Client 11616] Client-Safe Instance ID = 1260600975
+2026/12/20 12:38:03 3533468 2caa05ff [DEBUG Client 11616] Generating level 65 area "HideoutFelled" with seed 1
+2026/12/20 12:38:03 3533500 f0c29e1e [INFO Client 11616] Tile hash: 208683925
+2026/12/20 12:38:03 3533500 f0c29e36 [INFO Client 11616] Doodad hash: 0
+2026/12/20 12:38:03 3533515 775ae813 [INFO Client 11616] [SCENE] Set Source [(null)]
+2026/12/20 12:38:03 3533515 775ae813 [INFO Client 11616] [SCENE] Set Source [Felled Hideout]
+2026/12/20 12:38:04 3533984 669e95f1 [DEBUG Client 11616] Joined guild named Iceberg with 6 members 
+2026/12/20 12:38:04 3534031 1a6203e5 [DEBUG Client 11616] InstanceClientSetSelfPartyInvitationSecurityCode = 0
+2026/12/20 12:38:04 3534875 4cba6a99 [INFO Client 11616] [LOADING SCREEN] (Felled Hideout) Duration = 1.63061 seconds
+2026/12/20 12:38:11 3541250 78f6ffe5 [WARN Client 11616] Atlas input suspension DISABLED
+2026/12/20 12:38:11 3541250 3ef23181 [INFO Client 11616] Doryani: Choose what you need.
+2026/12/20 12:38:14 3544906 3ef23181 [INFO Client 11616] : 5 Items identified
+2026/12/20 12:38:15 3545359 78f6ffe5 [WARN Client 11616] Atlas input suspension DISABLED
+2026/12/20 12:38:54 3584703 52885197 [INFO Client 11616] [WINDOW] Lost focus
+2026/12/20 12:38:54 3584796 528852dd [INFO Client 11616] [WINDOW] Gained focus
+2026/12/20 12:38:56 3586421 52885197 [INFO Client 11616] [WINDOW] Lost focus
+2026/12/20 12:39:02 3592312 528852dd [INFO Client 11616] [WINDOW] Gained focus
+2026/12/20 12:39:03 3593343 52885197 [INFO Client 11616] [WINDOW] Lost focus
+2026/12/20 12:39:04 3594328 528852dd [INFO Client 11616] [WINDOW] Gained focus
+2026/12/20 12:39:07 3597843 78f6ffe5 [WARN Client 11616] Atlas input suspension DISABLED
+2026/12/20 12:39:14 3604250 3ef23181 [INFO Client 11616] Ange: I'll do what I can to sell it for you.
+2026/12/20 12:39:24 3614812 78f6ffe5 [WARN Client 11616] Atlas input suspension DISABLED
+2026/12/20 12:39:24 3614812 3ef23181 [INFO Client 11616] Doryani: Choose what you need.
+2026/12/20 12:39:26 3616062 3ef23181 [INFO Client 11616] Doryani: Gold is useless to me. Take it.
+2026/12/20 12:39:28 3618578 78f6ffe5 [WARN Client 11616] Atlas input suspension DISABLED
+2026/12/20 12:39:40 3630828 775ae813 [INFO Client 11616] [SCENE] Set Source [Atlas]
+2026/12/20 12:39:48 3638531 78f6ffe5 [WARN Client 11616] Atlas input suspension DISABLED
+2026/12/20 12:39:48 3638562 775ae813 [INFO Client 11616] [SCENE] Set Source [(null)]
+2026/12/20 12:39:48 3638578 775ae813 [INFO Client 11616] [SCENE] Set Source [Felled Hideout]
+2026/12/20 12:39:51 3641625 78f6ffe5 [WARN Client 11616] Atlas input suspension DISABLED
+2026/12/20 12:39:51 3641625 3ef23181 [INFO Client 11616] Doryani: Quickly.
+2026/12/20 12:39:54 3643968 3ef23181 [INFO Client 11616] Doryani: A good priority.
+2026/12/20 12:39:55 3645546 78f6ffe5 [WARN Client 11616] Atlas input suspension DISABLED
+2026/12/20 12:40:09 3659640 775ae813 [INFO Client 11616] [SCENE] Set Source [Atlas]
+2026/12/20 12:40:15 3665296 78f6ffe5 [WARN Client 11616] Atlas input suspension DISABLED
+2026/12/20 12:40:15 3665328 775ae813 [INFO Client 11616] [SCENE] Set Source [(null)]
+2026/12/20 12:40:15 3665343 775ae813 [INFO Client 11616] [SCENE] Set Source [Felled Hideout]
+2026/12/20 12:40:19 3669687 775ae813 [INFO Client 11616] [SCENE] Set Source [Atlas]
+2026/12/20 12:40:23 3673296 78f6ffe5 [WARN Client 11616] Atlas input suspension DISABLED
+2026/12/20 12:40:23 3673328 775ae813 [INFO Client 11616] [SCENE] Set Source [(null)]
+2026/12/20 12:40:23 3673343 775ae813 [INFO Client 11616] [SCENE] Set Source [Felled Hideout]
+2026/12/20 12:40:25 3675390 2d913a95 [DEBUG Client 11616] Got Instance Details from login server
+2026/12/20 12:40:25 3675390 91c6ce0 [INFO Client 11616] Connecting to instance server at 0.0.0.0:0 
+2026/12/20 12:40:25 3675468 91c4ec5 [DEBUG Client 11616] Connect time to instance server was 78ms
+2026/12/20 12:40:25 3675546 2caa2338 [DEBUG Client 11616] Client-Safe Instance ID = 430734374
+2026/12/20 12:40:25 3675546 2caa05ff [DEBUG Client 11616] Generating level 78 area "MapVaalCity" with seed 4205305951
+2026/12/20 12:40:26 3675968 f0c29e1e [INFO Client 11616] Tile hash: 4211156396
+2026/12/20 12:40:26 3675968 f0c29e36 [INFO Client 11616] Doodad hash: 2728141894
+2026/12/20 12:40:26 3675984 775ae813 [INFO Client 11616] [SCENE] Set Source [(null)]
+2026/12/20 12:40:26 3676000 775ae813 [INFO Client 11616] [SCENE] Set Source [Vaal City]
+2026/12/20 12:40:26 3676156 669e95f1 [DEBUG Client 11616] Joined guild named Iceberg with 6 members 
+2026/12/20 12:40:26 3676218 1a6203e5 [DEBUG Client 11616] InstanceClientSetSelfPartyInvitationSecurityCode = 0
+2026/12/20 12:40:27 3677156 4cba6a99 [INFO Client 11616] [LOADING SCREEN] (Vaal City) Duration = 1.76151 seconds
+2026/12/20 12:40:36 3686750 977fb559 [WARN Client 11616] No NPC found for CharacterAudioEvents response: Squire_SkillResponse_Random
+2026/12/20 12:40:40 3689984 977fb559 [WARN Client 11616] No NPC found for CharacterAudioEvents response: Squire_AggroGeneric_Random
+2026/12/20 12:40:49 3699390 977fb559 [WARN Client 11616] No NPC found for CharacterAudioEvents response: Squire_RareKillResponse_Random
+2026/12/20 12:41:01 3711015 52885197 [INFO Client 11616] [WINDOW] Lost focus
+2026/12/20 12:41:03 3713687 528852dd [INFO Client 11616] [WINDOW] Gained focus
+2026/12/20 12:41:04 3714156 52885197 [INFO Client 11616] [WINDOW] Lost focus
+2026/12/20 12:41:08 3718718 528852dd [INFO Client 11616] [WINDOW] Gained focus
+2026/12/20 12:42:21 3790984 a6a8a43e [CRIT Client 11616] [Art/Models/Pet/IguanaCritter/rig.ast] Bone: phys_skinned_tail_9_jntBnd has no vertex influences
+2026/12/20 12:42:21 3790984 a6a8a43e [CRIT Client 11616] [Art/Models/Pet/IguanaCritter/rig.ast] Bone: phys_skinned_tail_9_jntBnd has no vertex influences
+2026/12/20 12:42:21 3791656 a6a8a43e [CRIT Client 11616] [Art/Models/Pet/IguanaCritter/rig.ast] Bone: phys_skinned_tail_9_jntBnd has no vertex influences
+2026/12/20 12:42:26 3796468 a6a8a43e [CRIT Client 11616] [Art/Models/Pet/IguanaCritter/rig.ast] Bone: phys_skinned_tail_9_jntBnd has no vertex influences
+2026/12/20 12:42:35 3805562 3ef23181 [INFO Client 11616] Viper Napuatzi: Halt! Your rampage ends here!
+2026/12/20 12:42:41 3811578 3ef23181 [INFO Client 11616] Viper Napuatzi: Xopec's spear!
+2026/12/20 12:42:48 3818718 3ef23181 [INFO Client 11616] Viper Napuatzi: You will fall before us!
+2026/12/20 12:42:49 3819656 172bc7f6 [CRIT Client 11616] GetArtVariationItemInternal failed trying to access data from index 2 of skill art data (explosive_shot:0)
+2026/12/20 12:42:49 3819656 f12fe089 [CRIT Client 11616] EffectsUtility: Failed to scale to range because we don't have a valid misc anim row (did you give it a AO filepath directly?)
+2026/12/20 12:42:51 3821296 172bc7f6 [CRIT Client 11616] GetArtVariationItemInternal failed trying to access data from index 2 of skill art data (explosive_shot:0)
+2026/12/20 12:42:51 3821296 f12fe089 [CRIT Client 11616] EffectsUtility: Failed to scale to range because we don't have a valid misc anim row (did you give it a AO filepath directly?)
+2026/12/20 12:42:53 3823093 172bc7f6 [CRIT Client 11616] GetArtVariationItemInternal failed trying to access data from index 2 of skill art data (explosive_shot:0)
+2026/12/20 12:42:53 3823093 f12fe089 [CRIT Client 11616] EffectsUtility: Failed to scale to range because we don't have a valid misc anim row (did you give it a AO filepath directly?)
+2026/12/20 12:42:54 3824921 172bc7f6 [CRIT Client 11616] GetArtVariationItemInternal failed trying to access data from index 2 of skill art data (explosive_shot:0)
+2026/12/20 12:42:54 3824921 f12fe089 [CRIT Client 11616] EffectsUtility: Failed to scale to range because we don't have a valid misc anim row (did you give it a AO filepath directly?)
+2026/12/20 12:42:56 3826781 172bc7f6 [CRIT Client 11616] GetArtVariationItemInternal failed trying to access data from index 2 of skill art data (explosive_shot:0)
+2026/12/20 12:42:56 3826781 f12fe089 [CRIT Client 11616] EffectsUtility: Failed to scale to range because we don't have a valid misc anim row (did you give it a AO filepath directly?)
+2026/12/20 12:42:58 3828609 172bc7f6 [CRIT Client 11616] GetArtVariationItemInternal failed trying to access data from index 2 of skill art data (explosive_shot:0)
+2026/12/20 12:42:58 3828609 f12fe089 [CRIT Client 11616] EffectsUtility: Failed to scale to range because we don't have a valid misc anim row (did you give it a AO filepath directly?)
+2026/12/20 12:43:03 3833656 172bc7f6 [CRIT Client 11616] GetArtVariationItemInternal failed trying to access data from index 2 of skill art data (explosive_shot:0)
+2026/12/20 12:43:03 3833656 f12fe089 [CRIT Client 11616] EffectsUtility: Failed to scale to range because we don't have a valid misc anim row (did you give it a AO filepath directly?)
+2026/12/20 12:43:05 3835703 a6a8a43e [CRIT Client 11616] [Art/Models/Pet/IguanaCritter/rig.ast] Bone: phys_skinned_tail_9_jntBnd has no vertex influences
+2026/12/20 12:43:09 3839078 a6a8a43e [CRIT Client 11616] [Art/Models/Pet/IguanaCritter/rig.ast] Bone: phys_skinned_tail_9_jntBnd has no vertex influences
+2026/12/20 12:43:29 3859484 a6a8a43e [CRIT Client 11616] [Art/Models/Pet/IguanaCritter/rig.ast] Bone: phys_skinned_tail_9_jntBnd has no vertex influences
+2026/12/20 12:43:41 3871281 d80b114f [INFO Client 11616] [EShopResource] Attempting to request shop data
+2026/12/20 12:43:41 3871296 d80b15a4 [DEBUG Client 11616] [EShopResource] Loaded cached shop data from disk
+2026/12/20 12:43:54 3884703 a6a8a43e [CRIT Client 11616] [Art/Models/Pet/IguanaCritter/rig.ast] Bone: phys_skinned_tail_9_jntBnd has no vertex influences
+2026/12/20 12:43:57 3887437 a6a8a43e [CRIT Client 11616] [Art/Models/Pet/IguanaCritter/rig.ast] Bone: phys_skinned_tail_9_jntBnd has no vertex influences
+2026/12/20 12:44:09 3899484 172bc7f6 [CRIT Client 11616] GetArtVariationItemInternal failed trying to access data from index 2 of skill art data (explosive_shot:0)
+2026/12/20 12:44:09 3899484 f12fe089 [CRIT Client 11616] EffectsUtility: Failed to scale to range because we don't have a valid misc anim row (did you give it a AO filepath directly?)
+2026/12/20 12:44:11 3901843 977fb559 [WARN Client 11616] No NPC found for CharacterAudioEvents response: Squire_SkillResponse_Random
+2026/12/20 12:44:18 3908515 172bc7f6 [CRIT Client 11616] GetArtVariationItemInternal failed trying to access data from index 2 of skill art data (explosive_shot:0)
+2026/12/20 12:44:18 3908515 f12fe089 [CRIT Client 11616] EffectsUtility: Failed to scale to range because we don't have a valid misc anim row (did you give it a AO filepath directly?)
+2026/12/20 12:45:03 3953531 977fb559 [WARN Client 11616] No NPC found for CharacterAudioEvents response: Squire_RareKillResponse_Random
+2026/12/20 12:45:16 3966250 977fb559 [WARN Client 11616] No NPC found for CharacterAudioEvents response: Squire_AggroGeneric_Random
+2026/12/20 12:45:29 3979625 52885197 [INFO Client 11616] [WINDOW] Lost focus
+2026/12/20 12:45:31 3981625 528852dd [INFO Client 11616] [WINDOW] Gained focus
+2026/12/20 12:45:56 4006140 2d913a95 [DEBUG Client 11616] Got Instance Details from login server
+2026/12/20 12:45:56 4006140 91c6ce0 [INFO Client 11616] Connecting to instance server at 0.0.0.0:0 
+2026/12/20 12:45:56 4006234 91c4ec5 [DEBUG Client 11616] Connect time to instance server was 78ms
+2026/12/20 12:45:56 4006312 2caa2338 [DEBUG Client 11616] Client-Safe Instance ID = 2384433826
+2026/12/20 12:45:56 4006312 2caa05ff [DEBUG Client 11616] Generating level 65 area "HideoutFelled" with seed 1
+2026/12/20 12:45:56 4006328 f0c29e1e [INFO Client 11616] Tile hash: 208683925
+2026/12/20 12:45:56 4006328 f0c29e36 [INFO Client 11616] Doodad hash: 0
+2026/12/20 12:45:56 4006328 775ae813 [INFO Client 11616] [SCENE] Set Source [(null)]
+2026/12/20 12:45:56 4006343 775ae813 [INFO Client 11616] [SCENE] Set Source [Felled Hideout]
+2026/12/20 12:45:56 4006781 669e95f1 [DEBUG Client 11616] Joined guild named Iceberg with 6 members 
+2026/12/20 12:45:56 4006875 1a6203e5 [DEBUG Client 11616] InstanceClientSetSelfPartyInvitationSecurityCode = 0
+2026/12/20 12:45:57 4007656 4cba6a99 [INFO Client 11616] [LOADING SCREEN] (Felled Hideout) Duration = 1.51746 seconds
+2026/12/20 12:45:59 4009062 5de8ab05 [WARN Client 11616] "AtlasIncursionNotable10" is missing from the 'MavenJewelRadiusKeystones' table.
+2026/12/20 12:46:21 4031921 782f5055 [INFO Client 11616] Successfully allocated passive skill id: AtlasIncursionSmall16, name: Reduced Destabilization
+2026/12/20 12:46:22 4032906 5de8ab05 [WARN Client 11616] "AtlasIncursionNotable10" is missing from the 'MavenJewelRadiusKeystones' table.
+2026/12/20 12:46:27 4037171 775ae813 [INFO Client 11616] [SCENE] Set Source [Atlas]
+2026/12/20 12:51:05 4315500 78f6ffe5 [WARN Client 11616] Atlas input suspension DISABLED
+2026/12/20 12:51:05 4315515 775ae813 [INFO Client 11616] [SCENE] Set Source [(null)]
+2026/12/20 12:51:05 4315546 775ae813 [INFO Client 11616] [SCENE] Set Source [Felled Hideout]
+2026/12/20 12:51:22 4332578 78f6ffe5 [WARN Client 11616] Atlas input suspension DISABLED
+2026/12/20 12:51:22 4332578 3ef23181 [INFO Client 11616] Doryani: Quickly.
+2026/12/20 12:51:23 4333281 3ef23181 [INFO Client 11616] Doryani: As expected.
+2026/12/20 12:51:30 4340140 78f6ffe5 [WARN Client 11616] Atlas input suspension DISABLED
+2026/12/20 12:51:51 4361796 52885197 [INFO Client 11616] [WINDOW] Lost focus
+2026/12/20 12:54:51 4541921 528852dd [INFO Client 11616] [WINDOW] Gained focus
+2026/12/20 12:55:47 4597671 52885197 [INFO Client 11616] [WINDOW] Lost focus
+2026/12/20 12:55:51 4601000 528852dd [INFO Client 11616] [WINDOW] Gained focus
+2026/12/20 12:56:02 4612671 52885197 [INFO Client 11616] [WINDOW] Lost focus
+2026/12/20 12:58:27 4757234 7c66fce5 [CRIT Client 11616] Deadlock detected with timeout 15000ms; running graph nodes: Present
+2026/12/20 13:01:54 4964546 3250b1f9 [INFO Client 11616] Recovered from deadlock
+2026/12/20 13:01:55 4965140 2d8e9799 [INFO Client 11616] Abnormal disconnect: An unexpected disconnection occurred.
+2026/12/20 13:01:55 4965140 775ae813 [INFO Client 11616] [SCENE] Set Source [(null)]
+2026/12/20 13:01:55 4965453 669b674d [INFO Client 11616] [EShop Request] Attempting to request site settings
+2026/12/20 13:01:56 4965984 775ae813 [INFO Client 11616] [SCENE] Set Source [(unknown)]
+2026/12/20 13:01:58 4968109 2627f924 [WARN Client 11616] [TEXTURE] Insufficient VRAM
+2026/12/20 13:08:50 5380921 528852dd [INFO Client 11616] [WINDOW] Gained focus
+2026/12/20 13:08:51 5381000 a1e5a9bf [INFO Client 11616] Closing game gracefully

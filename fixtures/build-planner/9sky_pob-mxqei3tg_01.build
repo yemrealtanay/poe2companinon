@@ -1,0 +1,508 @@
+{
+ "name": "Witchhunter · PoB 01 - 1",
+ "author": "9SKY Overlay",
+ "link": "",
+ "description": "Witchhunter · PoB · 1 · ≈ seviye 1",
+ "ascendancy": "Mercenary2",
+ "passives": [
+  "grenades6",
+  "armour_and_evasion32",
+  "projectiles19",
+  "strength81",
+  "grenades3",
+  "AscendancyMercenary2Notable3_",
+  "crossbow1",
+  "area_attacks10",
+  "area_attacks17",
+  "crossbow14",
+  "AscendancyMercenary2Start",
+  "projectiles7",
+  "attributes7",
+  "two_handed17",
+  "armour_and_evasion41",
+  "area_attacks11",
+  "cooldowns20",
+  "armour_and_evasion1",
+  "projectiles21_",
+  "two_handed15",
+  "armour_and_evasion31",
+  "two_handed7",
+  "grenades25",
+  "movement_speed11",
+  "grenades18",
+  "grenades16",
+  "crossbow2",
+  "area_attacks30",
+  "armour_and_evasion36_",
+  "grenades2",
+  "attributes46",
+  "dexterity13",
+  "grenades19",
+  "grenades20",
+  "armour_and_evasion42_",
+  "AscendancyMercenary2Small3",
+  "two_handed18",
+  "strength36",
+  "grenades11",
+  "armour_and_evasion39",
+  "AscendancyMercenary2Small4",
+  "two_handed6",
+  "armour_and_evasion3",
+  "crossbow9",
+  "area_attacks31",
+  "armour_and_evasion34",
+  "grenades5",
+  "area_attacks15",
+  "area_attacks16_",
+  "armour_and_evasion25",
+  "grenades28",
+  "projectiles28_",
+  "armour_and_evasion43",
+  "armour_and_evasion35_",
+  "projectiles4__",
+  "crossbow3",
+  "duelist_mercenary_notable2",
+  "AscendancyMercenary2Notable4",
+  "two_handed14",
+  "grenades21",
+  "two_handed5_",
+  "grenades7",
+  "projectiles20",
+  "attributes30_",
+  "grenades17",
+  "dexterity30_",
+  "armour_and_evasion33",
+  "armour_and_evasion37",
+  "duelist597",
+  "two_handed20",
+  "armour_and_evasion45",
+  "dexterity79",
+  "grenades8",
+  "grenades24",
+  "strength83",
+  "jewel_slot1975",
+  "strength82",
+  "dexterity77",
+  "attributes42",
+  "duelist_mercenary_notable1",
+  "dexterity73",
+  "cooldowns1",
+  "area_attacks43",
+  "dexterity69",
+  "grenades10",
+  "projectiles6__",
+  "armour_and_evasion30_",
+  "area_attacks14",
+  "armour_and_evasion2",
+  "projectiles18",
+  "armour_and_evasion44",
+  "movement_speed8_",
+  "armour_and_evasion29",
+  "strength37",
+  "strength84",
+  "crossbow10"
+ ],
+ "skills": [
+  {
+   "id": "Metadata/Items/Gems/SkillGemBastionOfLight",
+   "level_interval": [
+    1,
+    100
+   ],
+   "support_skills": []
+  },
+  {
+   "id": "Metadata/Items/Gems/SkillGemHeraldOfAsh",
+   "level_interval": [
+    1,
+    100
+   ],
+   "support_skills": []
+  },
+  {
+   "id": "Metadata/Items/Gem/SkillGemExplosiveShot",
+   "level_interval": [
+    1,
+    100
+   ],
+   "support_skills": [
+    {
+     "id": "Metadata/Items/Gems/SupportGemScattershotTwo",
+     "level_interval": [
+      1,
+      100
+     ]
+    },
+    {
+     "id": "Metadata/Items/Gems/SupportGemPrimalArmament",
+     "level_interval": [
+      1,
+      100
+     ]
+    },
+    {
+     "id": "Metadata/Items/Gem/SupportGemDeliberation",
+     "level_interval": [
+      1,
+      100
+     ]
+    }
+   ]
+  },
+  {
+   "id": "Metadata/Items/Gem/SkillGemVoltaicMark",
+   "level_interval": [
+    1,
+    100
+   ],
+   "support_skills": [
+    {
+     "id": "Metadata/Items/Gems/SupportGemMarkOfSiphoningTwo",
+     "level_interval": [
+      1,
+      100
+     ]
+    }
+   ]
+  },
+  {
+   "id": "Metadata/Items/Gem/SkillGemGasGrenade",
+   "level_interval": [
+    1,
+    100
+   ],
+   "support_skills": [
+    {
+     "id": "Metadata/Items/Gems/SupportGemScattershot",
+     "level_interval": [
+      1,
+      100
+     ]
+    },
+    {
+     "id": "Metadata/Items/Gems/SupportGemPrimalArmamentTwo",
+     "level_interval": [
+      1,
+      100
+     ]
+    },
+    {
+     "id": "Metadata/Items/Gem/SupportGemDeliberation",
+     "level_interval": [
+      1,
+      100
+     ]
+    }
+   ]
+  },
+  {
+   "id": "Metadata/Items/Gem/SkillGemFlashGrenade",
+   "level_interval": [
+    1,
+    100
+   ],
+   "support_skills": [
+    {
+     "id": "Metadata/Items/Gems/SupportGemScattershot",
+     "level_interval": [
+      1,
+      100
+     ]
+    },
+    {
+     "id": "Metadata/Items/Gems/SupportGemOverpower",
+     "level_interval": [
+      1,
+      100
+     ]
+    },
+    {
+     "id": "Metadata/Items/Gems/SupportGemMagnifiedEffectTwo",
+     "level_interval": [
+      1,
+      100
+     ]
+    }
+   ]
+  },
+  {
+   "id": "Metadata/Items/Gem/SkillGemClusterGrenade",
+   "level_interval": [
+    1,
+    100
+   ],
+   "support_skills": [
+    {
+     "id": "Metadata/Items/Gem/SupportGemDeliberation",
+     "level_interval": [
+      1,
+      100
+     ]
+    },
+    {
+     "id": "Metadata/Items/Gems/SupportGemScattershotTwo",
+     "level_interval": [
+      1,
+      100
+     ]
+    },
+    {
+     "id": "Metadata/Items/Gems/SupportGemPrimalArmamentTwo",
+     "level_interval": [
+      1,
+      100
+     ]
+    }
+   ]
+  },
+  {
+   "id": "Metadata/Items/Gem/SkillGemOilGrenade",
+   "level_interval": [
+    1,
+    100
+   ],
+   "support_skills": [
+    {
+     "id": "Metadata/Items/Gem/SupportGemExpedite",
+     "level_interval": [
+      1,
+      100
+     ]
+    },
+    {
+     "id": "Metadata/Items/Gem/SupportGemDomain",
+     "level_interval": [
+      1,
+      100
+     ]
+    },
+    {
+     "id": "Metadata/Items/Gems/SupportGemPersistenceTwo",
+     "level_interval": [
+      1,
+      100
+     ]
+    }
+   ]
+  },
+  {
+   "id": "Metadata/Items/Gem/SkillGemExplosiveGrenade",
+   "level_interval": [
+    1,
+    100
+   ],
+   "support_skills": [
+    {
+     "id": "Metadata/Items/Gems/SupportGemScattershotTwo",
+     "level_interval": [
+      1,
+      100
+     ]
+    },
+    {
+     "id": "Metadata/Items/Gems/SupportGemPrimalArmamentTwo",
+     "level_interval": [
+      1,
+      100
+     ]
+    },
+    {
+     "id": "Metadata/Items/Gem/SupportGemExpedite",
+     "level_interval": [
+      1,
+      100
+     ]
+    }
+   ]
+  },
+  {
+   "id": "Metadata/Items/Gem/SkillGemAttrition",
+   "level_interval": [
+    1,
+    100
+   ],
+   "support_skills": []
+  },
+  {
+   "id": "Metadata/Items/Gems/SkillGemBastionOfLight",
+   "level_interval": [
+    1,
+    100
+   ],
+   "support_skills": []
+  },
+  {
+   "id": "Metadata/Items/Gem/SkillGemPlayerDefaultCrossbow",
+   "level_interval": [
+    1,
+    100
+   ],
+   "support_skills": []
+  },
+  {
+   "id": "Metadata/Items/Gem/SkillGemPlayerDefaultCrossbow",
+   "level_interval": [
+    1,
+    100
+   ],
+   "support_skills": []
+  }
+ ],
+ "inventory_slots": [
+  {
+   "inventory_id": "Weapon1",
+   "slot_x": 0,
+   "slot_y": 0,
+   "level_interval": [
+    1,
+    100
+   ],
+   "additional_text": "<silver>{Bombard Crossbow}\n\n<grey>{Bonded: 5% increased maximum Life\nLeeches 7% of Physical Damage as Life\nGrenade Skills Fire an additional Projectile\nAdds 24 to 39 Fire Damage\nAdds 12 to 211 Lightning Damage\n+4 to Level of all Projectile Skills\nLeeches 8.38% of Physical Damage as Life\nGrenade Skills have +1 Cooldown Use}"
+  },
+  {
+   "inventory_id": "Weapon2",
+   "slot_x": 0,
+   "slot_y": 0,
+   "level_interval": [
+    1,
+    100
+   ],
+   "additional_text": "<silver>{Trarthan Cannon}\n\n<grey>{30% increased Cooldown Recovery Rate for Grenade Skills\nCannot load or fire Ammunition\n80% increased Physical Damage\n45% increased Elemental Damage with Attacks\n+25 to Strength\nLeeches 6.02% of Physical Damage as Life\n31% increased Cooldown Recovery Rate for Grenade Skills\n118% increased Grenade Damage}"
+  },
+  {
+   "inventory_id": "Helm1",
+   "slot_x": 0,
+   "slot_y": 0,
+   "level_interval": [
+    1,
+    100
+   ],
+   "unique_name": "Corona of the Red Sun",
+   "additional_text": "<gold>{Corona of the Red Sun}\n<silver>{Warrior Greathelm}\n\n<grey>{54% increased Armour\n+63 to maximum Life\n+22% to Fire Resistance\n25% increased Light Radius\nLeech 5.85% of Physical Attack Damage as Life against Ignited Enemies\nLife Leech recovers based on your Fire damage as well as Physical damage\nLeeching Life from your Hits causes Allies in your Presence to\nalso Leech the same amount of Life}"
+  },
+  {
+   "inventory_id": "BodyArmour1",
+   "slot_x": 0,
+   "slot_y": 0,
+   "level_interval": [
+    1,
+    100
+   ],
+   "unique_name": "Irongrasp",
+   "additional_text": "<gold>{Irongrasp}\n<silver>{Knight Armour}\n\n<grey>{18% increased Armour, Evasion and Energy Shield\nBonded: +40 to maximum Life\nBonded: +40 to maximum Mana\n+18% to Lightning Resistance\n101% increased Armour and Evasion\n+100 to Strength\n+118 to Stun Threshold\nIron Grip}"
+  },
+  {
+   "inventory_id": "Gloves1",
+   "slot_x": 0,
+   "slot_y": 0,
+   "level_interval": [
+    1,
+    100
+   ],
+   "additional_text": "<silver>{Fine Bracers}\n\n<grey>{+145 to Evasion Rating\n+170 to Accuracy Rating\n+8% to Fire Resistance\nGain 37 Life per enemy killed\nLeech 7.51% of Physical Attack Damage as Mana}"
+  },
+  {
+   "inventory_id": "Boots1",
+   "slot_x": 0,
+   "slot_y": 0,
+   "level_interval": [
+    1,
+    100
+   ],
+   "unique_name": "Obern's Bastion",
+   "additional_text": "<gold>{Obern's Bastion}\n<silver>{Stacked Sabatons}\n\n<grey>{200% increased Armour and Evasion\n20.6 Life Regeneration per second\n200% increased Stun Recovery\n33% reduced Chill Duration on you\n40% reduced Freeze Duration on you\n50% reduced Shock duration on you}"
+  },
+  {
+   "inventory_id": "Amulet1",
+   "slot_x": 0,
+   "slot_y": 0,
+   "level_interval": [
+    1,
+    100
+   ],
+   "additional_text": "<silver>{Pearlescent Amulet}\n\n<grey>{+10% to all Elemental Resistances\n+57 to maximum Life\n+14 to maximum Mana\n+7% to all Elemental Resistances\n+25% to Fire Resistance}"
+  },
+  {
+   "inventory_id": "Ring1",
+   "slot_x": 0,
+   "slot_y": 0,
+   "level_interval": [
+    1,
+    100
+   ],
+   "additional_text": "<silver>{Topaz Ring}\n\n<grey>{+26% to Lightning Resistance\nAdds 2 to 4 Physical Damage to Attacks\n+51 to Evasion Rating\n7% increased Rarity of Items found\n+10 to Dexterity\nLeech 5.71% of Physical Attack Damage as Mana}"
+  },
+  {
+   "inventory_id": "Ring2",
+   "slot_x": 0,
+   "slot_y": 0,
+   "level_interval": [
+    1,
+    100
+   ],
+   "unique_name": "Cracklecreep",
+   "additional_text": "<gold>{Cracklecreep}\n<silver>{Ruby Ring}\n\n<grey>{+21% to Fire Resistance\n20% increased Fire Damage\n4.2 Life Regeneration per second\n26% increased Mana Regeneration Rate\nIgnites you inflict spread to other Enemies that\nstay within 1.5 metres for 0.5 seconds}"
+  },
+  {
+   "inventory_id": "Belt1",
+   "slot_x": 0,
+   "slot_y": 0,
+   "level_interval": [
+    1,
+    100
+   ],
+   "unique_name": "Birthright Buckle",
+   "additional_text": "<gold>{Birthright Buckle}\n<silver>{Wide Belt}\n\n<grey>{Has 2 Charm Slots\n28% increased Flask Charges gained\n+137 to Armour\n12% reduced Flask Charges used\n25% increased Flask Charges gained\nLife Flasks used while on Low Life apply Recovery Instantly\nMana Flasks used while on Low Mana apply Recovery Instantly}"
+  },
+  {
+   "inventory_id": "Charm1",
+   "slot_x": 0,
+   "slot_y": 0,
+   "level_interval": [
+    1,
+    100
+   ],
+   "additional_text": "<silver>{Amethyst Charm of the Wide}\n\n<grey>{Used when you take Chaos damage from a Hit\n25% increased maximum Charges}"
+  },
+  {
+   "inventory_id": "Charm1",
+   "slot_x": 0,
+   "slot_y": 0,
+   "level_interval": [
+    1,
+    100
+   ],
+   "additional_text": "<silver>{Tidebound Antidote Charm of the Wide}\n\n<grey>{Used when you become Poisoned\nRecover 102 Mana when Used\n30% increased maximum Charges}"
+  },
+  {
+   "inventory_id": "Charm1",
+   "slot_x": 0,
+   "slot_y": 0,
+   "level_interval": [
+    1,
+    100
+   ],
+   "additional_text": "<silver>{Ruby Charm}\n\n<grey>{Used when you take Fire damage from a Hit}"
+  },
+  {
+   "inventory_id": "Flask1",
+   "slot_x": 0,
+   "slot_y": 0,
+   "level_interval": [
+    1,
+    100
+   ],
+   "additional_text": "<silver>{Depleting Ultimate Life Flask of the Medic}\n\n<grey>{79% increased Life Recovered\nRemoves 15% of Life Recovered from Mana when used\n24% Chance to gain a charge when you kill an enemy}"
+  },
+  {
+   "inventory_id": "Flask1",
+   "slot_x": 0,
+   "slot_y": 0,
+   "level_interval": [
+    1,
+    100
+   ],
+   "additional_text": "<silver>{Fermented Ultimate Mana Flask of the Endless}\n\n<grey>{72% increased Mana Recovered\nRemoves 15% of Mana Recovered from Life when used\n45% increased Charges gained}"
+  }
+ ]
+}

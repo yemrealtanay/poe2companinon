@@ -1,0 +1,992 @@
+{
+ "name": "Witchhunter · PoB 06 - İlk haritalar · Silah seti 2",
+ "author": "9SKY Overlay",
+ "link": "",
+ "description": "Witchhunter · PoB · İlk haritalar · Silah seti 2 · seviye 76–100",
+ "ascendancy": "Mercenary2",
+ "passives": [
+  "projectiles18",
+  "dexterity26",
+  "dexterity27",
+  "dexterity28",
+  "strength43",
+  "dexterity33",
+  "dexterity31",
+  "ranged1",
+  "ranged2",
+  "ranged4",
+  "ranged31",
+  "dexterity23_",
+  "ranger_huntress_notable1",
+  "movement_speed3",
+  "evasion4",
+  "evasion39",
+  "evasion9",
+  "evasion23_",
+  "dexterity21",
+  "dexterity20",
+  "attributes29",
+  "dexterity34",
+  "evasion19",
+  "evasion30",
+  "evasion17_",
+  "evasion31",
+  "attributes36",
+  "dexterity12_",
+  "elemental_attacks6",
+  "elemental_attacks8",
+  "elemental_attacks12",
+  "attributes73",
+  "dexterity63",
+  "attributes43",
+  "dexterity64",
+  "evasion8",
+  "evasion10",
+  "evasion7_",
+  "attributes19",
+  "slow_mitigation9",
+  "slow_mitigation10_",
+  "slow_mitigation11",
+  "slow_mitigation15",
+  "attributes20-",
+  "elemental_attacks3",
+  "elemental_attacks4",
+  "elemental_attacks5",
+  "lightning27",
+  "lightning35",
+  "lightning26_",
+  "lightning25",
+  "lightning24",
+  "attributes8_",
+  "dexterity77",
+  "crossbow1",
+  "crossbow2",
+  "crossbow3",
+  "crossbow14",
+  "crossbow15_",
+  "crossbow16",
+  "crossbow18",
+  "jewel_slot1975",
+  "attack_speed42",
+  "attack_speed45",
+  "attack_speed43",
+  "attack_speed35",
+  "boss_slaying2_",
+  "boss_slaying6",
+  "boss_slaying3",
+  "boss_slaying9_",
+  "boss_slaying7",
+  "boss_slaying4",
+  "boss_slaying10",
+  "dexterity76",
+  "attack_speed9",
+  "attack_speed23",
+  "attack_speed24",
+  "attack_speed20",
+  "jewel_slot1987",
+  "lightning_penetration14",
+  "lightning_penetration16",
+  "lightning_penetration28",
+  "elemental_attacks10",
+  "exploiting_elemental_ailments1",
+  "exploiting_elemental_ailments2",
+  "exploiting_elemental_ailments15",
+  "dexterity54",
+  "attack6",
+  "attack2",
+  "attack5",
+  "elemental28",
+  "lightning_penetration11",
+  "lightning_penetration9",
+  "lightning_penetration13",
+  "lightning_penetration26__",
+  "elemental25",
+  "elemental18",
+  "elemental32",
+  "jewel_slot1963",
+  "attack35",
+  "attack36",
+  "elemental54",
+  "elemental55",
+  "elemental56",
+  "accuracy37",
+  "accuracy38",
+  "accuracy39",
+  "accuracy40",
+  "duelist_mercenary_notable2",
+  "AscendancyMercenary2Small1",
+  "AscendancyMercenary2Notable1",
+  "AscendancyMercenary2Small7",
+  "AscendancyMercenary2Notable7",
+  "AscendancyMercenary2Small5",
+  "AscendancyMercenary2Notable5",
+  "AscendancyMercenary2Small6",
+  "AscendancyMercenary2Notable6",
+  "shock6",
+  "shock3",
+  "shock15",
+  "shock4"
+ ],
+ "skills": [
+  {
+   "id": "Metadata/Items/Gem/SkillGemPermafrostBolts",
+   "level_interval": [
+    1,
+    12
+   ],
+   "support_skills": [
+    {
+     "id": "Metadata/Items/Gems/SupportGemIceBite",
+     "level_interval": [
+      1,
+      12
+     ]
+    },
+    {
+     "id": "Metadata/Items/Gems/SupportGemPrimalArmament",
+     "level_interval": [
+      1,
+      12
+     ]
+    }
+   ]
+  },
+  {
+   "id": "Metadata/Items/Gem/SkillGemFragmentationRounds",
+   "level_interval": [
+    1,
+    12
+   ],
+   "support_skills": [
+    {
+     "id": "Metadata/Items/Gems/SupportGemPrimalArmament",
+     "level_interval": [
+      1,
+      12
+     ]
+    },
+    {
+     "id": "Metadata/Items/Gems/SupportGemConcentratedEffect",
+     "level_interval": [
+      1,
+      12
+     ]
+    }
+   ]
+  },
+  {
+   "id": "Metadata/Items/Gem/SkillGemShockburstRounds",
+   "level_interval": [
+    1,
+    22
+   ],
+   "support_skills": [
+    {
+     "id": "Metadata/Items/Gems/SupportGemPrimalArmament",
+     "level_interval": [
+      1,
+      22
+     ]
+    },
+    {
+     "id": "Metadata/Items/Gems/SupportGemInspiration",
+     "level_interval": [
+      1,
+      22
+     ]
+    }
+   ]
+  },
+  {
+   "id": "Metadata/Items/Gems/SkillGemFrostBomb",
+   "level_interval": [
+    1,
+    12
+   ],
+   "support_skills": []
+  },
+  {
+   "id": "Metadata/Items/Gem/SkillGemFlashGrenade",
+   "level_interval": [
+    1,
+    12
+   ],
+   "support_skills": [
+    {
+     "id": "Metadata/Items/Gems/SupportGemScattershot",
+     "level_interval": [
+      1,
+      12
+     ]
+    }
+   ]
+  },
+  {
+   "id": "Metadata/Items/Gems/SkillGemHeraldOfIce",
+   "level_interval": [
+    1,
+    12
+   ],
+   "support_skills": [
+    {
+     "id": "Metadata/Items/Gems/SupportGemPrimalArmament",
+     "level_interval": [
+      1,
+      12
+     ]
+    },
+    {
+     "id": "Metadata/Items/Gems/SupportGemMagnifiedEffect",
+     "level_interval": [
+      1,
+      12
+     ]
+    }
+   ]
+  },
+  {
+   "id": "Metadata/Items/Gem/SkillGemAscendancySorceryWard",
+   "level_interval": [
+    1,
+    12
+   ],
+   "support_skills": []
+  },
+  {
+   "id": "Metadata/Items/Gem/SkillGemPermafrostBolts",
+   "level_interval": [
+    13,
+    23
+   ],
+   "support_skills": [
+    {
+     "id": "Metadata/Items/Gems/SupportGemIceBite",
+     "level_interval": [
+      13,
+      23
+     ]
+    },
+    {
+     "id": "Metadata/Items/Gems/SupportGemPrimalArmamentTwo",
+     "level_interval": [
+      13,
+      23
+     ]
+    }
+   ]
+  },
+  {
+   "id": "Metadata/Items/Gem/SkillGemFragmentationRounds",
+   "level_interval": [
+    13,
+    23
+   ],
+   "support_skills": [
+    {
+     "id": "Metadata/Items/Gems/SupportGemPrimalArmamentTwo",
+     "level_interval": [
+      13,
+      23
+     ]
+    },
+    {
+     "id": "Metadata/Items/Gems/SupportGemConcentratedEffect",
+     "level_interval": [
+      13,
+      23
+     ]
+    }
+   ]
+  },
+  {
+   "id": "Metadata/Items/Gems/SkillGemFrostBomb",
+   "level_interval": [
+    13,
+    22
+   ],
+   "support_skills": [
+    {
+     "id": "Metadata/Items/Gem/SupportGemStripAway",
+     "level_interval": [
+      13,
+      22
+     ]
+    }
+   ]
+  },
+  {
+   "id": "Metadata/Items/Gem/SkillGemFreezingMark",
+   "level_interval": [
+    13,
+    22
+   ],
+   "support_skills": [
+    {
+     "id": "Metadata/Items/Gems/SupportGemPersistence",
+     "level_interval": [
+      13,
+      22
+     ]
+    }
+   ]
+  },
+  {
+   "id": "Metadata/Items/Gems/SkillGemHeraldOfIce",
+   "level_interval": [
+    13,
+    22
+   ],
+   "support_skills": [
+    {
+     "id": "Metadata/Items/Gems/SupportGemPrimalArmamentTwo",
+     "level_interval": [
+      13,
+      22
+     ]
+    },
+    {
+     "id": "Metadata/Items/Gems/SupportGemMagnifiedEffect",
+     "level_interval": [
+      13,
+      22
+     ]
+    }
+   ]
+  },
+  {
+   "id": "Metadata/Items/Gem/SkillGemShockburstRounds",
+   "level_interval": [
+    23,
+    23
+   ],
+   "support_skills": [
+    {
+     "id": "Metadata/Items/Gems/SupportGemInspirationTwo",
+     "level_interval": [
+      23,
+      23
+     ]
+    },
+    {
+     "id": "Metadata/Items/Gems/SupportGemPrimalArmamentTwo",
+     "level_interval": [
+      23,
+      23
+     ]
+    },
+    {
+     "id": "Metadata/Items/Gem/SupportGemGambleshot",
+     "level_interval": [
+      23,
+      23
+     ]
+    }
+   ]
+  },
+  {
+   "id": "Metadata/Items/Gem/SkillGemMortarCannon",
+   "level_interval": [
+    23,
+    60
+   ],
+   "support_skills": [
+    {
+     "id": "Metadata/Items/Gem/SupportGemStripAway",
+     "level_interval": [
+      23,
+      60
+     ]
+    }
+   ]
+  },
+  {
+   "id": "Metadata/Items/Gem/SkillGemFreezingMark",
+   "level_interval": [
+    23,
+    23
+   ],
+   "support_skills": [
+    {
+     "id": "Metadata/Items/Gems/SupportGemPersistenceTwo",
+     "level_interval": [
+      23,
+      23
+     ]
+    },
+    {
+     "id": "Metadata/Items/Gems/SupportGemEternalMark",
+     "level_interval": [
+      23,
+      23
+     ]
+    }
+   ]
+  },
+  {
+   "id": "Metadata/Items/Gems/SkillGemHeraldOfThunder",
+   "level_interval": [
+    23,
+    23
+   ],
+   "support_skills": [
+    {
+     "id": "Metadata/Items/Gems/SupportGemMagnifiedEffectTwo",
+     "level_interval": [
+      23,
+      23
+     ]
+    }
+   ]
+  },
+  {
+   "id": "Metadata/Items/Gem/SkillGemManaRemnants",
+   "level_interval": [
+    23,
+    100
+   ],
+   "support_skills": [
+    {
+     "id": "Metadata/Items/Gem/SupportGemDissipateTwo",
+     "level_interval": [
+      23,
+      100
+     ]
+    }
+   ]
+  },
+  {
+   "id": "Metadata/Items/Gem/SkillGemShockburstRounds",
+   "level_interval": [
+    24,
+    60
+   ],
+   "support_skills": [
+    {
+     "id": "Metadata/Items/Gems/SupportGemInspirationTwo",
+     "level_interval": [
+      24,
+      60
+     ]
+    },
+    {
+     "id": "Metadata/Items/Gem/SupportGemFreshClipTwo",
+     "level_interval": [
+      24,
+      60
+     ]
+    },
+    {
+     "id": "Metadata/Items/Gems/SupportGemPierceThree",
+     "level_interval": [
+      24,
+      60
+     ]
+    },
+    {
+     "id": "Metadata/Items/Gems/SupportGemPrimalArmamentTwo",
+     "level_interval": [
+      24,
+      60
+     ]
+    }
+   ]
+  },
+  {
+   "id": "Metadata/Items/Gem/SkillGemStormblastBolts",
+   "level_interval": [
+    24,
+    60
+   ],
+   "support_skills": [
+    {
+     "id": "Metadata/Items/Gems/SupportGemPrimalArmamentTwo",
+     "level_interval": [
+      24,
+      60
+     ]
+    },
+    {
+     "id": "Metadata/Items/Gems/SupportGemConcentratedEffect",
+     "level_interval": [
+      24,
+      60
+     ]
+    },
+    {
+     "id": "Metadata/Items/Gems/SupportGemMartialTempoTwo",
+     "level_interval": [
+      24,
+      60
+     ]
+    },
+    {
+     "id": "Metadata/Items/Gems/SupportGemElectrocute",
+     "level_interval": [
+      24,
+      60
+     ]
+    }
+   ]
+  },
+  {
+   "id": "Metadata/Items/Gem/SkillGemEmergencyReload",
+   "level_interval": [
+    24,
+    100
+   ],
+   "support_skills": [
+    {
+     "id": "Metadata/Items/Gems/SupportGemIngenuityTwo",
+     "level_interval": [
+      24,
+      100
+     ]
+    }
+   ]
+  },
+  {
+   "id": "Metadata/Items/Gem/SkillGemMirageArcher",
+   "level_interval": [
+    24,
+    60
+   ],
+   "support_skills": [
+    {
+     "id": "Metadata/Items/Gems/SupportGemPersistenceTwo",
+     "level_interval": [
+      24,
+      60
+     ]
+    },
+    {
+     "id": "Metadata/Items/Gems/SupportGemIngenuityTwo",
+     "level_interval": [
+      24,
+      60
+     ]
+    }
+   ]
+  },
+  {
+   "id": "Metadata/Items/Gems/SkillGemHeraldOfThunder",
+   "level_interval": [
+    24,
+    60
+   ],
+   "support_skills": [
+    {
+     "id": "Metadata/Items/Gems/SupportGemMagnifiedEffectTwo",
+     "level_interval": [
+      24,
+      60
+     ]
+    },
+    {
+     "id": "Metadata/Items/Gems/SupportGemPrimalArmamentTwo",
+     "level_interval": [
+      24,
+      60
+     ]
+    }
+   ]
+  },
+  {
+   "id": "Metadata/Items/Gem/SkillGemVoltaicMark",
+   "level_interval": [
+    24,
+    60
+   ],
+   "support_skills": [
+    {
+     "id": "Metadata/Items/Gems/SupportGemEternalMark",
+     "level_interval": [
+      24,
+      60
+     ]
+    },
+    {
+     "id": "Metadata/Items/Gems/SupportGemPersistenceTwo",
+     "level_interval": [
+      24,
+      60
+     ]
+    }
+   ]
+  },
+  {
+   "id": "Metadata/Items/Gem/SkillGemShockburstRounds",
+   "level_interval": [
+    61,
+    100
+   ],
+   "support_skills": [
+    {
+     "id": "Metadata/Items/Gems/SupportGemPrimalArmamentTwo",
+     "level_interval": [
+      61,
+      100
+     ]
+    },
+    {
+     "id": "Metadata/Items/Gem/SupportGemFreshClip",
+     "level_interval": [
+      61,
+      100
+     ]
+    },
+    {
+     "id": "Metadata/Items/Gems/SupportGemFork",
+     "level_interval": [
+      61,
+      100
+     ]
+    },
+    {
+     "id": "Metadata/Items/Gems/SupportGemConduction",
+     "level_interval": [
+      61,
+      100
+     ]
+    },
+    {
+     "id": "Metadata/Items/Gems/SupportGemElectrocute",
+     "level_interval": [
+      61,
+      100
+     ]
+    }
+   ]
+  },
+  {
+   "id": "Metadata/Items/Gem/SkillGemStormblastBolts",
+   "level_interval": [
+    61,
+    100
+   ],
+   "support_skills": [
+    {
+     "id": "Metadata/Items/Gems/SupportGemPrimalArmamentTwo",
+     "level_interval": [
+      61,
+      100
+     ]
+    },
+    {
+     "id": "Metadata/Items/Gems/SupportGemConcentratedEffect",
+     "level_interval": [
+      61,
+      100
+     ]
+    },
+    {
+     "id": "Metadata/Items/Gems/SupportGemMartialTempoTwo",
+     "level_interval": [
+      61,
+      100
+     ]
+    },
+    {
+     "id": "Metadata/Items/Gems/SupportGemElectrocute",
+     "level_interval": [
+      61,
+      100
+     ]
+    },
+    {
+     "id": "Metadata/Items/Gems/SupportGemColdPenetration",
+     "level_interval": [
+      61,
+      100
+     ]
+    }
+   ]
+  },
+  {
+   "id": "Metadata/Items/Gem/SkillGemVoltaicMark",
+   "level_interval": [
+    61,
+    100
+   ],
+   "support_skills": [
+    {
+     "id": "Metadata/Items/Gems/SupportGemPersistenceTwo",
+     "level_interval": [
+      61,
+      100
+     ]
+    },
+    {
+     "id": "Metadata/Items/Gems/SupportGemEternalMark",
+     "level_interval": [
+      61,
+      100
+     ]
+    },
+    {
+     "id": "Metadata/Items/Gems/SupportGemChargedMark",
+     "level_interval": [
+      61,
+      100
+     ]
+    },
+    {
+     "id": "Metadata/Items/Gems/SupportGemMarkOfSiphoningTwo",
+     "level_interval": [
+      61,
+      100
+     ]
+    }
+   ]
+  },
+  {
+   "id": "Metadata/Items/Gem/SkillGemMirageArcher",
+   "level_interval": [
+    61,
+    100
+   ],
+   "support_skills": [
+    {
+     "id": "Metadata/Items/Gems/SupportGemIngenuityTwo",
+     "level_interval": [
+      61,
+      100
+     ]
+    },
+    {
+     "id": "Metadata/Items/Gems/SupportGemPersistenceTwo",
+     "level_interval": [
+      61,
+      100
+     ]
+    },
+    {
+     "id": "Metadata/Items/Gems/SupportGemMagnifiedEffectTwo",
+     "level_interval": [
+      61,
+      100
+     ]
+    },
+    {
+     "id": "Metadata/Items/Gems/SupportGemScattershotTwo",
+     "level_interval": [
+      61,
+      100
+     ]
+    }
+   ]
+  },
+  {
+   "id": "Metadata/Items/Gems/SkillGemEternalRage",
+   "level_interval": [
+    61,
+    100
+   ],
+   "support_skills": []
+  },
+  {
+   "id": "Metadata/Items/Gem/SkillGemWindDancer",
+   "level_interval": [
+    61,
+    100
+   ],
+   "support_skills": []
+  },
+  {
+   "id": "Metadata/Items/Gems/SkillGemHeraldOfThunder",
+   "level_interval": [
+    61,
+    100
+   ],
+   "support_skills": [
+    {
+     "id": "Metadata/Items/Gems/SupportGemElementalFocus",
+     "level_interval": [
+      61,
+      100
+     ]
+    },
+    {
+     "id": "Metadata/Items/Gems/SupportGemPrimalArmamentTwo",
+     "level_interval": [
+      61,
+      100
+     ]
+    },
+    {
+     "id": "Metadata/Items/Gems/SupportGemMagnifiedEffectTwo",
+     "level_interval": [
+      61,
+      100
+     ]
+    },
+    {
+     "id": "Metadata/Items/Gems/SupportGemLongshotTwo",
+     "level_interval": [
+      61,
+      100
+     ]
+    }
+   ]
+  },
+  {
+   "id": "Metadata/Items/Gem/SkillGemAscendancySorceryWard",
+   "level_interval": [
+    61,
+    100
+   ],
+   "support_skills": [
+    {
+     "id": "Metadata/Items/Gems/SupportGemFireMastery",
+     "level_interval": [
+      61,
+      100
+     ]
+    }
+   ]
+  }
+ ],
+ "inventory_slots": [
+  {
+   "inventory_id": "Amulet1",
+   "slot_x": 0,
+   "slot_y": 0,
+   "level_interval": [
+    76,
+    100
+   ],
+   "additional_text": "<silver>{Amber Amulet}\n\n<grey>{+40 to Spirit\n+2 to Level of all Projectile Skills\n+23 to all Attributes\nAllocates Battle Trance}"
+  },
+  {
+   "inventory_id": "Belt1",
+   "slot_x": 0,
+   "slot_y": 0,
+   "level_interval": [
+    76,
+    100
+   ],
+   "unique_name": "Darkness Enthroned",
+   "additional_text": "<gold>{Darkness Enthroned}\n<silver>{Fine Belt}\n\n<grey>{Has (1-3) Charm Slot\nFlasks gain (0.25-0.33) charges per Second\n(50-100)% increased effect of Socketed Augment Items\nThis item gains bonuses from Socketed Items as though it was a Shield}"
+  },
+  {
+   "inventory_id": "BodyArmour1",
+   "slot_x": 0,
+   "slot_y": 0,
+   "level_interval": [
+    76,
+    100
+   ],
+   "additional_text": "<silver>{Corsair Coat}\n\n<grey>{+132 to Evasion Rating\n67% increased Evasion Rating\n+60 to Spirit\n+26 to Dexterity\n+32% to Fire Resistance}"
+  },
+  {
+   "inventory_id": "Boots1",
+   "slot_x": 0,
+   "slot_y": 0,
+   "level_interval": [
+    76,
+    100
+   ],
+   "additional_text": "<silver>{Drakeskin Boots}\n\n<grey>{35% increased Movement Speed\n89% increased Evasion Rating\n16% increased Rarity of Items found\n+29 to Dexterity\n+35% to Lightning Resistance}"
+  },
+  {
+   "inventory_id": "Charm1",
+   "slot_x": 0,
+   "slot_y": 0,
+   "level_interval": [
+    76,
+    100
+   ],
+   "additional_text": "<silver>{Silver Charm}\n\n<grey>{18% increased Duration\n26% increased Charges gained}"
+  },
+  {
+   "inventory_id": "Charm1",
+   "slot_x": 0,
+   "slot_y": 0,
+   "level_interval": [
+    76,
+    100
+   ],
+   "additional_text": "<silver>{Stone Charm}\n\n<grey>{23% increased Duration\n19% reduced Charges per use}"
+  },
+  {
+   "inventory_id": "Charm1",
+   "slot_x": 0,
+   "slot_y": 0,
+   "level_interval": [
+    76,
+    100
+   ],
+   "additional_text": "<silver>{Thawing Charm}\n\n<grey>{21% increased Duration\n28% Chance to gain a Charge when you kill an enemy}"
+  },
+  {
+   "inventory_id": "Flask1",
+   "slot_x": 0,
+   "slot_y": 0,
+   "level_interval": [
+    76,
+    100
+   ],
+   "additional_text": "<silver>{Ultimate Life Flask}\n\n<grey>{49% increased Amount Recovered\n34% increased Charges}"
+  },
+  {
+   "inventory_id": "Gloves1",
+   "slot_x": 0,
+   "slot_y": 0,
+   "level_interval": [
+    76,
+    100
+   ],
+   "unique_name": "Leopold's Applause",
+   "additional_text": "<gold>{Leopold's Applause}\n<silver>{Embroidered Gloves}\n\n<grey>{(60-100)% increased Energy Shield\n+(60-100) to maximum Mana\n(10-15)% increased Rarity of Items found\nDamage Penetrates 10% Elemental Resistances\nYour Hits can Penetrate Elemental Resistances down to a minimum of -50%}"
+  },
+  {
+   "inventory_id": "Helm1",
+   "slot_x": 0,
+   "slot_y": 0,
+   "level_interval": [
+    76,
+    100
+   ],
+   "additional_text": "<silver>{Freebooter Cap}\n\n<grey>{+172 to Evasion Rating\n91% increased Evasion Rating\n16% increased Rarity of Items found\n+37% to Cold Resistance\n+38% to Lightning Resistance}"
+  },
+  {
+   "inventory_id": "Ring1",
+   "slot_x": 0,
+   "slot_y": 0,
+   "level_interval": [
+    76,
+    100
+   ],
+   "additional_text": "<silver>{Prismatic Ring}\n\n<grey>{Adds 15 to 23 Cold damage to Attacks\nAdds 2 to 45 Lightning damage to Attacks\n+32 to Strength\n+16% to all Elemental Resistances\n+36% to Fire Resistance}"
+  },
+  {
+   "inventory_id": "Ring2",
+   "slot_x": 0,
+   "slot_y": 0,
+   "level_interval": [
+    76,
+    100
+   ],
+   "additional_text": "<silver>{Prismatic Ring}\n\n<grey>{Adds 15 to 23 Cold damage to Attacks\nAdds 2 to 45 Lightning damage to Attacks\n+16% to all Elemental Resistances\n+36% to Cold Resistance\nLeech 6.9% of Physical Attack Damage as Mana}"
+  },
+  {
+   "inventory_id": "Weapon1",
+   "slot_x": 0,
+   "slot_y": 0,
+   "level_interval": [
+    76,
+    100
+   ],
+   "additional_text": "<silver>{Desolate Crossbow}\n\n<grey>{Adds 67 to 102 Cold Damage\nAdds 7 to 197 Lightning Damage\n12% increased Attack Speed\n+3 to Level of all Projectile Skills}"
+  },
+  {
+   "inventory_id": "Weapon2",
+   "slot_x": 0,
+   "slot_y": 0,
+   "level_interval": [
+    76,
+    100
+   ],
+   "additional_text": "<silver>{Desolate Crossbow}\n\n<grey>{Adds 67 to 102 Cold Damage\nAdds 7 to 197 Lightning Damage\n12% increased Attack Speed\n+3 to Level of all Projectile Skills}"
+  }
+ ]
+}
