@@ -1,3 +1,6 @@
+import { defenceGear, defensiveSlots } from '../core/item/defence';
+import { priceEvidence } from '../shared/evidence';
+import type { DefenceData, Candidate } from '../shared/defence';
 import { EventEmitter } from 'node:events';
 import { basename, dirname, join } from 'node:path';
 import { NO_KEY_HINT, type ItemReview } from '../core/ai/advisor';
@@ -17,6 +20,7 @@ import {
   type GameState,
 } from '../core/clientlog';
 import {
+  compareToSlot,
   evaluateFit,
   looksLikeItemText,
   parseItemText,
@@ -642,6 +646,45 @@ export class AppController extends EventEmitter<ControllerEvents> {
     return v;
   }
 
+  private defenceView(): DefenceData {
+    const worn: DefenceData['worn'] = {};
+    const saved: string[] = [];
+    const equipped = new Set<string>();
+    for (const slot of defensiveSlots) {
+      const entry = this.profile?.equipment[slot];
+      if (!entry) continue;
+      const parsed = parseCached(entry.text);
+      if (!parsed || parsed.unidentified) continue;
+      if (slot === 'Offhand1' && !/^(shields|bucklers|foci|quivers)$/i.test(parsed.itemClass ?? '')) continue;
+      worn[slot] = defenceGear(parsed);
+      equipped.add(parsed.raw);
+      saved.push(slot + ':' + entry.savedAt);
+    }
+    const targets = this.profile && this.build ? equipmentContext(this.profile,this.build,this.state.level) : [];
+    const candidates: Candidate[] = [];
+    for (const entry of this.items) {
+      const p = entry.parsed;
+      if (p.unidentified || equipped.has(p.raw) || !['Rare','Magic','Unique','Normal'].includes(p.rarity ?? '')) continue;
+      const slots = slotsForItemClass(p.itemClass).filter(slot =>
+        defensiveSlots.includes(slot) && (slot !== 'Offhand1' || /^(shields|bucklers|foci|quivers)$/i.test(p.itemClass ?? '')));
+      if (!slots.length) continue;
+      const candidate: Candidate = { ...defenceGear(p), id: entry.id, slots, captured: entry.at.toLocaleTimeString() };
+      for (const target of targets) {
+        if (!slots.includes(target.slot) || !target.target || !target.targetMatch) continue;
+        const missing = compareToSlot(p,{ inventoryId:target.slot, levels:[1,100], mods:target.target.mods }).missing;
+        const lost = missing.filter(line => !target.targetMatch!.missing.includes(line));
+        if (lost.length) (candidate.lostTargets ??= {})[target.slot] = lost;
+      }
+      const price = entry.price.result;
+      if (price?.kind === 'trade' && price.league === this.market.league) {
+        const guide = priceEvidence(price).guide;
+        if (guide) candidate.price = guide.typical;
+      }
+      candidates.push(candidate);
+    }
+    return { worn, candidates, fingerprint: saved.join('|') };
+  }
+
   private equipmentView(): EquipmentSlotView[] {
     if (!this.profile) return [];
     return equipmentContext(this.profile, this.build, this.state.level).map((c) => {
@@ -1059,7 +1102,10 @@ export class AppController extends EventEmitter<ControllerEvents> {
       update: { ...this.update },
     };
     const profile = this.profileView();
-    if (profile) snap.profile = profile;
+    if (profile) {
+      snap.profile = profile;
+      snap.defence = this.defenceView();
+    }
     if (this.equipMessage) snap.equipMessage = this.equipMessage;
     const lv = this.levelUpView();
     if (lv) snap.levelUp = lv;

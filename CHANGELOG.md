@@ -4,6 +4,20 @@ Sürüm numaraları [semver](https://semver.org/lang/tr/) kuralına uyar: `0.MIN
 
 ## [Yayınlanmadı]
 
+## [0.8.0] - 2026-12-22
+
+### Karakter savunması
+- Savunma sekmesinde kayıtlı parçaların can, ES, Evasion, zırh, direnç, kritik hasar bonusu azaltma ve sabit stun eşiği katkılarını incele.
+- Karakter panelinden sınır öncesi dirençlerini ve kendi sınırlarını gir. Açıklarını, yedeklerini ve sınırı tamamlamanın 1.000 ham hasar üzerindeki etkisini gör. Bilinmeyen değerler sıfır sayılmaz.
+
+- Kaçınamadığın tek element vuruşunda can ve ES havuzundan ne kalacağını direnç bazında hesapla.
+
+### Bütçeye göre yükseltme
+- Değiştirmek istemediğin yuvaları sabitle.
+- Div veya ex bütçesi belirle ve ikinci önceliğini seç. Hangi yuvada aramaya başlayabileceğini ve yeni parçanın karşılaması gereken dirençleri gör.
+- Son kopyaladığın ekipmanlar arasından tekli ve ikili değişimleri karşılaştır. İlan fiyatını gir veya mevcutsa yakın ilan medyanını kullan. Düşen eşyan için 0 girebilirsin.
+- İki yüzük yuvası ayrı değerlendirilir. Kaybedilen build modları, nitelik, Spirit ve direnç açıkları işaretlenir. Uygun olduğunda daha ekonomik seçenek ve kalan bütçe de gösterilir.
+
 ## [0.7.0] - 2026-12-22
 
 ### Fiyat ve satış

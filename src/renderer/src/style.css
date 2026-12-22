@@ -139,3 +139,18 @@ section.update .bar i { display: block; height: 100%; background: var(--accent);
 #scenario output { display:block; white-space: pre-line; padding:10px; margin: 10px 0; line-height:1.65; background: #191b20; border-left: 2px solid #dbad6a; }
 #chat-preview { width:100%; box-sizing:border-box; }
 #chat-copy { margin: 6px 0 12px; }
+#tabs { flex-wrap:wrap; }
+.def-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); margin:8px 0; gap:4px; }
+.def-grid div { background:#17141b; text-align:center; padding:6px 0; color:var(--muted); font-size:11px; }
+.def-grid b { display:block; color:var(--text); font-size:15px; }
+#defence th { text-align:left; }
+#defence td input { max-width:72px; }
+#defence h4 { margin:12px 0 6px; color:var(--warn); }
+.def-meter, #defence label.def-candidate { display:grid; grid-template-columns:70px 1fr 90px; align-items:center; gap:6px; margin-top:8px; }
+.def-meter progress { width:100%; height:7px; accent-color:var(--accent); }
+.def-meter span:last-child { text-align:right; }
+#defence label.def-candidate { grid-template-columns:1fr 105px; }
+.def-candidate small { display:block; color:var(--muted); }
+.def-card { padding:10px; background:#17141b; border-left:2px solid var(--accent); margin-top:9px; overflow-wrap:anywhere; line-height:1.55; }
+#defence summary { cursor:pointer; }
+#defence table { table-layout:fixed; }

@@ -1,8 +1,9 @@
+import { renderDefence, wireDefence, forgetDefence } from './defence';
 import { chatSummary, scenarioForm, wireCopy, wireScenario } from './tools';
 import { priceEvidence } from '../../shared/evidence';
 import type { AppSnapshot, FocusId, ItemPriceView, ItemView, SourceStatus, UpdateView } from '../../shared/ipc';
 
-type Tab = 'status' | 'item' | 'equipment' | 'reads' | 'market' | 'settings';
+type Tab = 'defence' | 'status' | 'item' | 'equipment' | 'reads' | 'market' | 'settings';
 
 const api = window.companion;
 const content = document.getElementById('content')!;
@@ -325,6 +326,7 @@ function renderEquipment(s: AppSnapshot): string {
     .join('');
   const gear = `<section><h3>Giyili ekipman</h3>
       ${charLine}
+      <button id="go-defence">Savunma ve yükseltme planını aç</button>
       <div class="note">Karakter panelinde (<b>C</b>) her eşyanın üstünde <b>Ctrl+C</b>, sonra <b>${hk}</b>. Eşya ilk boş uygun slota kaydedilir; yüzük ve silah setlerinde yanlışsa “taşı…”. Fiyat sorgusu yapılmaz.${
         s.equipHotkeyRegistered ? '' : ' <span class="error">Ekipman kısayolu kayıt edilemedi; Ayarlar’dan başka bir tuş seç.</span>'
       }</div>
@@ -429,6 +431,7 @@ function renderItem(s: AppSnapshot): string {
     </section>
     <section><h3>Build uyumu</h3>${fitBody}</section>
     ${renderVsEquipped(item, s)}
+    ${s.defence?.candidates.some(c => c.id === item.id) ? '<button id="go-defence">Savunma ve bütçeyle karşılaştır</button>' : ''}
     <section><h3>Fiyat</h3>${renderPrice(item, s)}</section>
     ${renderCraft(item)}
     <section><h3>Companion yorumu</h3>
@@ -757,6 +760,8 @@ function render(): void {
         ? renderItem(snap)
         : tab === 'equipment'
           ? renderEquipment(snap)
+          : tab === 'defence'
+          ? renderDefence(snap, esc)
           : tab === 'reads'
           ? renderReads(snap)
           : tab === 'market'
@@ -792,6 +797,8 @@ function checked(id: string): boolean {
 }
 
 function wire(): void {
+  if (snap && tab === 'defence') wireDefence(snap, esc, () => setTab('equipment'));
+  document.getElementById('go-defence')?.addEventListener('click', () => setTab('defence'));
   wireCopy();
   if (snap) wireScenario(snap);
   document.getElementById('btn-market')?.addEventListener('click', () => void api.refreshMarket());
@@ -863,6 +870,7 @@ function wire(): void {
       return;
     }
     confirmReset = false;
+    if (snap?.profile) forgetDefence(snap.profile.character);
     await api.resetProfile();
   });
   for (const [id, key] of [['in-width', 'width'], ['in-height', 'height'], ['in-zoom', 'zoom']] as const) {
@@ -988,7 +996,7 @@ api.onSnapshot((s) => {
   snap = s;
   // Do not wipe a form the user is typing into.
   const typing = document.activeElement instanceof HTMLInputElement || document.activeElement instanceof HTMLTextAreaElement;
-  if ((tab === 'settings' || tab === 'equipment') && typing && content.contains(document.activeElement)) return;
+  if ((tab === 'settings' || tab === 'equipment' || (tab === 'defence' && document.getElementById('defence')?.dataset['char'] === s.profile?.character)) && typing && content.contains(document.activeElement)) return;
   scheduleRender();
 });
 void api.getSnapshot().then((s) => {

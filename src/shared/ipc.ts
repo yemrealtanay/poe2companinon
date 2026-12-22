@@ -409,6 +409,7 @@ export interface AppSnapshot {
   /** Undefined until a character is known (from the log or an earlier session). */
   profile?: ProfileView;
   equipment: EquipmentSlotView[];
+  defence?: import('./defence').DefenceData;
   /** Last equipment-hotkey problem or confirmation. */
   equipMessage?: string;
   update: UpdateView;

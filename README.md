@@ -51,6 +51,8 @@ Her push'ta CI da exe üretir: Repo'da **Actions** → **CI** → yeşil (✓) �
 - **Okunanlar** (Ne okuyorum?): uygulamanın okuduğu her dosya, okuma durumu ve yaptığı ağ istekleri (GGG politikası gereği).
 - **Market**: "Yenile"ye bastığında poe.ninja'dan currency fiyatları ve trade2'den lig listesi gelir. Kendiliğinden istek atmaz.
 - **Ayarlar**: Client.txt yolu, Build Planner klasörü, lig, kısayollar, otomatik fiyat, opaklık, Claude Desktop köprüsü, model seçimi, Claude ve OpenAI API anahtarları.
+- **Savunma (0.8.0)** Önce giyili eşyaları kaydet, ardından karakter ekranındaki sınır öncesi dirençleri gir. Ana silah, ikinci set ve geçici etkiler ekipman toplamına eklenmez. Yüzdelik global etkiler ve pasifler simüle edilmez. Değerleri karakter veya pasif değişimlerinde güncelle. Dirençler ve plan bütçesi karakter ve lig bazında yerel olarak saklanır.
+- **Bütçe planı** Son 20 eşya kopyasındaki uygun adayları kayıtlı parçalarla karşılaştırır. Otomatik ilan taraması yapmaz. Profil bütçesi ilk değerdir. Savunma sekmesindeki ayrı bütçeyi ve oturumluk aday fiyatlarını değiştirebilirsin. Ex kullanmak için Market’i yenile. Normal fiyatlarla ücretsiz düşenleri ayırmak için düşen eşyaya 0 yaz. En fazla iki parça ile önce bilinen direnç açığı, sonra seçtiğin katkı ve son olarak maliyet karşılaştırılır. Tekli değişimlerde risk ve eksikler ayrıca gösterilir.
 - **0.7.0** Eşya ekranında yakın ilan önerileri, ChatGPT için kopyalanabilir önizleme ve Craft koçu altında maliyet simülatörü var. Market’i yenileyerek fiyat seçebilir veya el ile girebilirsin. Varsayımsal denemelerde aynı başlangıç durumuna dönme maliyetini de ekle.
 
 ### Dosyaları otomatik bulma
