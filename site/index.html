@@ -19,6 +19,7 @@
       <a href="#ozellikler">Özellikler</a>
       <a href="#kurulum">Kurulum</a>
       <a href="#claude">Claude</a>
+      <a href="#patches">Yama notları</a>
       <a href="#sss">SSS</a>
       <a class="gh" href="https://github.com/yemrealtanay/poe2companinon">GitHub</a>
     </div>
@@ -39,7 +40,7 @@
       <p class="fine">
         <a href="https://github.com/yemrealtanay/poe2companinon/releases/latest/download/PoE2-Companion-Portable.exe">Portable exe</a> ·
         <a href="https://github.com/yemrealtanay/poe2companinon/releases/latest/download/poe2-companion.mcpb">Claude eklentisi</a> ·
-        <a id="release-link" href="https://github.com/yemrealtanay/poe2companinon/releases/latest">Sürüm notları</a>
+        <a href="#patches">Yama notları</a>
       </p>
     </div>
     <div class="shot hero-shot">
@@ -137,6 +138,22 @@
       </ol>
     </section>
 
+    <section id="patches" class="faq" aria-labelledby="patch-title">
+      <p class="eyebrow center">Sürüm geçmişi</p>
+      <h2 class="center" id="patch-title">Yama notları</h2>
+      <div id="versions">
+        <details open>
+          <summary>v0.4.0 · Eşya değerlendirmesi</summary>
+          <ul>
+            <li>Fiyat hesabına aynı satıcıdan tek ilan girer. Beş örnekten itibaren ortadaki %50’nin fiyat aralığı görünür.</li>
+            <li>Craft koçu hibrit modları tek sayar ve yalnızca ön ek veya son ek yeri kaldığında uyarır.</li>
+            <li>Build kıyasında aynı modun iki kez sayılması düzeltildi. Eşit puanlı hedeflerde değerleri daha yakın olan seçilir.</li>
+          </ul>
+        </details>
+      </div>
+      <p class="center"><a href="https://github.com/yemrealtanay/poe2companinon/releases">GitHub’da tüm sürümler ↗</a></p>
+    </section>
+
     <section id="sss" class="faq">
       <h2 class="center">Sık sorulanlar</h2>
       <details id="sss-imza">
@@ -175,7 +192,7 @@
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16" /></svg>
         <span>Windows için indir<small class="dl-meta">Kurulum · kendini günceller</small></span>
       </a>
-      <div id="whatsnew" class="whatsnew" hidden></div>
+
     </section>
   </main>
 
@@ -184,41 +201,6 @@
     <p class="fine"><a href="https://github.com/yemrealtanay/poe2companinon">Kaynak kod</a> · <a href="https://github.com/yemrealtanay/poe2companinon/releases">Tüm sürümler</a> · <a href="https://github.com/yemrealtanay/poe2companinon/blob/main/CHANGELOG.md">Değişiklikler</a></p>
   </footer>
 
-  <script>
-    // Version, size and "what's new" from the latest release. The page works without it.
-    fetch('https://api.github.com/repos/yemrealtanay/poe2companinon/releases/latest', { headers: { Accept: 'application/vnd.github+json' } })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((r) => {
-        if (!r || !r.tag_name) return;
-        const setup = (r.assets || []).find((a) => a.name === 'PoE2-Companion-Setup.exe');
-        const mb = setup && setup.size ? ` · ${Math.round(setup.size / 1048576)} MB` : '';
-        const meta = `${r.tag_name} · Kurulum${mb}`;
-        document.querySelectorAll('#dl-meta, .dl-meta').forEach((el) => (el.textContent = meta));
-        if (r.html_url && r.html_url.startsWith('https://github.com/')) document.getElementById('release-link').href = r.html_url;
-        // First section of the notes, plain text only.
-        const lines = String(r.body || '').replace(/\r/g, '').split('\n');
-        const items = [];
-        for (const l of lines) {
-          if (/^#{1,6}\s*İndir/.test(l)) break;
-          const m = /^[-*]\s+(.*)$/.exec(l);
-          if (m) items.push(m[1].replace(/\*\*(.+?)\*\*/g, '$1').replace(/`([^`]+)`/g, '$1'));
-          if (items.length === 4) break;
-        }
-        if (!items.length) return;
-        const box = document.getElementById('whatsnew');
-        const h = document.createElement('p');
-        h.className = 'eyebrow';
-        h.textContent = `${r.tag_name} ile gelenler`;
-        const ul = document.createElement('ul');
-        for (const t of items) {
-          const li = document.createElement('li');
-          li.textContent = t;
-          ul.append(li);
-        }
-        box.append(h, ul);
-        box.hidden = false;
-      })
-      .catch(() => {});
-  </script>
+  <script src="patches.js"></script>
 </body>
 </html>

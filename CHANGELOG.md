@@ -4,7 +4,7 @@ Sürüm numaraları [semver](https://semver.org/lang/tr/) kuralına uyar: `0.MIN
 
 ## [Yayınlanmadı]
 
-## [0.4.0] - 2026-12-21
+## [0.4.0] - 2026-12-22
 
 ### Eşya değerlendirmesi
 - Fiyat hesabında tanınan her satıcının en ucuz çevrilebilir ilanı bir kez sayılır. En az beş örnekte ortadaki %50 için fiyat aralığı gösterilir. Eksik kurlar, eşleşmeyen modlar, az örnek ve sıra dışı fiyat farkları işaretlenir.
