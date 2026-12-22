@@ -89,7 +89,7 @@ export const realClock: Clock = {
  * so hosts without rate headers (poe.ninja) are still polled gently.
  */
 export class RateLimiter {
-  private rules: RateRule[] = [];
+  private rules: (RateRule & { extra: number; observedAt: number })[] = [];
   private history: number[] = [];
   private blockedUntil = 0;
   private chain: Promise<void> = Promise.resolve();
@@ -110,8 +110,12 @@ export class RateLimiter {
       const windowStart = now - rule.periodSec * 1000;
       const inWindow = this.history.filter((t) => t > windowStart);
       const allowed = Math.max(1, rule.maxHits - this.headroom);
-      if (inWindow.length >= allowed) {
-        const oldest = inWindow[inWindow.length - allowed]!;
+      // External requests only count against the specific server window that reported them.
+      const extra = rule.observedAt > windowStart ? rule.extra : 0;
+      if (extra >= allowed) {
+        wait = Math.max(wait, rule.observedAt + rule.periodSec * 1000 - now + 1);
+      } else if (inWindow.length + extra >= allowed) {
+        const oldest = inWindow[inWindow.length + extra - allowed]!;
         wait = Math.max(wait, oldest + rule.periodSec * 1000 - now + 1);
       }
     }
@@ -141,16 +145,16 @@ export class RateLimiter {
   update(parsed: ParsedRateLimit, status: number): void {
     const now = this.clock.now();
     if (parsed.rules.length > 0) {
-      this.rules = parsed.rules.flatMap((r) => r.limits);
+      this.rules = parsed.rules.flatMap(r => r.limits.map(limit => {
+        const observed = r.state.find(st => st.periodSec === limit.periodSec)?.hits ?? 0;
+        const local = this.history.filter(t => t > now - limit.periodSec * 1000).length;
+        return { ...limit, extra: Math.max(0, observed - local), observedAt: now };
+      }));
       for (const rule of parsed.rules) {
         for (const st of rule.state) {
           if (st.restrictedSec > 0) this.blockedUntil = Math.max(this.blockedUntil, now + st.restrictedSec * 1000);
-          // If the server counts more hits than we do (other tools on the same IP), trust the server.
-          const local = this.history.filter((t) => t > now - st.periodSec * 1000).length;
-          for (let i = local; i < st.hits; i++) this.history.unshift(now - 1);
         }
       }
-      this.history.sort((a, b) => a - b);
     }
     if (parsed.retryAfterSec !== undefined && (status === 429 || status === 503 || parsed.retryAfterSec > 0)) {
       this.blockedUntil = Math.max(this.blockedUntil, now + parsed.retryAfterSec * 1000);

@@ -4,6 +4,17 @@ Sürüm numaraları [semver](https://semver.org/lang/tr/) kuralına uyar: `0.MIN
 
 ## [Yayınlanmadı]
 
+## [0.9.0] - 2026-12-22
+
+### Upgrade Finder
+- Savunma sekmesinde bütçeni ve hedefini seç. En büyük direnç açığını azalt, tüm açıkları kapat veya seçtiğin savunmayı artır. Kilitli yuvalar ve unique eşyalar dışarıda kalır.
+- Trade’de aç ile ilgili lig, eşya sınıfı, fiyat tavanı, seviye biliniyorsa seviye sınırı ve korunacak değerler tek tıkla yüklenir. Div veya ex olarak girilen bütçe kendi para biriminde aranır.
+- İlk üç farklı aramayı isteğe bağlı karşılaştır. Her aramada en ucuz beş ilanın mevcut değerlerini kontrol et, kazançları ve kalan bütçeyi gör. Fiyat ve filtreler değişebilir. Satın almadan önce gereksinimleri ve build modlarını doğrula.
+
+### Düzeltmeler
+- Trade hız sınırlarında kısa ve uzun zaman aralıkları ayrı izlenir. Uzun dönem sayacı kısa aramaları gereksiz yere geciktirmez.
+- Trade’in hem metin hem açıklamalı nesne biçiminde gönderdiği modlar fiyat karşılaştırmasında okunur. Maksimum kaliteyle eşleşse bile mevcut savunması hedefin altında kalan ilan önerilmez.
+
 ## [0.8.0] - 2026-12-22
 
 ### Karakter savunması

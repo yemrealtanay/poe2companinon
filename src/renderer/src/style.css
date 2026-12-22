@@ -154,3 +154,8 @@ section.update .bar i { display: block; height: 100%; background: var(--accent);
 .def-card { padding:10px; background:#17141b; border-left:2px solid var(--accent); margin-top:9px; overflow-wrap:anywhere; line-height:1.55; }
 #defence summary { cursor:pointer; }
 #defence table { table-layout:fixed; }
+.finder-card button { display:block; margin:9px 0 3px; width:100%; white-space:normal; }
+.finder-offer { padding:8px 10px; background:rgba(127,191,106,.09); border-radius:5px; margin:8px 0; }
+.finder-offer b { color:var(--ok); }
+#check-upgrades { margin:6px 0; }
+#finder-active .note { overflow-wrap:anywhere; }

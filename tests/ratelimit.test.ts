@@ -74,6 +74,23 @@ describe('RateLimiter', () => {
     expect(clock.sleeps).toEqual([500]);
   });
 
+  it('isolates long-window server totals from short windows without ignoring restrictions', async () => {
+    const clock = new FakeClock();
+    const l = new RateLimiter(clock, 1500);
+    await l.acquire();
+    const update = (state: string) => l.update(parseRateLimitHeaders(headers({
+      'x-rate-limit-rules':'Ip','x-rate-limit-ip':'5:10:60,15:60:300,30:300:1800,600:21600:3600',
+      'x-rate-limit-ip-state':state,
+    })),200);
+    update('1:10:0,1:60:0,6:300:0,39:21600:0');
+    expect(l.delayFor()).toBe(1500);
+    await l.acquire();
+    update('2:10:0,2:60:0,29:300:0,40:21600:0');
+    expect(l.delayFor()).toBeGreaterThan(290000);
+    update('2:10:0,2:60:0,7:300:0,599:21600:0');
+    expect(l.delayFor()).toBeGreaterThan(21000000);
+  });
+
   it('waits when a learned rule would be exceeded', async () => {
     const clock = new FakeClock();
     const l = new RateLimiter(clock, 0, 1);

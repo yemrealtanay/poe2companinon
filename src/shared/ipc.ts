@@ -14,6 +14,7 @@ export const IPC = {
   setMouseIgnore: 'overlay:mouse-ignore',
   hideOverlay: 'overlay:hide',
   refreshMarket: 'market:refresh',
+  checkUpgrades: 'market:check-upgrades',
   openExternal: 'app:open-external',
   selectItem: 'item:select',
   priceItem: 'item:price',
@@ -458,6 +459,7 @@ export interface CompanionApi {
   /** Quit, put the downloaded version in place and start it. */
   installUpdate(): Promise<void>;
   refreshMarket(): Promise<void>;
+  checkUpgrades(league:string, specs:import('./upgrades').SearchSpec[]):Promise<import('./upgrades').CheckResponse>;
   openExternal(url: string): Promise<void>;
   selectItem(id: number): Promise<void>;
   priceItem(id: number): Promise<void>;

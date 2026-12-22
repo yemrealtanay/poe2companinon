@@ -151,6 +151,9 @@ export class HttpClient {
     const limiter = this.limiter(key);
     for (let attempt = 0; ; attempt++) {
       const restrictedFor = Math.ceil((limiter.restrictedUntil - this.clock.now()) / 1000);
+      const windowWait = Math.ceil(limiter.delayFor() / 1000);
+      if (windowWait > this.opts.maxWaitSec && windowWait > Math.ceil(this.opts.minIntervalMs / 1000))
+        throw new RateLimitedError(url, windowWait);
       if (restrictedFor > this.opts.maxWaitSec) throw new RateLimitedError(url, restrictedFor);
       await limiter.acquire();
       const headers: Record<string, string> = { 'User-Agent': this.opts.userAgent, Accept: 'application/json' };

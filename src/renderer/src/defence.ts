@@ -1,3 +1,4 @@
+import { finderControls, wireFinder } from './finder';
 import type { AppSnapshot } from '../../shared/ipc';
 import { elementalHit, gap, keys, layers, money, rankPlans, resists, sumStats, type Layer, type Plan, type Sheet, type Stat, type Stats } from '../../shared/defence';
 
@@ -72,12 +73,13 @@ export function renderDefence(s:AppSnapshot, esc:Escape) {
       <label>ES${input('shield',stale ? '' : saved['shield'] ?? '','0')}</label>
       <label>Ham vuruş${input('hit',saved['hit'] ?? '5000','5000')}</label>
     </div><div id="def-hit"></div></details></section>
-    <section><h3>Hangi eşyayı değiştireyim?</h3>
+    <section><h3>Upgrade Finder · Hangi eşyayı değiştireyim?</h3>
     <div class="sim-grid"><label>Bütçe · div / ex${input('budget',saved['budget'] ?? s.profile.budget ?? '', '2 div')}</label>
     <label>İkinci öncelik<select name="priority">${layers.map(k=>`<option value="${k}" ${saved['priority']===k?'selected':''}>${labels[k]}</option>`).join('')}</select></label></div>
     <div class="note">Karakter ve lig için bu cihazda kaydedilir. Boş bütçede fiyat sınırı uygulanmaz, satın alma önerisi verilmez.</div>
     ${worn.length ? `<details><summary>Değiştirmek istemediğim parçalar</summary>${worn.map(([slot,g])=>
       `<label class="check"><input type="checkbox" name="lock-${esc(slot)}" ${saved['lock-'+slot]==='1'?'checked':''}> ${esc(slots[slot])} · ${esc(g.name)}</label>`).join('')}</details>` : ''}
+    ${finderControls(saved)}
     <div id="def-target"></div>
     <h4>Adaylar · son 20 kopyadan</h4>
     <div class="note">İlgilendiğin eşyayı Ctrl+C ile kopyalayıp ${esc(s.settings.overlay.itemHotkey)} tuşuna bas. İlan fiyatını gir, düşen eşya için 0 yaz. Boş bırakırsan varsa yakın ilan medyanı kullanılır. Fiyat girişleri oturumluk.</div>
@@ -160,7 +162,7 @@ export function wireDefence(s:AppSnapshot, esc:Escape, equipment:()=>void) {
       catch { warnings.push('Yerel kayıt yapılamadı.'); }
     }
     const known = resists.filter(k=>sheet.current[k]!==undefined).sort((a,b)=>gap(sheet,b)!-gap(sheet,a)!);
-    const deficits = known.filter(k=>gap(sheet,k)! > 0);
+
     if (known.length < 4) warnings.push('Eksik dirençler sıralamaya dahil edilmedi.');
     report.innerHTML = known.map(k=>{
       const now = sheet.current[k]!;
@@ -180,30 +182,16 @@ export function wireDefence(s:AppSnapshot, esc:Escape, equipment:()=>void) {
         return `<p>${labels[k]} · ${fmt(h.taken)} hasar · <span class="${h.left>0?'up':'down'}">${h.left>0?fmt(h.left)+' kalır':'havuz tükenir'}</span><br>Havuzu tüketen ham vuruş ≈ ${fmt(h.threshold)}</p>`;
       }).join('');
     } else hitBox.textContent = 'Can, pozitif ham vuruş ve en az bir element direnci gir.';
-    if (values['budget'] && budget===undefined) target.innerHTML = '<div class="error">Bütçeyi 2 div veya 150 ex biçiminde gir. Ex için Market kurunu yenile.</div>';
+    if (values['budget'] && budget===undefined) target.innerHTML = '<div class="error">Yerel aday kıyası için bütçeyi div olarak yaz veya ex kurunu Market’ten yenile.</div>';
     if (rate) target.innerHTML += `<div class="note">1 div ≈ ${fmt(rate)} ex · ${esc(s.market.updatedAt ?? '')}</div>`;
-    const worn = Object.entries(data.worn);
-    const weak = worn.filter(([slot,g])=>!sheet.locked?.includes(slot) && !g.unique && !g.review.length)
-      .sort((a,b)=>{
-        const burden = (g:typeof a[1])=>known.reduce((n,k)=>n+Math.max(0,g.stats[k]-Math.max(0,sheet.current[k]!-sheet.cap[k])),0);
-        return burden(a[1])-burden(b[1]) || a[1].stats[priority]-b[1].stats[priority];
-      });
-    if (!worn.length) target.innerHTML += '<p>Karşılaştırma için önce giydiğin parçaları Ekipman’a kaydet.</p>';
-    else if (weak.length && known.length) {
-      const [slot,g] = weak[0]!;
-      const missingBuild = s.equipment.find(e=>e.slot===slot)?.missing ?? [];
-      const need = known.map(k=>({k,min:sheet.cap[k]-sheet.current[k]!+g.stats[k]})).filter(x=>x.min>0);
-      target.innerHTML += `<div class="def-card"><b>İlk arama · ${esc(slots[slot])} / ${esc(g.name)}</b>
-      <div>${deficits.length ? 'En büyük açık · '+labels[deficits[0]!]+' '+gap(sheet,deficits[0]!) : 'Girilen dirençler sınırda veya üstünde.'}</div>
-      <div>${need.length ? 'Tüm girilen sınırları tek değişimle tutturmak için yeni parçada gereken toplam · '+need.map(x=>labels[x.k]+' +'+x.min+'%').join(' · ') : 'Direnç yedeği bu parçayı karşılıyor.'}</div>
-      <div>${labels[priority]} katkısı en az ${fmt(g.stats[priority])}</div>
-      ${missingBuild.length ? `<div>Build hedefinde eksik · ${esc(missingBuild.slice(0,3).join(' / '))}</div>` : ''}
-      <div class="note">Direnç sınırlarını korumak için en az puanı geri koyman gereken parça. Eşitlikte seçilen katkısı daha düşük olan önde. Bir arama hedefidir, piyasada bulunacağı garanti edilmez.</div></div>`;
-    }
     const {best,plans,value,stretch} = rankPlans(data,sheet,costs,rate);
     const invalid = data.candidates.filter(c=>costs[c.id]?.trim() && money(costs[c.id]!,rate)===undefined);
     if (invalid.length) target.innerHTML += '<p class="error">Fiyatı kontrol et · '+esc(invalid.map(c=>c.name).join(', '))+' (div / ex)</p>';
     if (sheet.locked.length) target.innerHTML += '<div class="note">Sabit yuvalar · '+esc(sheet.locked.map(k=>slots[k]).join(', '))+'</div>';
+    const finder = document.createElement('div');
+    finder.id='finder-active';
+    target.append(finder);
+    wireFinder(finder,s,sheet,costs,rate,values,labels,slots,esc);
     const unmatched = data.candidates.filter(c=>!c.slots.some(slot=>data.worn[slot]));
     results.innerHTML = (unmatched.length?`<div class="note">Giyili karşılık eksik · ${esc(unmatched.map(c=>c.name).join(', '))}</div>`:'') +
       (best ? `<h4>En iyi savunma planı · ${best.closed} puan açık kapanıyor</h4>${planCard(best,sheet,s,esc)}` :

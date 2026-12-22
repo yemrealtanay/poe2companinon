@@ -128,6 +128,7 @@ export class Trade2SearchClient {
   search(league: string, query: Trade2Query): Promise<Trade2SearchResult> {
     return this.http.postJson<Trade2SearchResult>(`${this.base}/search/poe2/${encodeURIComponent(league)}`, query, {
       ttlMs: 2 * 60_000,
+      staleOnError: false,
       limiterKey: 'pathofexile.com/trade2/search',
     });
   }
@@ -138,7 +139,7 @@ export class Trade2SearchClient {
     if (ids.length === 0) return [];
     const r = await this.http.getJson<{ result: (Trade2Listing | null)[] }>(
       `${this.base}/fetch/${ids.join(',')}?query=${encodeURIComponent(searchId)}`,
-      { ttlMs: 2 * 60_000, limiterKey: 'pathofexile.com/trade2/fetch' },
+      { ttlMs: 2 * 60_000, staleOnError:false, limiterKey: 'pathofexile.com/trade2/fetch' },
     );
     return (r.result ?? []).filter((x): x is Trade2Listing => x !== null);
   }

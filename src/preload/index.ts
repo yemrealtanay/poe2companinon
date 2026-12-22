@@ -21,6 +21,7 @@ const api: CompanionApi = {
   checkUpdate: () => ipcRenderer.invoke(IPC.checkUpdate),
   downloadUpdate: () => ipcRenderer.invoke(IPC.downloadUpdate),
   installUpdate: () => ipcRenderer.invoke(IPC.installUpdate),
+  checkUpgrades: (league, specs) => ipcRenderer.invoke(IPC.checkUpgrades, league, specs),
   refreshMarket: () => ipcRenderer.invoke(IPC.refreshMarket),
   openExternal: (url) => ipcRenderer.invoke(IPC.openExternal, url),
   selectItem: (id) => ipcRenderer.invoke(IPC.selectItem, id),

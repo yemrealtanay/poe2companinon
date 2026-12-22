@@ -1,3 +1,5 @@
+import { checkSlot } from '../core/market/finder';
+import { validSpec, type CheckResponse } from '../shared/upgrades';
 import { defenceGear, defensiveSlots } from '../core/item/defence';
 import { priceEvidence } from '../shared/evidence';
 import type { DefenceData, Candidate } from '../shared/defence';
@@ -186,7 +188,8 @@ export class AppController extends EventEmitter<ControllerEvents> {
     const logged: FetchLike = async (url, init) => {
       const at = new Date().toLocaleTimeString();
       try {
-        const res = await base(url, init);
+        const res = await base(url, url.startsWith('https://www.pathofexile.com/api/trade2/')
+          ? { ...init, signal:init?.signal ?? AbortSignal.timeout(20000) } : init);
         this.logRequest(url, String(res.status), at);
         return res;
       } catch (err) {
@@ -1008,7 +1011,28 @@ export class AppController extends EventEmitter<ControllerEvents> {
     return detectAll();
   }
 
-  /** Fetch leagues and currency prices. Only called on an explicit user action. */
+  private checkingUpgrades = false;
+  async checkUpgrades(league: unknown, specs: unknown): Promise<CheckResponse> {
+    const results:CheckResponse['results'] = [];
+    if (this.checkingUpgrades) return {results,error:'Önceki arama sürüyor.'};
+    if (typeof league !== 'string' || !league.trim() || league!==this.settings.get().league ||
+        !Array.isArray(specs) || !specs.length || specs.length>3 || !specs.every(validSpec))
+      return {results,error:'Lig ve filtreleri kontrol et.'};
+    this.checkingUpgrades = true;
+    const trade = new Trade2SearchClient(this.http);
+    try {
+      for (const spec of specs) {
+        if (league!==this.settings.get().league) return {results,error:'Lig değişti.'};
+        results.push(await checkSlot(trade,league,spec));
+      }
+      return {results};
+    } catch (err) {
+      return {results,error:priceErrorMessage(err)};
+    } finally {
+      this.checkingUpgrades = false;
+    }
+  }
+
   async refreshMarket(): Promise<void> {
     const league = this.settings.get().league;
     const ninja = new PoeNinjaClient(this.http);

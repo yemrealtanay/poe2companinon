@@ -359,6 +359,7 @@ function registerIpc(): void {
   ipcMain.handle(IPC.checkUpdate, () => updater.check());
   ipcMain.handle(IPC.downloadUpdate, () => updater.update());
   ipcMain.handle(IPC.installUpdate, () => updater.install());
+  ipcMain.handle(IPC.checkUpgrades, (_event, league: unknown, specs: unknown) => controller.checkUpgrades(league, specs));
   ipcMain.handle(IPC.refreshMarket, () => controller.refreshMarket());
   const itemId = (id: unknown): number | undefined => (typeof id === 'number' && Number.isInteger(id) ? id : undefined);
   ipcMain.handle(IPC.dismissLevelUp, () => controller.dismissLevelUp());

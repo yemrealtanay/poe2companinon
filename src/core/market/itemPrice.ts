@@ -1,3 +1,4 @@
+import { tradeText } from './offers';
 import type { ItemMod, ParsedItem } from '../item/types';
 import { HttpError } from './http';
 import { normalizeExchangeOverview, type CurrencyPrice, type PoeNinjaClient } from './poeninja';
@@ -412,7 +413,7 @@ export function comparableRolls(item: ParsedItem, listing: Trade2Listing): boole
       Boolean(other['corrupted']) !== item.corrupted || item.secondaryMods.length) return false;
   const mods = other['explicitMods'];
   if (!Array.isArray(mods) || !mods.length || mods.length !== item.explicitMods.length) return false;
-  const remaining = mods.filter((s): s is string => typeof s === 'string');
+  const remaining = mods.map(tradeText).filter(Boolean);
   const tolerance = item.rarity === 'Unique' ? 0.1 : 0.2;
   return item.explicitMods.every(m => {
     const index = remaining.findIndex(line => {
