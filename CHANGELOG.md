@@ -4,6 +4,13 @@ Sürüm numaraları [semver](https://semver.org/lang/tr/) kuralına uyar: `0.MIN
 
 ## [Yayınlanmadı]
 
+## [0.4.0] - 2026-12-21
+
+### Eşya değerlendirmesi
+- Fiyat hesabında tanınan her satıcının en ucuz çevrilebilir ilanı bir kez sayılır. En az beş örnekte ortadaki %50 için fiyat aralığı gösterilir. Eksik kurlar, eşleşmeyen modlar, az örnek ve sıra dışı fiyat farkları işaretlenir.
+- Craft koçu hibrit modların satırlarını birlikte sayar. Belirsiz modlarda gelişmiş kopya ister, tek tarafta boş yer kaldığında uyarır ve kilitli modları silme adaylarından çıkarır.
+- Build kıyasında aynı satır iki kez kullanılmaz. Eşit puanlı hedefler arasında sayısal yakınlık dikkate alınır. Hedefle ilk değer farkları gösterilir.
+
 ## [0.3.0] - 2026-12-20
 
 ### Eklendi

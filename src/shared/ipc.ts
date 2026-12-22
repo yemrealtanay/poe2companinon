@@ -185,7 +185,7 @@ export type ItemPriceView =
       kind: 'trade';
       url: string;
       total: number;
-      listings: { amount: number; currency: string; divine?: number; indexed?: string }[];
+      listings: { amount: number; currency: string; divine?: number; duplicateSeller?: boolean; indexed?: string }[];
       minDivine?: number;
       medianDivine?: number;
       exaltedPerDivine?: number;

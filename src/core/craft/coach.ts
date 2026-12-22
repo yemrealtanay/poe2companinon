@@ -33,12 +33,14 @@ function kindOf(m: ItemMod): 'prefix' | 'suffix' | undefined {
 
 function countAffixes(item: ParsedItem): CraftPlan['affixes'] {
   const max = maxAffixes(item);
-  const mods = item.explicitMods;
-  const known = mods.length === 0 || mods.every((m) => kindOf(m) !== undefined);
+  // The parser shares the same header object across hybrid stat lines.
+  const mods = [...new Map(item.explicitMods.map(m => [m.header ?? m, m])).values()];
+  const known = mods.length > 0 && mods.every((m) => kindOf(m) !== undefined);
   if (!known) return { known: false, prefixes: 0, suffixes: 0, total: mods.length, max };
   const prefixes = mods.filter((m) => kindOf(m) === 'prefix').length;
   const suffixes = mods.length - prefixes;
   const side = max / 2;
+  if (prefixes > side || suffixes > side) return { known: false, prefixes, suffixes, total: mods.length, max };
   return { known: true, prefixes, suffixes, total: mods.length, max, openPrefix: Math.max(0, side - prefixes), openSuffix: Math.max(0, side - suffixes) };
 }
 
@@ -61,7 +63,7 @@ export function weakRolls(item: ParsedItem, below = 50): CraftRoll[] {
 
 function headlineFor(stage: CraftStage, item: ParsedItem, a: CraftPlan['affixes'], w: CraftPlan['wanted']): string {
   const target = w ? ` · hedefin ${w.have.length + w.missing.length} modundan ${w.have.length}’i var` : '';
-  const count = a.known || a.total > 0 ? ` · ${a.total}/${a.max} mod` : '';
+  const count = a.known ? ` · ${a.total}/${a.max} mod` : '';
   switch (stage) {
     case 'unsupported':
       return 'Bu eşya craft edilen türden değil';
@@ -114,6 +116,16 @@ export function craftPlan(item: ParsedItem, fit?: ItemFit): CraftPlan {
   const notes = plan.notes;
   const missingText = wanted && wanted.missing.length > 0 ? wanted.missing.slice(0, 4).join('; ') : '';
 
+  if ((stage === 'magic' || stage === 'rare') && !affixes.known) {
+    steps.push({ action: 'Önce Ctrl+Alt+C ile mod gruplarını doğrula', why: 'Tek mod birden fazla satır içerebilir. Açık yer sayısı kesinleşmeden orb harcama.', risk: 'safe' });
+    return plan;
+  }
+  if (stage === 'rare' && wanted) {
+    const open = (affixes.openPrefix ?? 0) + (affixes.openSuffix ?? 0);
+    if (wanted.missing.length > open) notes.push(`Eksik hedef satırı ${wanted.missing.length}, boş mod yeri ${open}. Hibrit modları ve mod gruplarını kontrol et.`);
+    if (open && wanted.missing.length && (!affixes.openPrefix || !affixes.openSuffix))
+      notes.push(`Yalnızca ${affixes.openPrefix ? 'ön ek' : 'son ek'} eklenebilir. Hedef modun türünü ve ilvl şartını doğrula.`);
+  }
   if (stage === 'unsupported') {
     notes.push('Para birimi, gem, waystone ve benzerleri için craft planı yok.');
   } else if (stage === 'unidentified') {
@@ -126,7 +138,7 @@ export function craftPlan(item: ParsedItem, fit?: ItemFit): CraftPlan {
       action: rolls.length > 0 ? 'İstersen Divine Orb ile değerleri yeniden çevir' : 'Craft gerekmiyor: unique’in modları sabit',
       why: rolls.length > 0
         ? `Düşük gelen değerler var (${rolls.map((r) => `%${r.percent}`).join(', ')}); Divine rastgeledir, iyileştirdiği kadar kötüleştirebilir. Değerli bir eşyada tek tek ucuz denemeye değmez.`
-        : 'Değerlerin yarıdan iyi; Divine harcamana gerek yok.',
+        : 'Okunabilen aralıklarda düşük değer saptanmadı. Aralıkları Ctrl+Alt+C ile kontrol et.',
       risk: rolls.length > 0 ? 'random' : 'safe',
     });
     notes.push('Vaal Orb ile bozmak (corrupt) geri alınamaz bir kumardır; eşyanın bozulmamış hali değerliyse yapma.');
@@ -157,10 +169,7 @@ export function craftPlan(item: ParsedItem, fit?: ItemFit): CraftPlan {
     // rare
     const open = affixes.known ? (affixes.openPrefix ?? 0) + (affixes.openSuffix ?? 0) : affixes.max - affixes.total;
     const missing = wanted?.missing ?? [];
-    const offTarget = wanted?.offTarget ?? [];
-    if (!affixes.known && affixes.total > 0) {
-      notes.push('Ön ek / son ek ayrımı için eşyayı Ctrl+Alt+C ile kopyala (gelişmiş metin); şimdilik yalnızca toplam mod sayısına bakıyorum.');
-    }
+    const offTarget = (wanted?.offTarget ?? []).filter(line => !locked.includes(line));
     if (wanted && missing.length === 0) {
       steps.push({ action: 'Hedef modların hepsi var: craft’ı bitir', why: 'Kalan iş ince ayar: giy ya da sat.', risk: 'safe' });
       if (rolls.length > 0) {

@@ -40,6 +40,7 @@ export interface TradeListingPrice {
   /** Converted to divine with poe.ninja rates, when the currency is known. */
   divine?: number;
   indexed?: string;
+  duplicateSeller?: boolean;
 }
 
 export interface TradeItemPrice {
@@ -362,8 +363,8 @@ export class ItemPriceService {
     } catch {
       /* prices stay in their own currency */
     }
-    const priced = listings.map((l) => toListingPrice(l, rates)).filter((x): x is TradeListingPrice => x !== null);
-    const divs = priced.map((p) => p.divine).filter((x): x is number => x !== undefined).sort((a, b) => a - b);
+    const priced = priceListings(listings, rates);
+    const divs = priced.filter(p => !p.duplicateSeller).map((p) => p.divine).filter((x): x is number => x !== undefined).sort((a, b) => a - b);
     const out: TradeItemPrice = {
       kind: 'trade',
       searchId: search.id,
@@ -386,9 +387,29 @@ export class ItemPriceService {
   }
 }
 
+/** One lowest converted offer per known account. Never expose account names. */
+export function priceListings(listings: Trade2Listing[], rates: Record<string, number>): TradeListingPrice[] {
+  const lowest = new Map<string, TradeListingPrice>();
+  const result: TradeListingPrice[] = [];
+  for (const l of listings) {
+    const price = toListingPrice(l, rates);
+    if (!price) continue;
+    result.push(price);
+    const name = l.listing.account?.name?.trim().toLowerCase();
+    if (!name || price.divine === undefined) continue;
+    const previous = lowest.get(name);
+    if (previous && previous.divine! <= price.divine) price.duplicateSeller = true;
+    else {
+      if (previous) previous.duplicateSeller = true;
+      lowest.set(name, price);
+    }
+  }
+  return result;
+}
+
 function toListingPrice(l: Trade2Listing, rates: Record<string, number>): TradeListingPrice | null {
   const p = l.listing?.price;
-  if (!p || typeof p.amount !== 'number' || !p.currency) return null;
+  if (!p || !Number.isFinite(p.amount) || p.amount <= 0 || !p.currency) return null;
   const out: TradeListingPrice = { amount: p.amount, currency: p.currency };
   const d = toDivine(p.amount, p.currency, rates);
   if (d !== undefined) out.divine = d;

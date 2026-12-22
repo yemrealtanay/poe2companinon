@@ -1,3 +1,4 @@
+import { priceEvidence } from '../../shared/evidence';
 import type { AppSnapshot, FocusId, ItemPriceView, ItemView, SourceStatus, UpdateView } from '../../shared/ipc';
 
 type Tab = 'status' | 'item' | 'equipment' | 'reads' | 'market' | 'settings';
@@ -152,14 +153,17 @@ function renderPrice(item: ItemView, s: AppSnapshot): string {
       ${r.change7d !== undefined ? `<dt>7 gün</dt><dd class="${r.change7d >= 0 ? 'up' : 'down'}">${r.change7d >= 0 ? '+' : ''}${r.change7d.toFixed(1)}%</dd>` : ''}
     </dl><div class="note">poe.ninja · ${esc(r.overview)} · ${esc(p.at ?? '')}</div>`;
   }
+  const evidence = priceEvidence(r);
   const listings = r.listings
-    .map((l) => `<li>${fmt(l.amount)} ${esc(l.currency)}${l.divine !== undefined ? ` <span class="muted">≈ ${fmt(l.divine)} div</span>` : ''}</li>`)
+    .map((l) => `<li>${fmt(l.amount)} ${esc(l.currency)}${l.duplicateSeller ? " (aynı satıcı, hariç)" : ""}${l.divine !== undefined ? ` <span class="muted">≈ ${fmt(l.divine)} div</span>` : ''}</li>`)
     .join('');
   return `<dl>
       <dt>En ucuz</dt><dd>${divText(r.minDivine, exPerDiv)}</dd>
-      <dt>Orta (ilk ${r.listings.length})</dt><dd>${divText(r.medianDivine, exPerDiv)}</dd>
+      <dt>Medyan (${evidence.count}/${r.listings.length} ilan)</dt><dd>${divText(r.medianDivine, exPerDiv)}</dd>
       <dt>İlan</dt><dd>${r.total}${r.total === 0 ? ' <span class="muted">— benzer ilan yok; filtreler fazla sıkı olabilir</span>' : ''}</dd>
     </dl>
+    ${evidence.band ? `<div>En ucuz ilanların ortadaki %50’si · ${divText(evidence.band.low, exPerDiv)} – ${divText(evidence.band.high, exPerDiv)}</div>` : ''}
+    ${evidence.notes.map(n => `<div class="note">${esc(n)}</div>`).join('')}
     ${r.relaxed ? `<div class="note">Birebir eşleşen ilan yoktu; ${r.relaxed.of} modun en az ${r.relaxed.min} tanesini tutan ilanlar gösteriliyor.</div>` : ''}
     <div class="row"><button data-open="${esc(r.url)}">Trade sitesinde aç</button>${button}</div>
     ${details(`search-${item.id}`, 'Neye göre arandı?', `<ul>${r.searched.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>${
@@ -390,7 +394,7 @@ function renderItem(s: AppSnapshot): string {
               (m) =>
                 `<li>${esc(m.item)}${
                   m.delta !== undefined && m.delta !== 0
-                    ? ` <span class="${m.delta > 0 ? 'up' : 'down'}">(${m.delta > 0 ? '+' : ''}${m.delta} hedefe göre)</span>`
+                    ? ` <span class="muted">(${m.delta > 0 ? '+' : ''}${m.delta} ilk değer farkı · hedef ${esc(m.target)})</span>`
                     : ''
                 }</li>`,
             )

@@ -124,15 +124,17 @@ function same(a: string | undefined, b: string | undefined): boolean {
 }
 
 export function compareToSlot(item: ParsedItem, target: SlotTarget): SlotFit {
-  const byKey = new Map<string, ItemMod>();
+  const byKey = new Map<string, ItemMod[]>();
   for (const m of itemModLines(item)) {
     const k = modKey(m.text);
-    if (!byKey.has(k)) byKey.set(k, m);
+    const group = byKey.get(k) ?? [];
+    group.push(m);
+    byKey.set(k, group);
   }
   const matches: ModMatch[] = [];
   const missing: string[] = [];
   for (const line of target.mods) {
-    const m = byKey.get(modKey(line));
+    const m = byKey.get(modKey(line))?.shift();
     if (!m) {
       missing.push(line);
       continue;
@@ -183,7 +185,12 @@ export function evaluateFit(item: ParsedItem, build: Build | null | undefined, c
     return { verdict: 'no-slot', candidateSlots, summary: 'Build planında bu slot için hedef eşya yok.' };
   }
   const fits = slots.map((s) => compareToSlot(item, slotTarget(s)));
-  fits.sort((a, b) => rank(b) - rank(a));
+  // Break ties between otherwise equivalent targets (e.g. two rings).
+  const distance = (fit: SlotFit) => fit.matches.reduce((sum, m) => {
+    const value = firstValue(m.target);
+    return sum + (m.delta === undefined || value === undefined ? 1 : Math.min(1, Math.abs(m.delta) / Math.max(1, Math.abs(value))));
+  }, 0) / Math.max(1, fit.matches.length);
+  fits.sort((a, b) => rank(b) - rank(a) || distance(a) - distance(b));
   const best = fits[0]!;
   const where = slotLabel(best.inventoryId);
   const target = best.uniqueName ?? best.base ?? 'hedef eşya';
@@ -204,6 +211,12 @@ export function evaluateFit(item: ParsedItem, build: Build | null | undefined, c
   } else {
     verdict = 'weak';
     summary = `${where} hedefiyle (${target}) ortak mod yok.`;
+  }
+  const numeric = best.matches.filter(m => m.delta !== undefined);
+  if (numeric.length) {
+    const below = numeric.filter(m => m.delta! < 0).length;
+    const above = numeric.filter(m => m.delta! > 0).length;
+    summary += ` İlk sayısal değerler: ${below} düşük, ${numeric.length - below - above} eşit, ${above} yüksek.`;
   }
   return { verdict, candidateSlots, best, summary };
 }
