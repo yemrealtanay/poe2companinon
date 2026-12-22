@@ -118,3 +118,20 @@ describe('SettingsStore (overlay size and position)', () => {
     expect(s.get().overlay.y).toBeUndefined();
   });
 });
+it('keeps provider keys isolated across migration, restart and deletion', async () => {
+  const path = join(dir, 'providers.json');
+  const settings = new SettingsStore(path, fakeCodec());
+  await settings.setApiKey('sk-ant-test');
+  await settings.update({ ai: { model: 'gpt-5-mini' } });
+  expect(settings.getApiKey()).toBeUndefined();
+  await expect(settings.setApiKey('sk-ant-wrong')).rejects.toThrow();
+  await settings.setApiKey('sk-proj-example');
+  const next = new SettingsStore(path, fakeCodec());
+  await next.load();
+  expect(next.getApiKey()).toBe('sk-proj-example');
+  expect(JSON.stringify(next.getPublic())).not.toContain('Encrypted');
+  await next.clearApiKey();
+  expect(next.getApiKey()).toBeUndefined();
+  await next.update({ ai: { model: 'claude-opus-5-5' } });
+  expect(next.getApiKey()).toBe('sk-ant-test');
+});

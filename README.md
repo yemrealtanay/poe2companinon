@@ -50,7 +50,8 @@ Her push'ta CI da exe üretir: Repo'da **Actions** → **CI** → yeşil (✓) �
   - **Uygulama içi (kendi API anahtarınla):** Ayarlar'a anahtarı gir; eşya sekmesinde **Companion yorumu al**. Varsayılan model Claude Opus 5.5 (yorum başı ~$0.04); Ayarlar'dan Sonnet 5.5 (~$0.02) ya da Haiku 5.5 (~$0.001) seçilebilir. Aylık tahmini harcama Ayarlar'da görünür. Model bir isteği reddederse sunucu tarafı yedek modele geçiş açıktır.
 - **Okunanlar** (Ne okuyorum?): uygulamanın okuduğu her dosya, okuma durumu ve yaptığı ağ istekleri (GGG politikası gereği).
 - **Market**: "Yenile"ye bastığında poe.ninja'dan currency fiyatları ve trade2'den lig listesi gelir. Kendiliğinden istek atmaz.
-- **Ayarlar**: Client.txt yolu, Build Planner klasörü, lig, kısayollar, otomatik fiyat, opaklık, Claude Desktop köprüsü, model seçimi, Claude API anahtarı.
+- **Ayarlar**: Client.txt yolu, Build Planner klasörü, lig, kısayollar, otomatik fiyat, opaklık, Claude Desktop köprüsü, model seçimi, Claude ve OpenAI API anahtarları.
+- **0.7.0** Eşya ekranında yakın ilan önerileri, ChatGPT için kopyalanabilir önizleme ve Craft koçu altında maliyet simülatörü var. Market’i yenileyerek fiyat seçebilir veya el ile girebilirsin. Varsayımsal denemelerde aynı başlangıç durumuna dönme maliyetini de ekle.
 
 ### Dosyaları otomatik bulma
 - **Client.txt**: Steam'in `libraryfolders.vdf` dosyasından tüm kütüphaneler (ör. `D:\SteamLibrary`) ve bağımsız kurulum (`Program Files (x86)\Grinding Gear Games\Path of Exile 2`) taranır. Bulunamazsa Ayarlar'dan tam yolu yaz.
@@ -61,9 +62,9 @@ Her push'ta CI da exe üretir: Repo'da **Actions** → **CI** → yeşil (✓) �
 - Pano yalnızca eşya ya da ekipman kısayoluna bastığında, basış başına bir kez okunur. Ekran hiç okunmaz. "Ne okuyorum?" sekmesi okuma sayısını ve zamanını gösterir.
 - Claude Desktop köprüsü yalnızca `127.0.0.1`'de dinler ve `%APPDATA%\PoE2 Companion\bridge.json` içindeki rastgele anahtarla erişilir; tarayıcıdan gelen istekler reddedilir. Ayarlar'dan kapatılabilir.
 - Oyuncu profili (hedefler, giyili eşyalar, öneriler) yalnızca bu bilgisayarda durur. Claude Desktop köprü üzerinden yalnızca hedefleri ve önerileri yazabilir; her yazma "Okunanlar"da görünür.
-- Uygulama içi yorum için Claude API'ye yalnızca "Companion yorumu al"a bastığında, o eşyanın metni, build'in ilgili slotları, karakter seviyesi ve fiyat sonucu gönderilir.
+- Uygulama içi yorum için seçili Claude veya OpenAI API’sine yalnızca "Companion yorumu al"a bastığında, o eşyanın metni, build'in ilgili slotları, karakter seviyesi ve fiyat sonucu gönderilir.
 - Trade sitesi bir isteği reddederse (401/403) uygulama birkaç dakika trade sitesine istek atmaz.
-- Ayarlar `%APPDATA%\PoE2 Companion\settings.json` içinde durur. Claude API anahtarı Windows DPAPI (Electron `safeStorage`) ile şifrelenir; düz metin olarak hiçbir yerde saklanmaz ve repo'ya girmez.
+- Ayarlar `%APPDATA%\PoE2 Companion\settings.json` içinde durur. Claude ve OpenAI anahtarları ayrı ayrı Windows DPAPI (Electron `safeStorage`) ile şifrelenir; düz metin olarak hiçbir yerde saklanmaz ve repo'ya girmez.
 - Ağ isteklerinde tanımlanabilir bir User-Agent (`PoE2Companion/<sürüm>`) kullanılır; kişisel bilgi eklenmez (istersen Ayarlar'dan iletişim bilgisi ekleyebilirsin). `X-Rate-Limit-*` ve `Retry-After` başlıklarına uyulur, sonuçlar önbelleğe alınır.
 
 ## Geliştirme
@@ -101,7 +102,7 @@ Hepsi bu: sürüm numarası değişen bir push gelince `release.yml` o sürümü
 | `src/core/market` | poe.ninja ve trade2 istemcileri (arama/fetch dahil), eşya fiyatlama, rate limiter, önbellek |
 | `src/core/paths` | Steam / Belgeler yolu tespiti |
 | `src/core/settings` | Ayar deposu + şifreli API anahtarı |
-| `src/core/ai` | Ortak yorum bağlamı ve talimatı (`context.ts`), Claude API ile uygulama içi yorum (`claude.ts`) |
+| `src/core/ai` | Ortak yorum bağlamı ve talimatı (`context.ts`), Claude ve OpenAI ile uygulama içi yorum (`claude.ts`, `openai.ts`) |
 | `src/core/bridge` | Claude Desktop eklentisi için yerel köprü (127.0.0.1 + anahtar) |
 | `src/core/update` | GitHub Releases sürüm denetimi (semver kıyası, yanıt ayrıştırma) |
 | `src/mcp` | Claude Desktop eklentisi (MCP sunucusu + manifest); `npm run build:mcp` ile `out/poe2-companion.mcpb` üretir |

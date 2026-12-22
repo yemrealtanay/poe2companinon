@@ -134,3 +134,8 @@ section.update summary { cursor: pointer; color: var(--muted); font-size: 12px; 
 section.update .notes { white-space: pre-wrap; font-size: 12px; max-height: 220px; overflow: auto; margin-top: 4px; }
 section.update .bar { height: 6px; background: rgba(255, 255, 255, 0.08); border-radius: 3px; margin: 6px 0 2px; overflow: hidden; }
 section.update .bar i { display: block; height: 100%; background: var(--accent); transition: width 0.3s; }
+.sim-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 4px 10px; }
+#scenario input, #scenario select { width: 100%; min-width: 0; box-sizing: border-box; }
+#scenario output { display:block; white-space: pre-line; padding:10px; margin: 10px 0; line-height:1.65; background: #191b20; border-left: 2px solid #dbad6a; }
+#chat-preview { width:100%; box-sizing:border-box; }
+#chat-copy { margin: 6px 0 12px; }

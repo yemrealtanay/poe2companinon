@@ -1,3 +1,4 @@
+import { chatSummary, scenarioForm, wireCopy, wireScenario } from './tools';
 import { priceEvidence } from '../../shared/evidence';
 import type { AppSnapshot, FocusId, ItemPriceView, ItemView, SourceStatus, UpdateView } from '../../shared/ipc';
 
@@ -72,12 +73,14 @@ function renderStatus(s: AppSnapshot): string {
 }
 
 const MODEL_NAMES: Record<AppSnapshot['settings']['ai']['model'], string> = {
+  'gpt-5-mini': 'OpenAI · GPT-5 mini',
   'claude-opus-5-5': 'Claude Opus 5.5',
   'claude-sonnet-5-5': 'Claude Sonnet 5.5',
   'claude-haiku-5-5': 'Claude Haiku 5.5',
 };
 /** Rough cost of one review (~3k input, ~1.5k output tokens incl. thinking). */
 const REVIEW_COST: Record<AppSnapshot['settings']['ai']['model'], string> = {
+  'gpt-5-mini': '~$0.004',
   'claude-opus-5-5': '~$0.04',
   'claude-sonnet-5-5': '~$0.02',
   'claude-haiku-5-5': '~$0.001',
@@ -129,7 +132,8 @@ function renderCraft(item: ItemView): string {
   if (c.wanted && c.wanted.missing.length) parts.push(`<div class="muted">Hedefte eksik: ${esc(c.wanted.missing.slice(0, 4).join('; '))}</div>`);
   if (steps) parts.push(`<ol class="craft">${steps}</ol>`);
   const notes = c.notes.length ? details(`craft-notes-${item.id}`, 'Notlar', `<ul>${c.notes.map((n) => `<li class="muted">${esc(n)}</li>`).join('')}</ul>`) : '';
-  return `<section><h3>Craft koçu</h3>${parts.join('')}${notes}</section>`;
+  return `<section><h3>Craft koçu</h3>${parts.join('')}${notes}
+    ${['normal','magic','rare','unique'].includes(c.stage) ? details('sim-' + item.id, 'Craft simülatörü · bütçe ve satın alma kıyası', scenarioForm) : ''}</section>`;
 }
 
 function renderPrice(item: ItemView, s: AppSnapshot): string {
@@ -163,6 +167,13 @@ function renderPrice(item: ItemView, s: AppSnapshot): string {
       <dt>İlan</dt><dd>${r.total}${r.total === 0 ? ' <span class="muted">— benzer ilan yok; filtreler fazla sıkı olabilir</span>' : ''}</dd>
     </dl>
     ${evidence.band ? `<div>En ucuz ilanların ortadaki %50’si · ${divText(evidence.band.low, exPerDiv)} – ${divText(evidence.band.high, exPerDiv)}</div>` : ''}
+    ${item.rarity === 'Rare' || item.rarity === 'Unique' ? `<div class="note">${esc(r.league ?? s.settings.league)} · ${r.statCount ?? 0} stat filtresi · ${evidence.near} yakın ilan (explicit değerler ±%${item.rarity === 'Unique' ? 10 : 20}, aynı corruption durumu)</div>
+      ${evidence.guide ? `<h4>İlan başlangıç fiyatı</h4><dl>
+        <dt>Rekabetçi · %25</dt><dd>${divText(evidence.guide.quick, exPerDiv)}</dd>
+        <dt>Orta · %50</dt><dd>${divText(evidence.guide.typical, exPerDiv)}</dd>
+        <dt>Beklerim · %75</dt><dd>${divText(evidence.guide.patient, exPerDiv)}</dd>
+      </dl><div class="note">Yakın ilanların yüzdelikleri. Soket, rune, taban savunması ve açık mod yerlerini ayrıca kontrol et.</div>` :
+      '<div class="note">Satış önerisi için en az 5 yakın ilan, dar fiyat aralığı ve eksiksiz arama gerekiyor.</div>'}` : ''}
     ${evidence.notes.map(n => `<div class="note">${esc(n)}</div>`).join('')}
     ${r.relaxed ? `<div class="note">Birebir eşleşen ilan yoktu; ${r.relaxed.of} modun en az ${r.relaxed.min} tanesini tutan ilanlar gösteriliyor.</div>` : ''}
     <div class="row"><button data-open="${esc(r.url)}">Trade sitesinde aç</button>${button}</div>
@@ -420,7 +431,12 @@ function renderItem(s: AppSnapshot): string {
     ${renderVsEquipped(item, s)}
     <section><h3>Fiyat</h3>${renderPrice(item, s)}</section>
     ${renderCraft(item)}
-    <section><h3>Companion yorumu</h3>${renderReview(item, s)}</section>
+    <section><h3>Companion yorumu</h3>
+      ${details('chat-' + item.id, 'ChatGPT için kopyala · API anahtarı gerekmez',
+        `<p class="note">Özeti kontrol et, kopyala ve ChatGPT’ye yapıştır. Bu düğme yalnızca panoya yazar.</p>
+        <textarea id="chat-preview" aria-label="ChatGPT özeti" readonly rows="5">${esc(chatSummary(item, s.settings.league))}</textarea>
+        <button id="chat-copy">ChatGPT için kopyala</button>`)}
+      ${renderReview(item, s)}</section>
     ${history}
     ${how}`;
 }
@@ -684,12 +700,12 @@ function renderSettings(s: AppSnapshot): string {
       <dl>
         <dt>Bu ay</dt><dd>${st.aiUsage.month ? `$${st.aiUsage.usd.toFixed(3)} · ${st.aiUsage.calls} yorum <span class="muted">(${esc(st.aiUsage.month)}, tahmini)</span>` : 'henüz kullanım yok'}</dd>
       </dl>
-      <div class="note">Yalnızca bir eşyada “Companion yorumu al”a bastığında Claude API’ye tek istek gider (eşya metni, build’in ilgili slotları, karakter seviyesi, fiyat sonucu). Maliyet anahtarının hesabından düşer.</div>
+      <div class="note">Yalnızca bir eşyada “Companion yorumu al”a bastığında seçili sağlayıcıya eşya metni, sınıf, seviye, hedef uyumu, ekipman kıyası ve fiyat sonucu gönderilir. Claude ayrıca profil ve build bağlamı alır. ChatGPT aboneliği API ücretini kapsamaz. Önce modeli kaydet, sonra ilgili anahtarı gir.</div>
     </section>
-    <section><h3>Claude API anahtarı</h3>
+    <section><h3>${st.ai.model === 'gpt-5-mini' ? 'OpenAI' : 'Claude'} API anahtarı</h3>
       <div>${st.hasApiKey ? '<span class="status-reading">● kayıtlı (şifreli)</span>' : '<span class="status-idle">● yok</span>'}</div>
       ${st.secretStorageAvailable ? '' : '<div class="error note">Windows güvenli depolama kullanılamıyor; anahtar kaydedilemez.</div>'}
-      <div class="row"><input type="password" id="in-key" placeholder="sk-ant-…" autocomplete="off" /><button id="btn-key">Kaydet</button>${
+      <div class="row"><input type="password" id="in-key" placeholder="${st.ai.model === 'gpt-5-mini' ? 'sk-…' : 'sk-ant-…'}" autocomplete="off" /><button id="btn-key">Kaydet</button>${
         st.hasApiKey ? '<button id="btn-key-clear">Sil</button>' : ''
       }</div>
       <div class="note">Anahtar Electron safeStorage (Windows DPAPI) ile şifrelenip yalnızca bu bilgisayarda saklanır; arayüze geri gönderilmez.</div>
@@ -776,6 +792,8 @@ function checked(id: string): boolean {
 }
 
 function wire(): void {
+  wireCopy();
+  if (snap) wireScenario(snap);
   document.getElementById('btn-market')?.addEventListener('click', () => void api.refreshMarket());
   content.querySelectorAll<HTMLButtonElement>('[data-price]').forEach((b) =>
     b.addEventListener('click', () => void api.priceItem(Number(b.dataset['price']))),
@@ -920,6 +938,11 @@ function wire(): void {
     render();
   });
   document.getElementById('btn-key')?.addEventListener('click', async () => {
+    if (val('in-model') !== snap?.settings.ai.model) {
+      settingsMessage = 'Önce model seçimini kaydet.';
+      render();
+      return;
+    }
     const r = await api.setApiKey(val('in-key'));
     settingsMessage = r.ok ? 'anahtar kaydedildi' : `hata: ${r.error ?? ''}`;
     snap = await api.getSnapshot();

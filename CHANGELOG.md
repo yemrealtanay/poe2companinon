@@ -4,6 +4,20 @@ Sürüm numaraları [semver](https://semver.org/lang/tr/) kuralına uyar: `0.MIN
 
 ## [Yayınlanmadı]
 
+## [0.7.0] - 2026-12-22
+
+### Fiyat ve satış
+- Rare ve unique eşyalarda en ucuz ilanlar arasından aynı explicit modlara ve yakın değerlere sahip örnekleri ayır. En az beş yakın örnek ve yeterince dar dağılım varsa rekabetçi, orta ve beklemeye uygun üç başlangıç fiyatı gör. Gerçekleşmiş satış verisi kullanılmaz.
+- Aramaya sığmayan modlar artık gösteriliyor. Divine dışındaki ana para birimleri için kur dönüşümü düzeltildi.
+
+### ChatGPT ve OpenAI
+- Eşya ekranından build uyumu, ekipman kıyası ve fiyat özetini önizleyip ChatGPT’ye kopyala. Bu işlem için API anahtarı gerekmez.
+- Uygulama içi yorum için Ayarlar’dan OpenAI GPT-5 mini veya Claude seç. Önce modeli kaydet, ardından kendi API anahtarını gir. Anahtarlar ayrı şifrelenir. API kullanımı sağlayıcı tarafından ücretlendirilebilir.
+
+### Craft simülatörü
+- Craft koçunda bütçe, birim fiyat, adet ve ek giderlerle kaç deneme yapabileceğini gör. Fiyatı elle gir veya Market’ten al.
+- Kendi başarı şansını girersen bağımsız denemelerde en az bir başarı olasılığını, ortalama maliyeti ve hazır eşya ile farkı hesapla. Olasılık oyun verisinden alınmaz.
+
 ## [0.4.0] - 2026-12-22
 
 ### Eşya değerlendirmesi

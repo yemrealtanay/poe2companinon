@@ -454,7 +454,7 @@ function sanitizePatch(p: SettingsPatchView): SettingsPatchView {
   if (typeof p.updateCheck === 'boolean') out.updateCheck = p.updateCheck;
   if (p.ai && typeof p.ai === 'object') {
     const ai: NonNullable<SettingsPatchView['ai']> = {};
-    if (p.ai.model === 'claude-opus-5-5' || p.ai.model === 'claude-sonnet-5-5' || p.ai.model === 'claude-haiku-5-5') ai.model = p.ai.model;
+    if (p.ai.model === 'gpt-5-mini' || p.ai.model === 'claude-opus-5-5' || p.ai.model === 'claude-sonnet-5-5' || p.ai.model === 'claude-haiku-5-5') ai.model = p.ai.model;
     if (p.ai.effort === 'low' || p.ai.effort === 'medium' || p.ai.effort === 'high') ai.effort = p.ai.effort;
     out.ai = ai;
   }

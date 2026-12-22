@@ -7,7 +7,7 @@ import type { ReviewInput } from './context';
  * presses "Companion yorumu al" on an item. Two ways to get one:
  *  - Claude Desktop (no API key): the bundled extension reads the same
  *    context through the local bridge (src/core/bridge, src/mcp).
- *  - In-overlay (user's own API key): ClaudeReviewer in ./claude.ts.
+ *  - In-overlay (user's own API key): ClaudeReviewer or OpenAIReviewer.
  * Nothing else in the app imports the SDK.
  */
 
@@ -37,4 +37,4 @@ export interface ItemReviewer {
 
 /** Shown when no API key is set: points the user to Claude Desktop. */
 export const NO_KEY_HINT =
-  'API anahtarı yok. Claude Desktop kullanıyorsan Ayarlar → "Eklenti dosyasını hazırla" ile eklentiyi kur ve sohbette "son eşyamı yorumla" de.';
+  'Seçili sağlayıcı için API anahtarı yok. ChatGPT özetini kopyalayabilirsin. Claude Desktop kullanıyorsan Ayarlar → "Eklenti dosyasını hazırla" ile eklentiyi kur ve sohbette "son eşyamı yorumla" de.';

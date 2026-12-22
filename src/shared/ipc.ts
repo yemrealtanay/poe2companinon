@@ -121,10 +121,10 @@ export interface MarketView {
   updatedAt?: string;
   error?: string;
   leagues: string[];
-  currencies: { id: string; name: string; value: number; primary: string; exalted?: number }[];
+  currencies: { id: string; name: string; value: number; primary: string; divine?: number; exalted?: number }[];
 }
 
-export type AiModelId = 'claude-opus-5-5' | 'claude-sonnet-5-5' | 'claude-haiku-5-5';
+export type AiModelId = 'gpt-5-mini' | 'claude-opus-5-5' | 'claude-sonnet-5-5' | 'claude-haiku-5-5';
 export type AiEffortId = 'low' | 'medium' | 'high';
 
 export interface PublicSettingsView {
@@ -188,6 +188,9 @@ export type ItemPriceView =
       listings: { amount: number; currency: string; divine?: number; duplicateSeller?: boolean; indexed?: string }[];
       minDivine?: number;
       medianDivine?: number;
+      league?: string;
+      statCount?: number;
+      similarDivines?: number[];
       exaltedPerDivine?: number;
       relaxed?: { min: number; of: number };
       searched: string[];

@@ -51,9 +51,10 @@ export interface Settings {
   networkContact: string;
   /** Claude API key encrypted with Electron safeStorage (base64). Never stored in plain text. */
   apiKeyEncrypted?: string;
+  openaiKeyEncrypted?: string;
 }
 
-export const AI_MODELS = ['claude-opus-5-5', 'claude-sonnet-5-5', 'claude-haiku-5-5'] as const;
+export const AI_MODELS = ['gpt-5-mini', 'claude-opus-5-5', 'claude-sonnet-5-5', 'claude-haiku-5-5'] as const;
 export type AiModel = (typeof AI_MODELS)[number];
 export const AI_EFFORTS = ['low', 'medium', 'high'] as const;
 export type AiEffort = (typeof AI_EFFORTS)[number];
@@ -68,9 +69,9 @@ export interface AiUsage {
 }
 
 /** What the renderer may see: no secret material at all. */
-export type PublicSettings = Omit<Settings, 'apiKeyEncrypted'> & { hasApiKey: boolean; secretStorageAvailable: boolean };
+export type PublicSettings = Omit<Settings, 'apiKeyEncrypted' | 'openaiKeyEncrypted'> & { hasApiKey: boolean; secretStorageAvailable: boolean };
 
-export type SettingsPatch = Partial<Omit<Settings, 'version' | 'apiKeyEncrypted' | 'overlay' | 'ai' | 'aiUsage'>> & {
+export type SettingsPatch = Partial<Omit<Settings, 'version' | 'openaiKeyEncrypted' | 'apiKeyEncrypted' | 'overlay' | 'ai' | 'aiUsage'>> & {
   /** `x`/`y` null forgets the dragged position. */
   overlay?: Partial<Omit<Settings['overlay'], 'x' | 'y'>> & { x?: number | null; y?: number | null };
   ai?: Partial<Settings['ai']>;
@@ -119,6 +120,7 @@ function merge(base: Settings, raw: unknown): Settings {
   if (typeof r.buildPlannerDir === 'string') s.buildPlannerDir = r.buildPlannerDir;
   if (typeof r.league === 'string' && r.league) s.league = r.league;
   if (typeof r.networkContact === 'string') s.networkContact = r.networkContact;
+  if (typeof r.openaiKeyEncrypted === 'string' && r.openaiKeyEncrypted) s.openaiKeyEncrypted = r.openaiKeyEncrypted;
   if (typeof r.apiKeyEncrypted === 'string' && r.apiKeyEncrypted) s.apiKeyEncrypted = r.apiKeyEncrypted;
   if (typeof r.autoPrice === 'boolean') s.autoPrice = r.autoPrice;
   if (typeof r.levelReminders === 'boolean') s.levelReminders = r.levelReminders;
@@ -187,14 +189,15 @@ export class SettingsStore {
   }
 
   getPublic(): PublicSettings {
-    const { apiKeyEncrypted, ...rest } = this.get();
-    return { ...rest, hasApiKey: Boolean(apiKeyEncrypted), secretStorageAvailable: this.codec.isAvailable() };
+    const { apiKeyEncrypted, openaiKeyEncrypted, ...rest } = this.get();
+    return { ...rest, hasApiKey: Boolean(rest.ai.model === 'gpt-5-mini' ? openaiKeyEncrypted : apiKeyEncrypted), secretStorageAvailable: this.codec.isAvailable() };
   }
 
   async update(patch: SettingsPatch): Promise<Settings> {
     const next = merge(this.current, {
       ...this.current,
       ...patch,
+      openaiKeyEncrypted: this.current.openaiKeyEncrypted,
       apiKeyEncrypted: this.current.apiKeyEncrypted,
       aiUsage: this.current.aiUsage,
       overlay: { ...this.current.overlay, ...(patch.overlay ?? {}) },
@@ -220,22 +223,29 @@ export class SettingsStore {
     return { ...this.current.aiUsage };
   }
 
+  private keyField() {
+    return this.current.ai.model === 'gpt-5-mini' ? 'openaiKeyEncrypted' : 'apiKeyEncrypted';
+  }
+
   async setApiKey(key: string): Promise<void> {
     const trimmed = key.trim();
     if (!trimmed) return this.clearApiKey();
     if (!this.codec.isAvailable()) throw new SecretStorageUnavailableError();
-    this.current.apiKeyEncrypted = this.codec.encrypt(trimmed).toString('base64');
+    if ((this.keyField() === 'openaiKeyEncrypted' && trimmed.startsWith('sk-ant-')) ||
+        (this.keyField() === 'apiKeyEncrypted' && /^sk-(proj-|svcacct-)/.test(trimmed)))
+      throw new Error('Anahtar seçili sağlayıcıyla eşleşmiyor. Önce modeli kaydet.');
+    this.current[this.keyField()] = this.codec.encrypt(trimmed).toString('base64');
     await this.save();
   }
 
   async clearApiKey(): Promise<void> {
-    delete this.current.apiKeyEncrypted;
+    delete this.current[this.keyField()];
     await this.save();
   }
 
   /** Decrypted key for the main process only (Faz 1 AI calls). */
   getApiKey(): string | undefined {
-    const enc = this.current.apiKeyEncrypted;
+    const enc = this.current[this.keyField()];
     if (!enc || !this.codec.isAvailable()) return undefined;
     try {
       return this.codec.decrypt(Buffer.from(enc, 'base64'));

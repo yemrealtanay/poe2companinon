@@ -56,6 +56,9 @@ export interface TradeItemPrice {
   relaxed?: { min: number; of: number };
   /** poe.ninja rate used for conversion, for display in exalted. */
   exaltedPerDivine?: number;
+  statCount?: number;
+  league?: string;
+  similarDivines?: number[];
   /** Human-readable description of what was searched (Turkish). */
   searched: string[];
   /** Stat lines of the item that had no trade stat match and were left out. */
@@ -102,7 +105,8 @@ export function isStackable(item: ParsedItem): boolean {
 export function ratesFromPrices(prices: CurrencyPrice[]): Record<string, number> {
   const rates: Record<string, number> = { divine: 1 };
   for (const p of prices) {
-    if (p.value > 0 && rates[p.id] === undefined) rates[p.id] = 1 / p.value;
+    const div = p.primary === 'divine' ? p.value : p.valueIn['divine'];
+    if (div !== undefined && Number.isFinite(div) && div > 0 && rates[p.id] === undefined) rates[p.id] = 1 / div;
   }
   return rates;
 }
@@ -201,10 +205,8 @@ export function buildTradeQuery(item: ParsedItem, statIndex: Map<string, Trade2S
       if (item.base) query.query.type = item.base;
       searched.push(`Unique: ${item.name}`);
     }
-    if (item.corrupted) {
-      query.query.filters = { misc_filters: { filters: { corrupted: { option: 'true' } } } };
-      searched.push('Bozulmuş (corrupted)');
-    }
+    query.query.filters = { misc_filters: { filters: { corrupted: { option: String(item.corrupted) } } } };
+    searched.push(item.corrupted ? 'Bozulmuş (corrupted)' : 'Bozulmamış');
     return { query, searched, unmatched, statFilterCount: 0 };
   }
 
@@ -225,10 +227,15 @@ export function buildTradeQuery(item: ParsedItem, statIndex: Map<string, Trade2S
     if (!statIndex) return 'Trade stat listesi yüklenemedi.';
     query.query.type = item.base;
     searched.push(`Taban: ${item.base}`);
+    query.query.filters = { misc_filters: { filters: { corrupted: { option: String(item.corrupted) } } } };
+    searched.push(item.corrupted ? 'Bozulmuş (corrupted)' : 'Bozulmamış');
     const filters: Trade2StatFilter[] = [];
     const used = new Set<string>();
     const add = (id: string, min: number | undefined, label: string) => {
-      if (used.has(id) || filters.length >= MAX_STAT_FILTERS) return;
+      if (used.has(id) || filters.length >= MAX_STAT_FILTERS) {
+        unmatched.push(label);
+        return;
+      }
       used.add(id);
       const f: Trade2StatFilter = { id };
       if (min !== undefined) f.value = { min };
@@ -309,10 +316,13 @@ export class ItemPriceService {
       const prices = normalizeExchangeOverview(await this.deps.ninja.exchangeOverview(league, type));
       const p = prices.find((x) => x.name.toLowerCase() === name);
       if (!p) continue;
-      const out: NinjaItemPrice = { kind: 'ninja', name: p.name, overview: type, divine: p.value };
+      const divine = p.valueIn['divine'];
+      if (divine === undefined || !Number.isFinite(divine) || divine <= 0)
+        return { kind: 'unpriced', reason: 'Divine kuru bulunamadı.' };
+      const out: NinjaItemPrice = { kind: 'ninja', name: p.name, overview: type, divine };
       if (p.valueIn.exalted !== undefined) out.exalted = p.valueIn.exalted;
       if (p.valueIn.chaos !== undefined) out.chaos = p.valueIn.chaos;
-      if (item.stackSize && item.stackSize.current > 1) out.stackDivine = p.value * item.stackSize.current;
+      if (item.stackSize && item.stackSize.current > 1) out.stackDivine = divine * item.stackSize.current;
       if (p.change7d !== undefined) out.change7d = p.change7d;
       if (p.volume !== undefined) out.volume = p.volume;
       return out;
@@ -364,6 +374,8 @@ export class ItemPriceService {
       /* prices stay in their own currency */
     }
     const priced = priceListings(listings, rates);
+    const similar = item.rarity === 'Unique' || item.rarity === 'Rare'
+      ? listings.filter(l => comparableRolls(item, l)) : [];
     const divs = priced.filter(p => !p.duplicateSeller).map((p) => p.divine).filter((x): x is number => x !== undefined).sort((a, b) => a - b);
     const out: TradeItemPrice = {
       kind: 'trade',
@@ -371,6 +383,11 @@ export class ItemPriceService {
       url: Trade2SearchClient.searchUrl(league, search.id),
       total: search.total,
       listings: priced,
+      statCount: plan.statFilterCount,
+      league,
+      similarDivines: priceListings(similar, rates)
+        .flatMap(p => p.duplicateSeller || p.divine === undefined ? [] : [p.divine])
+        .sort((a, b) => a - b),
       searched: relaxedMin
         ? [...plan.searched, `Tam eşleşen ilan yok → ${plan.statFilterCount} modun en az ${relaxedMin} tanesini tutan ilanlar`]
         : plan.searched,
@@ -385,6 +402,29 @@ export class ItemPriceService {
     }
     return out;
   }
+}
+
+/** Conservative subset for listing guidance. Compare every explicit number;
+ * repeated lines consume separate matches. Never infer a missing roll. */
+export function comparableRolls(item: ParsedItem, listing: Trade2Listing): boolean {
+  const other = listing.item;
+  if (!other || item.unidentified || item.mirrored || other['mirrored'] || other['identified'] === false ||
+      Boolean(other['corrupted']) !== item.corrupted || item.secondaryMods.length) return false;
+  const mods = other['explicitMods'];
+  if (!Array.isArray(mods) || !mods.length || mods.length !== item.explicitMods.length) return false;
+  const remaining = mods.filter((s): s is string => typeof s === 'string');
+  const tolerance = item.rarity === 'Unique' ? 0.1 : 0.2;
+  return item.explicitMods.every(m => {
+    const index = remaining.findIndex(line => {
+      if (normalizeStatText(line) !== normalizeStatText(m.text)) return false;
+      const rolls = (line.match(/[+-]?\d+(?:\.\d+)?/g) ?? []).map(Number);
+      return rolls.length === m.values.length && rolls.every((v, i) =>
+        Math.abs(v - m.values[i]!) <= tolerance * Math.abs(m.values[i]!));
+    });
+    if (index < 0) return false;
+    remaining.splice(index, 1);
+    return true;
+  });
 }
 
 /** One lowest converted offer per known account. Never expose account names. */

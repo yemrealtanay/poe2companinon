@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>PoE2 Companion: Path of Exile 2 için yol arkadaşı</title>
-  <meta name="description" content="Path of Exile 2 için oyunun üstünde duran yol arkadaşı: build uyumu, fiyat, giyili ekipman kıyası ve Claude ile build danışmanlığı. Windows için ücretsiz." />
+  <meta name="description" content="Path of Exile 2 için oyunun üstünde duran yol arkadaşı: build uyumu, fiyat, giyili ekipman kıyası ve ChatGPT ve Claude desteği. Windows için ücretsiz." />
   <meta property="og:title" content="PoE2 Companion" />
   <meta property="og:description" content="Build’ini bilen, eşyalarını değerlendiren Path of Exile 2 overlay’i. Windows için ücretsiz." />
   <meta property="og:image" content="https://yemrealtanay.github.io/poe2companinon/img/item.webp" />
@@ -18,7 +18,7 @@
     <div class="links">
       <a href="#ozellikler">Özellikler</a>
       <a href="#kurulum">Kurulum</a>
-      <a href="#claude">Claude</a>
+      <a href="#claude">AI</a>
       <a href="#patches">Yama notları</a>
       <a href="#sss">SSS</a>
       <a class="gh" href="https://github.com/yemrealtanay/poe2companinon">GitHub</a>
@@ -29,7 +29,7 @@
     <div class="copy">
       <p class="eyebrow"><span lang="en">Path of Exile 2</span> · Windows · ücretsiz</p>
       <h1>Build’ini bilen<br /><span>yol arkadaşı.</span></h1>
-      <p class="lead">Oyunun üstünde duran küçük bir pencere. Kopyaladığın eşyanın build’ine uyup uymadığını, giydiğinden iyi olup olmadığını ve kaç para ettiğini söyler. İstersen Claude ile oturup build’ini konuşursun.</p>
+      <p class="lead">Oyunun üstünde duran küçük bir pencere. Kopyaladığın eşyanın build’ine uyup uymadığını, giydiğinden iyi olup olmadığını ve kaç para ettiğini söyler. Craft bütçeni hesapla, eşyanı ChatGPT veya Claude ile değerlendir.</p>
       <div class="cta">
         <a class="btn primary" id="dl-setup" href="https://github.com/yemrealtanay/poe2companinon/releases/latest/download/PoE2-Companion-Setup.exe">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16" /></svg>
@@ -127,8 +127,9 @@
 
     <section id="claude" class="claude">
       <div class="text">
-        <p class="eyebrow">Claude Desktop ile</p>
+        <p class="eyebrow">ChatGPT ve Claude</p>
         <h2>“Build danışmanım ol.”</h2>
+        <p>Eşya ekranında <b>ChatGPT için kopyala</b> ile özeti incele ve kendi sohbetine yapıştır. Uygulama içinden yorum almak için Ayarlar’da OpenAI veya Claude modelini kaydet ve kendi API anahtarını gir. API ücreti sohbet aboneliğinden ayrıdır.</p>
         <p>Claude Desktop kullanıyorsan Companion’ı ona bağla: Claude karakterini, build’ini, giydiklerini, hedeflerini ve kopyaladığın eşyaları görür. İlk sohbette ne hedeflediğini sorar, verdiği önerileri hatırlar. API anahtarı gerekmez; yorumu kendi Claude hesabın yapar.</p>
       </div>
       <ol class="mini-steps">
@@ -162,11 +163,11 @@
       </details>
       <details>
         <summary>Hesabım için risk var mı?</summary>
-        <p>Companion GGG’nin üçüncü parti araç kurallarına göre yazıldı: oyunun belleğini okumaz, oyun istemcisine dokunmaz, oyuna tuş ya da makro göndermez. Bir kısayol en fazla bir iş yapar; panoyu yalnızca sen kısayola bastığında, bir kez okur. Oyunun yazdığı Client.txt’yi ve Build Planner dosyalarını okur, hepsi overlay’in “Okunanlar” sekmesinde görünür.</p>
+        <p>Companion oyunun belleğini okumaz, oyun istemcisine dokunmaz, oyuna tuş ya da makro göndermez. Bir kısayol en fazla bir iş yapar; panoyu yalnızca sen kısayola bastığında, bir kez okur. Oyunun yazdığı Client.txt’yi ve Build Planner dosyalarını okur, hepsi overlay’in “Okunanlar” sekmesinde görünür.</p>
       </details>
       <details>
         <summary>Verilerim nereye gidiyor?</summary>
-        <p>Hiçbir yere. Ayarlar, giydiğin eşyalar, hedeflerin ve öneriler yalnızca senin bilgisayarında durur (<code>%APPDATA%\PoE2 Companion</code>). Ağa giden istekler: fiyat için poe.ninja ve resmi trade sitesi, yeni sürüm için GitHub. Claude’a yalnızca sen istediğinde, o eşya ve build bilgisi gider.</p>
+        <p>Ayarlar, giydiğin eşyalar, hedeflerin ve öneriler yalnızca senin bilgisayarında durur (<code>%APPDATA%\PoE2 Companion</code>). Ağa giden istekler: fiyat için poe.ninja ve resmi trade sitesi, yeni sürüm için GitHub. Yorum istediğinde seçtiğin sağlayıcı eşya, build uyumu, ekipman ve fiyat bilgilerini alır. Claude ayrıca profil bağlamını kullanabilir. ChatGPT için kopyalama yalnızca panoya yazar.</p>
       </details>
       <details>
         <summary>Overlay oyunda görünmüyor.</summary>

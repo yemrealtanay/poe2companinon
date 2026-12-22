@@ -1,6 +1,7 @@
 import { EventEmitter } from 'node:events';
 import { basename, dirname, join } from 'node:path';
 import { NO_KEY_HINT, type ItemReview } from '../core/ai/advisor';
+import { OpenAIReviewer, OPENAI_MODEL } from '../core/ai/openai';
 import { ClaudeReviewer, ReviewError } from '../core/ai/claude';
 import { buildContext, characterContext, reviewInput } from '../core/ai/context';
 import { craftPlan } from '../core/craft';
@@ -224,7 +225,7 @@ export class AppController extends EventEmitter<ControllerEvents> {
 
   private updateHosts(): void {
     const hosts = [...MARKET_HOSTS];
-    if (this.settings.getPublic().hasApiKey) hosts.push(`${AI_HOST} (yalnızca “Companion yorumu al” ile)`);
+    if (this.settings.getPublic().hasApiKey) hosts.push(`${this.settings.get().ai.model === OPENAI_MODEL ? 'api.openai.com' : AI_HOST} (yalnızca “Companion yorumu al” ile)`);
     if (this.settings.get().updateCheck) hosts.push('api.github.com (yeni sürüm kontrolü); github.com ve release-assets.githubusercontent.com (yalnızca “Güncelle”ye basınca indirme)');
     this.reads.network.hosts = hosts;
   }
@@ -445,6 +446,10 @@ export class AppController extends EventEmitter<ControllerEvents> {
       this.reads.network.userAgent = this.userAgent();
     }
     if (after.league !== before.league) {
+      for (const entry of this.items) {
+        entry.price = { status: 'idle' };
+        entry.review = { status: 'idle' };
+      }
       this.market = { league: after.league, leagues: this.market.leagues, currencies: [] };
     }
     if (after.clientLogPath !== before.clientLogPath || after.buildPlannerDir !== before.buildPlannerDir) {
@@ -453,7 +458,7 @@ export class AppController extends EventEmitter<ControllerEvents> {
       await this.applySources();
     }
     if (after.mcpBridge !== before.mcpBridge) await this.applyBridge();
-    if (after.updateCheck !== before.updateCheck) this.updateHosts();
+    if (after.ai.model !== before.ai.model || after.updateCheck !== before.updateCheck) this.updateHosts();
     this.reads.clipboard.hotkey = after.overlay.itemHotkey;
     this.emit('changed');
   }
@@ -743,7 +748,9 @@ export class AppController extends EventEmitter<ControllerEvents> {
         auto,
         run: async () => {
           try {
-            const result = await this.priceService.price(entry.parsed, this.settings.get().league);
+            const league = this.settings.get().league;
+            const result = await this.priceService.price(entry.parsed, league);
+            if (this.settings.get().league !== league) return;
             entry.price = { status: 'done', result, at: new Date().toLocaleTimeString() };
           } catch (err) {
             entry.price = { status: 'error', error: priceErrorMessage(err), at: new Date().toLocaleTimeString() };
@@ -769,6 +776,7 @@ export class AppController extends EventEmitter<ControllerEvents> {
     const entry = this.findItem(id);
     if (!entry) return Promise.resolve();
     if (entry.reviewing) return entry.reviewing;
+    const { ai: { model, effort }, league } = this.settings.get();
     const key = this.settings.getApiKey();
     if (!key) {
       entry.review = { status: 'error', error: NO_KEY_HINT };
@@ -780,9 +788,14 @@ export class AppController extends EventEmitter<ControllerEvents> {
     entry.reviewing = (async () => {
       try {
         if (entry.price.status === 'idle' || entry.pricing) await this.priceItem(entry.id);
-        const { model, effort } = this.settings.get().ai;
-        const review = await ClaudeReviewer.fromApiKey(key).reviewItem(this.reviewInputFor(entry), { model, effort });
+        if (this.settings.get().league !== league || this.settings.get().ai.model !== model || this.settings.getApiKey() !== key) {
+          entry.review = { status: 'idle' };
+          return;
+        }
+        const reviewer = model === OPENAI_MODEL ? new OpenAIReviewer(key) : ClaudeReviewer.fromApiKey(key);
+        const review = await reviewer.reviewItem(this.reviewInputFor(entry), { model, effort });
         await this.settings.addAiUsage({ usd: review.usage.usd, inputTokens: review.usage.inputTokens, outputTokens: review.usage.outputTokens });
+        if (this.settings.get().league !== league) return;
         entry.review = { status: 'done', result: review, at: new Date().toLocaleTimeString() };
       } catch (err) {
         const usage = (err as { usage?: { usd: number; inputTokens: number; outputTokens: number } }).usage;
@@ -966,8 +979,10 @@ export class AppController extends EventEmitter<ControllerEvents> {
     }
     try {
       const prices = await ninja.currencyPrices(league);
-      this.market.currencies = prices.slice(0, 12).map((p) => {
+      if (league !== this.settings.get().league) return;
+      this.market.currencies = prices.filter((p, i) => i < 12 || /^(divine|exalted|chaos|annul|regal|alchemy|aug|transmute|vaal)$/.test(p.id)).map((p) => {
         const c: MarketView['currencies'][number] = { id: p.id, name: p.name, value: p.value, primary: p.primary };
+        if (p.valueIn['divine'] !== undefined) c.divine = p.valueIn['divine'];
         if (p.valueIn['exalted'] !== undefined) c.exalted = p.valueIn['exalted'];
         return c;
       });
