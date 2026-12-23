@@ -135,3 +135,19 @@ it('keeps provider keys isolated across migration, restart and deletion', async 
   await next.update({ ai: { model: 'claude-opus-5-5' } });
   expect(next.getApiKey()).toBe('sk-ant-test');
 });
+
+it('keeps language and migrates the legacy item shortcut only once', async () => {
+  const file=join(dir,'legacy.json');
+  writeFileSync(file,JSON.stringify({overlay:{itemHotkey:'Alt+D'}}));
+  const store=new SettingsStore(file,fakeCodec());
+  expect((await store.load()).overlay.itemHotkey).toBe('F8');
+  await store.update({language:'en',overlay:{itemHotkey:'Alt+D'}});
+  const loaded=await new SettingsStore(file,fakeCodec()).load();
+  expect(loaded.language).toBe('en');
+  expect(loaded.overlay.itemHotkey).toBe('Alt+D');
+});
+it('preserves an existing custom shortcut when upgrading',async()=>{
+  const file=join(dir,'custom.json');
+  writeFileSync(file,JSON.stringify({overlay:{itemHotkey:'F7'}}));
+  expect((await new SettingsStore(file,fakeCodec()).load()).overlay.itemHotkey).toBe('F7');
+});

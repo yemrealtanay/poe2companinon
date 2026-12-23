@@ -1,3 +1,4 @@
+import { setLanguage } from './language';
 import { campaign } from '../../shared/campaign';
 import { tradeForm, wireTrade } from './tradeEditor';
 import { renderDefence, wireDefence, forgetDefence } from './defence';
@@ -442,7 +443,7 @@ function renderItem(s: AppSnapshot): string {
     <section><h3>Companion yorumu</h3>
       ${details('chat-' + item.id, 'ChatGPT için kopyala · API anahtarı gerekmez',
         `<p class="note">Özeti kontrol et, kopyala ve ChatGPT’ye yapıştır. Bu düğme yalnızca panoya yazar.</p>
-        <textarea id="chat-preview" aria-label="ChatGPT özeti" readonly rows="5">${esc(chatSummary(item, s.settings.league))}</textarea>
+        <textarea id="chat-preview" aria-label="ChatGPT özeti" readonly rows="5">${esc(chatSummary(item, s.settings.league,s.settings.language))}</textarea>
         <button id="chat-copy">ChatGPT için kopyala</button>`)}
       ${renderReview(item, s)}</section>
     ${history}
@@ -630,6 +631,8 @@ function sizeOptions(values: number[], current: number): string {
 function renderSettings(s: AppSnapshot): string {
   const st = s.settings;
   return `
+    <section><label for="language">Language / Dil</label>
+      <select id="language"><option value="tr" ${st.language!=='en'?'selected':''}>Türkçe</option><option value="en" ${st.language==='en'?'selected':''}>English (Beta)</option></select></section>
     <section><h3>Dosya yolları</h3>
       <label for="in-log">Client.txt yolu (boş = otomatik bul)</label>
       <input type="text" id="in-log" value="${esc(st.clientLogPath)}" placeholder="${esc(s.reads.clientLog.path)}" />
@@ -746,6 +749,7 @@ function render(): void {
     : `Tıklama geçirgenliği: fare overlay’in içinden oyuna geçsin (${short(snap.settings.overlay.clickThroughHotkey)})`;
   document.body.classList.toggle('clickthrough', ct);
   if (ct && overTitlebar) void api.setMouseIgnore(false);
+  setLanguage(snap.settings.language ?? 'tr');
   const collapsed = snap.settings.overlay.collapsed;
   document.body.classList.toggle('collapsed', collapsed);
   const cb = document.getElementById('btn-collapse')!;
@@ -805,6 +809,11 @@ function checked(id: string): boolean {
 }
 
 function wire(): void {
+  document.getElementById('language')?.addEventListener('change',async () => {
+    snap = await api.updateSettings({language:val('language')==='en'?'en':'tr'});
+    lastContent='';
+    render();
+  });
   const selected = snap?.item;
   if (selected && tab==='item') wireTrade(selected,edit=>void api.priceItem(selected.id,edit));
   if (snap && tab === 'defence') wireDefence(snap, esc, () => setTab('equipment'));

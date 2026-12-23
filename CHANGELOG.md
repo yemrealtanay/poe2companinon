@@ -4,6 +4,14 @@ Sürüm numaraları [semver](https://semver.org/lang/tr/) kuralına uyar: `0.MIN
 
 ## [Yayınlanmadı]
 
+## [0.9.8] - 2026-12-24
+
+### English (Beta) / Türkçe
+- Open Ayarlar → Language / Dil and choose English. The overlay remembers your language. Some messages and older release notes remain in Turkish.
+- The download page supports both English and Turkish.
+- Ayarlar → Language / Dil üzerinden İngilizce veya Türkçe seçebilirsin. İngilizce arayüz beta aşamasında. Bazı dinamik mesajlar ve eski sürüm notları Türkçe kalabilir.
+- Dil tercihi oyun içi metinleri değiştirmez. Bölge ve eşya tanıma İngilizce oyun istemcisi içindir.
+
 ## [0.9.7] - 2026-12-24
 
 ### Trade ve Campaign

@@ -840,7 +840,7 @@ export class AppController extends EventEmitter<ControllerEvents> {
           return;
         }
         const reviewer = model === OPENAI_MODEL ? new OpenAIReviewer(key) : ClaudeReviewer.fromApiKey(key);
-        const review = await reviewer.reviewItem(this.reviewInputFor(entry), { model, effort });
+        const review = await reviewer.reviewItem(this.reviewInputFor(entry), { model, effort, language: this.settings.get().language });
         await this.settings.addAiUsage({ usd: review.usage.usd, inputTokens: review.usage.inputTokens, outputTokens: review.usage.outputTokens });
         if (this.settings.get().league !== league) return;
         entry.review = { status: 'done', result: review, at: new Date().toLocaleTimeString() };
@@ -1091,6 +1091,7 @@ export class AppController extends EventEmitter<ControllerEvents> {
         league: pub.league,
         overlay: pub.overlay,
         networkContact: pub.networkContact,
+        language: pub.language,
         autoPrice: pub.autoPrice,
         levelReminders: pub.levelReminders,
         ai: pub.ai,

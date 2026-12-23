@@ -231,28 +231,29 @@ async function installClaudeExtension(): Promise<{ ok: boolean; message: string;
 function refreshTrayMenu(): void {
   if (!tray) return;
   const s = controller.settings.get();
+  const en = s.language==='en';
   tray.setToolTip(`PoE2 Companion ${controller.version} — ${s.overlay.hotkey}`);
   tray.setContextMenu(
     Menu.buildFromTemplate([
-      { label: overlay?.isVisible() ? 'Overlay’i gizle' : 'Overlay’i göster', click: toggleOverlay },
+      { label: en ? (overlay?.isVisible() ? 'Hide overlay':'Show overlay') : overlay?.isVisible() ? 'Overlay’i gizle' : 'Overlay’i göster', click: toggleOverlay },
       {
-        label: `Tıklama geçirgen (${s.overlay.clickThroughHotkey})`,
+        label: `${en ? "Click-through" : "Tıklama geçirgen"} (${s.overlay.clickThroughHotkey})`,
         type: 'checkbox',
         checked: s.overlay.clickThrough,
         click: (item) => void setClickThrough(item.checked),
       },
       { type: 'separator' },
-      { label: `Kısayol: ${s.overlay.hotkey}${controller.hotkeyRegistered ? '' : ' (kayıt edilemedi)'}`, enabled: false },
+      { label: `${en ? "Shortcut" : "Kısayol"}: ${s.overlay.hotkey}${controller.hotkeyRegistered ? '' : ' (kayıt edilemedi)'}`, enabled: false },
       {
-        label: `Eşya kısayolu: ${s.overlay.itemHotkey}${controller.itemHotkeyRegistered ? '' : ' (kayıt edilemedi)'}`,
+        label: `${en ? "Item shortcut" : "Eşya kısayolu"}: ${s.overlay.itemHotkey}${controller.itemHotkeyRegistered ? '' : ' (kayıt edilemedi)'}`,
         enabled: false,
       },
       {
-        label: `Ekipman kısayolu: ${s.overlay.equipHotkey}${controller.equipHotkeyRegistered ? '' : ' (kayıt edilemedi)'}`,
+        label: `${en ? "Gear shortcut" : "Ekipman kısayolu"}: ${s.overlay.equipHotkey}${controller.equipHotkeyRegistered ? '' : ' (kayıt edilemedi)'}`,
         enabled: false,
       },
       {
-        label: 'Mini mod (yalnızca özet satırı)',
+        label: en ? 'Mini mode' : 'Mini mod (yalnızca özet satırı)',
         type: 'checkbox',
         checked: s.overlay.collapsed,
         click: (item) =>
@@ -261,19 +262,19 @@ function refreshTrayMenu(): void {
           }),
       },
       {
-        label: 'Konumu sıfırla (sağ üst)',
+        label: en ? 'Reset position' : 'Konumu sıfırla (sağ üst)',
         click: () =>
           void controller.updateSettings({ overlay: { x: null, y: null } }).then(() => overlay?.setBounds(overlayBounds())),
       },
       { type: 'separator' },
       {
-        label: controller.update.status === 'ready' ? `Yeniden başlat ve ${controller.update.latest ?? ''} sürümünü kur` : 'Güncellemeleri denetle',
+        label: en ? (controller.update.status==='ready'?'Restart and install update':'Check for updates') : controller.update.status === 'ready' ? `Yeniden başlat ve ${controller.update.latest ?? ''} sürümünü kur` : 'Güncellemeleri denetle',
         enabled: updater?.mode !== 'dev',
         click: () => (controller.update.status === 'ready' ? updater.install() : void updater.check()),
       },
-      { label: 'Ayarlar klasörünü aç', click: () => void shell.openPath(app.getPath('userData')) },
+      { label: en ? 'Open settings folder' : 'Ayarlar klasörünü aç', click: () => void shell.openPath(app.getPath('userData')) },
       { type: 'separator' },
-      { label: 'Çıkış', click: () => app.quit() },
+      { label: en ? 'Quit' : 'Çıkış', click: () => app.quit() },
     ]),
   );
 }
@@ -449,6 +450,7 @@ function sanitizePatch(p: SettingsPatchView): SettingsPatchView {
     if (typeof p.overlay.collapsed === 'boolean') o.collapsed = p.overlay.collapsed;
     out.overlay = o;
   }
+  if (p.language==='en' || p.language==='tr') out.language=p.language;
   if (typeof p.autoPrice === 'boolean') out.autoPrice = p.autoPrice;
   if (typeof p.levelReminders === 'boolean') out.levelReminders = p.levelReminders;
   if (typeof p.mcpBridge === 'boolean') out.mcpBridge = p.mcpBridge;
@@ -469,7 +471,9 @@ app.on('second-instance', () => {
 
 app.whenReady().then(async () => {
   if (process.platform === 'win32') app.setAppUserModelId('com.poe2companion.app');
-  controller = new AppController(new SettingsStore(join(app.getPath('userData'), 'settings.json'), codec), __APP_VERSION__);
+  const settingsFile = join(app.getPath('userData'), 'settings.json');
+  const firstRun = !existsSync(settingsFile);
+  controller = new AppController(new SettingsStore(settingsFile, codec), __APP_VERSION__);
   controller.extensionPath = extensionPath();
   controller.on('changed', broadcast);
   updater = new Updater(controller, () => {
@@ -478,6 +482,9 @@ app.whenReady().then(async () => {
   });
   registerIpc();
   await controller.start();
+  if (firstRun && !app.getLocale().toLowerCase().startsWith('tr')) {
+    await controller.updateSettings({ language:'en' });
+  }
   updater.start();
   registerHotkeys();
   createTray();

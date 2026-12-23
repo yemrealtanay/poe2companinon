@@ -194,7 +194,7 @@ export const REVIEW_SCHEMA = {
   required: ['verdict', 'headline', 'reasons', 'buildFit', 'priceNote'],
   properties: {
     verdict: { type: 'string', enum: ['use', 'keep', 'sell', 'craft', 'vendor'] },
-    headline: { type: 'string', description: 'Tek cümlelik öneri (Türkçe).' },
+    headline: { type: 'string', description: 'Tek cümlelik öneri.' },
     reasons: { type: 'array', items: { type: 'string' }, description: 'En fazla 4 kısa gerekçe.' },
     buildFit: { type: 'string', description: 'Build uyumu hakkında 1-2 cümle.' },
     priceNote: { type: 'string', description: 'Fiyat hakkında 1-2 cümle; veri yoksa bunu söyle.' },

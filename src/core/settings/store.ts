@@ -33,6 +33,7 @@ export interface Settings {
     y?: number;
   };
   /** Look up the price right after an item is captured (one poe.ninja or trade2 lookup per press). */
+  language: 'tr' | 'en';
   autoPrice: boolean;
   /** Show a reminder card when the character levels up (from the Client.txt and the Build Planner plan already read). */
   levelReminders: boolean;
@@ -86,6 +87,7 @@ export const DEFAULT_SETTINGS: Settings = {
   league: 'Standard',
   overlay: { hotkey: 'CommandOrControl+Shift+Space', itemHotkey: 'F8', equipHotkey: 'Alt+Shift+D', clickThroughHotkey: 'CommandOrControl+Shift+X', clickThrough: false, opacity: 0.92, collapsed: false, width: 420, height: 720, zoom: 1 },
   networkContact: '',
+  language: 'tr',
   autoPrice: true,
   levelReminders: true,
   ai: { model: 'claude-opus-5-5', effort: 'medium' },
@@ -122,6 +124,7 @@ function merge(base: Settings, raw: unknown): Settings {
   if (typeof r.networkContact === 'string') s.networkContact = r.networkContact;
   if (typeof r.openaiKeyEncrypted === 'string' && r.openaiKeyEncrypted) s.openaiKeyEncrypted = r.openaiKeyEncrypted;
   if (typeof r.apiKeyEncrypted === 'string' && r.apiKeyEncrypted) s.apiKeyEncrypted = r.apiKeyEncrypted;
+  if (r.language==='en' || r.language==='tr') s.language=r.language;
   if (typeof r.autoPrice === 'boolean') s.autoPrice = r.autoPrice;
   if (typeof r.levelReminders === 'boolean') s.levelReminders = r.levelReminders;
   if (typeof r.mcpBridge === 'boolean') s.mcpBridge = r.mcpBridge;

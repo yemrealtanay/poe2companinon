@@ -57,7 +57,7 @@ export class ClaudeReviewer implements ItemReviewer {
     const params: MessageCreateParamsNonStreaming = {
       model: options.model,
       max_tokens: 8000,
-      system: REVIEW_INSTRUCTIONS,
+      system: (options.language === 'en' ? REVIEW_INSTRUCTIONS.replace('Türkçe, kısa ve net yaz', 'Write every response field in concise English') : REVIEW_INSTRUCTIONS),
       messages: [{ role: 'user', content: reviewMessage(input) }],
       output_config: { effort: options.effort, format: { type: 'json_schema', schema: REVIEW_SCHEMA as unknown as Record<string, unknown> } },
       // If the requested model declines, the API retries on its default fallback model.

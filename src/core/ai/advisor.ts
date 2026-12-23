@@ -26,6 +26,7 @@ export interface ItemReview {
 }
 
 export interface ReviewOptions {
+  language?: 'en' | 'tr';
   model: string;
   effort: 'low' | 'medium' | 'high';
   signal?: AbortSignal;
