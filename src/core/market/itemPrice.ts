@@ -56,7 +56,7 @@ export interface TradeItemPrice {
   /** Cheapest and median of the fetched listings, in divine (converted listings only). */
   minDivine?: number;
   medianDivine?: number;
-  /** Set when the strict search found nothing and a "count" search was used. */
+  /** Only set when the player explicitly requests Count. */
   relaxed?: { min: number; of: number };
   /** poe.ninja rate used for conversion, for display in exalted. */
   exaltedPerDivine?: number;
@@ -171,16 +171,6 @@ export function pseudoTargets(mod: ItemMod): { key: string; value: number }[] {
 
 function findPseudo(index: Map<string, Trade2StatEntry[]>, key: string): Trade2StatEntry | undefined {
   return index.get(key)?.find((e) => e.type.toLowerCase() === 'pseudo');
-}
-
-/** Second search when the strict one finds nothing: listings with most of the stats. */
-export function relaxQuery(plan: TradeQueryPlan): { query: Trade2Query; min: number } | undefined {
-  const group = plan.query.query.stats?.[0];
-  if (!group || plan.statFilterCount < 3) return undefined;
-  const min = Math.max(2, Math.ceil(plan.statFilterCount * 0.6));
-  const query: Trade2Query = structuredClone(plan.query);
-  query.query.stats = [{ type: 'count', filters: group.filters, value: { min } }];
-  return { query, min };
 }
 
 export interface TradeQueryPlan {
@@ -366,15 +356,7 @@ export class ItemPriceService {
     const plan = custom ? customPlan(item, index!, custom) : buildTradeQuery(item, index);
     if (typeof plan === 'string') return { kind: 'unpriced', reason: plan };
 
-    let search = await this.deps.trade.search(league, plan.query);
-    let relaxedMin: number | undefined;
-    if (!custom && search.total === 0) {
-      const relaxed = relaxQuery(plan);
-      if (relaxed) {
-        search = await this.deps.trade.search(league, relaxed.query);
-        relaxedMin = relaxed.min;
-      }
-    }
+    const search = await this.deps.trade.search(league, plan.query);
     const listings = search.result.length > 0 ? await this.deps.trade.fetch(search.id, search.result) : [];
     let rates: Record<string, number> = { divine: 1 };
     try {
@@ -397,12 +379,10 @@ export class ItemPriceService {
       similarDivines: priceListings(similar, rates)
         .flatMap(p => p.duplicateSeller || p.divine === undefined ? [] : [p.divine])
         .sort((a, b) => a - b),
-      searched: relaxedMin
-        ? [...plan.searched, `Tam eşleşen ilan yok → ${plan.statFilterCount} modun en az ${relaxedMin} tanesini tutan ilanlar`]
-        : plan.searched,
+      searched: plan.searched,
       unmatched: plan.unmatched,
     };
-    if (relaxedMin) out.relaxed = { min: relaxedMin, of: plan.statFilterCount };
+    if (custom?.countMin !== undefined) out.relaxed = { min: custom.countMin, of: plan.statFilterCount };
     if (rates['exalted'] !== undefined) out.exaltedPerDivine = rates['exalted'];
     if (divs.length > 0) {
       out.minDivine = divs[0]!;

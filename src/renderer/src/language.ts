@@ -16,7 +16,6 @@ const patterns: [RegExp,string][] = [
   [/^En ucuz ilanların ortadaki %50’si · (.*)$/, 'Middle 50% of lowest listings · $1'],
   [/^Medyan \((.*) ilan\)$/, 'Median ($1 listings)'],
   [/^(\d+) mod aramaya katılmadı\.$/, '$1 mods excluded from search.'],
-  [/^Birebir eşleşen ilan yoktu; (\d+) modun en az (\d+) tanesini tutan ilanlar gösteriliyor\.$/, 'No exact results. Showing listings matching at least $2 of $1 mods.'],
   [/^Ön ek (.+), son ek (.+)$/, 'Prefixes $1, suffixes $2'],
   [/^Hedefte eksik: (.*)$/, 'Missing target mods: $1'],
   [/^Exalted Orb ile boş modları doldur(.*)$/, 'Fill open affixes with an Exalted Orb'],

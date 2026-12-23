@@ -180,7 +180,7 @@ function renderPrice(item: ItemView, s: AppSnapshot): string {
       </dl><div class="note">Yakın ilanların yüzdelikleri. Soket, rune, taban savunması ve açık mod yerlerini ayrıca kontrol et.</div>` :
       '<div class="note">Satış önerisi için en az 5 yakın ilan, dar fiyat aralığı ve eksiksiz arama gerekiyor.</div>'}` : ''}
     ${evidence.notes.map(n => `<div class="note">${esc(n)}</div>`).join('')}
-    ${r.relaxed ? `<div class="note">Birebir eşleşen ilan yoktu; ${r.relaxed.of} modun en az ${r.relaxed.min} tanesini tutan ilanlar gösteriliyor.</div>` : ''}
+    ${r.relaxed ? `<div class="note">Count ≥ ${r.relaxed.min} / ${r.relaxed.of}</div>` : ''}
     <div class="row"><button data-open="${esc(r.url)}">Trade sitesinde aç</button>${button}</div>
     ${details(`search-${item.id}`, 'Neye göre arandı?', `<ul>${r.searched.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>${
       r.unmatched.length ? `<div class="muted">Eşleşmeyen modlar (aramaya girmedi):</div><ul>${r.unmatched.map((x) => `<li class="muted">${esc(x)}</li>`).join('')}</ul>` : ''

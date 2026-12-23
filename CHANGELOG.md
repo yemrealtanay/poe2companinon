@@ -4,6 +4,12 @@ Sürüm numaraları [semver](https://semver.org/lang/tr/) kuralına uyar: `0.MIN
 
 ## [Yayınlanmadı]
 
+## [0.9.9] - 2026-12-24
+
+### Trade · Count
+- Quick price and custom searches require all selected filters by default. No matches means zero results. For partial matches, enable Count in Trade filters and choose the minimum number of matching mods.
+- Hızlı fiyat ve özel arama artık kendiliğinden Count kullanmıyor. Kısmi eşleşme için Trade filtrelerinde Count’u açıp en az kaç modun tutması gerektiğini seç.
+
 ## [0.9.8] - 2026-12-24
 
 ### PoE2 Companion · Early Access

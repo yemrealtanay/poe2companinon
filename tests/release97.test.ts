@@ -45,3 +45,17 @@ it('matches campaign scenes without guessing completion',()=>{
   expect(campaign('Oriana’s Dream')).toContain('+2');
   expect(campaign('Felled Hideout')).toBeUndefined();
 });
+
+it('only sends Count when explicitly enabled and preserves mod ranges',()=>{
+  const picks=[{enabled:true,min:180},{enabled:true,min:30,max:45}];
+  const strict=plan({rows:picks});
+  const count=plan({rows:picks,countMin:1});
+  if(typeof strict==='string'||typeof count==='string') throw Error('unexpected rejection');
+  const filters=strict.query.query.stats![0]!.filters;
+  expect(strict.query.query.stats).toEqual([{type:'and',filters}]);
+  expect(count.query.query.stats).toEqual([{type:'count',filters,value:{min:1}}]);
+  expect(count.query.query.filters).toEqual(strict.query.query.filters);
+});
+it.each([0,-1,1.5,2,NaN])('rejects an invalid Count for one selected mod (%s)',countMin=>{
+  expect(typeof plan({countMin})).toBe('string');
+});

@@ -214,16 +214,15 @@ describe('ItemPriceService', () => {
     await expect(svc.price(item('synthetic-unique-belt.txt'), LEAGUE)).rejects.toMatchObject({ status: 403 });
   });
 
-  it('relaxes a search that found nothing into one "count" search', async () => {
+  it('keeps an empty strict search without retrying with Count', async () => {
     const { svc, calls } = setup({ emptyFirstSearch: true });
     const r = await svc.price(item('synthetic-rare-body-corruption-enhancement.txt'), LEAGUE);
     if (r.kind !== 'trade') throw new Error(JSON.stringify(r));
     const searches = calls.filter((c) => c.method === 'POST');
-    expect(searches).toHaveLength(2);
-    const relaxed = (searches[1]!.body as { query: { stats: { type: string; value: { min: number } }[] } }).query.stats[0]!;
-    expect(relaxed.type).toBe('count');
-    expect(r.relaxed).toEqual({ min: relaxed.value.min, of: 6 });
-    expect(r.total).toBe(57);
+    expect(searches).toHaveLength(1);
+    expect(searches[0]!.body).toMatchObject({query:{stats:[{type:'and'}]}});
+    expect(r.relaxed).toBeUndefined();
+    expect(r.total).toBe(0);
   });
 });
 

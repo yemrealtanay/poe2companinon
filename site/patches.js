@@ -1,6 +1,7 @@
 /* global document */
 const english = document.documentElement.lang === 'en';
 const englishNotes = {
+  'v0.9.9':'Count is optional. All selected filters must match unless you enable Count and set a minimum.',
   'v0.9.8':'Early Access · Choose English or Turkish in Settings. Use Feedback to report bugs, request features or suggest translations.',
   'v0.9.7':'Check items with F8. Choose mods, total Life, bounds and currency. Get campaign reward hints in 25 zones.',
   'v0.9.0':'Upgrade Finder compares live offers against your gear, resistances and budget.',

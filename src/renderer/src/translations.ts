@@ -1,4 +1,5 @@
 export const english: Record<string,string> = {
+  "Geçersiz Count değeri.":"Invalid Count value.",
   "Arama sırası kopyalanan uygun adayları ve korunması gereken statları dikkate alır. Bütçe ilan fiyatının üst sınırıdır.":"Search order accounts for copied candidates and stats to preserve. Budget limits the asking price.",
   "Sadece seçilen para birimindeki ilanlar. Trade savunmayı maksimum kaliteyle hesaplayabilir. İlanı kopyalayıp gerçek değerleri ve build modlarını aşağıda karşılaştır. Kontrol sonuçları 2 dakika önbelleğe alınır.":"Only listings in your chosen currency. Trade may show defences at maximum quality. Copy a listing to compare actual values below. Results are cached for two minutes.",
   "≈ işareti yakın ilan medyanını gösterir. Aynı anda en fazla iki değişiklik hesaplanır. Özel modlar, eksik bilgiler ve build kayıpları tekli değişimlerde ayrıca gösterilir.":"≈ marks the median of comparable listings. Compare up to two changes at once. Single changes also show special mods, missing data and build losses.",
