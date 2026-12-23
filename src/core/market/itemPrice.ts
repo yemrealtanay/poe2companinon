@@ -1,3 +1,5 @@
+import { customPlan } from './customPlan';
+import type { CustomTrade } from '../../shared/tradeEditor';
 import { tradeText } from './offers';
 import type { ItemMod, ParsedItem } from '../item/types';
 import { HttpError } from './http';
@@ -249,7 +251,8 @@ export function buildTradeQuery(item: ParsedItem, statIndex: Map<string, Trade2S
     // Resistances and life go through the trade site's pseudo totals.
     const pseudo = new Map<string, { entry: Trade2StatEntry; total: number }>();
     const direct: ItemMod[] = [];
-    for (const mod of item.explicitMods) {
+    for (const mod of [...item.explicitMods, ...[...item.implicitMods,...item.enchantMods,...item.secondaryMods]
+      .filter(m => /^\+?\d+ to maximum Life$/i.test(m.text))]) {
       const targets = pseudoTargets(mod);
       const entries = targets.map((t) => ({ t, e: findPseudo(statIndex, t.key) }));
       if (targets.length === 0 || entries.some((x) => !x.e)) {
@@ -300,14 +303,14 @@ export class ItemPriceService {
 
   constructor(private readonly deps: ItemPriceDeps) {}
 
-  async price(item: ParsedItem, league: string): Promise<ItemPriceResult> {
+  async price(item: ParsedItem, league: string, custom?: CustomTrade): Promise<ItemPriceResult> {
     if (!league) return { kind: 'unpriced', reason: 'Lig seçili değil (Ayarlar).' };
     if (isStackable(item)) return this.ninjaPrice(item, league);
-    if (!['Unique', 'Gem', 'Rare'].includes(item.rarity ?? '')) {
+    if (!custom && !['Unique', 'Gem', 'Rare'].includes(item.rarity ?? '')) {
       const r = buildTradeQuery(item, undefined);
       return { kind: 'unpriced', reason: typeof r === 'string' ? r : 'Fiyat kaynağı yok.' };
     }
-    return this.tradePrice(item, league);
+    return this.tradePrice(item, league, custom);
   }
 
   async ninjaPrice(item: ParsedItem, league: string): Promise<ItemPriceResult> {
@@ -340,27 +343,27 @@ export class ItemPriceService {
     return this.statIndex;
   }
 
-  async tradePrice(item: ParsedItem, league: string): Promise<ItemPriceResult> {
+  async tradePrice(item: ParsedItem, league: string, custom?: CustomTrade): Promise<ItemPriceResult> {
     const now = this.deps.now ?? Date.now;
     if (now() < this.tradeBlockedUntil) {
       return { kind: 'unpriced', reason: 'Trade sitesi az önce isteği reddetti; birkaç dakika sorgu yapılmıyor.' };
     }
     try {
-      return await this.tradePriceInner(item, league);
+      return await this.tradePriceInner(item, league, custom);
     } catch (err) {
       if (err instanceof HttpError && (err.status === 401 || err.status === 403)) this.tradeBlockedUntil = now() + TRADE_BLOCK_MS;
       throw err;
     }
   }
 
-  private async tradePriceInner(item: ParsedItem, league: string): Promise<ItemPriceResult> {
-    const index = item.rarity === 'Rare' ? await this.getStatIndex() : undefined;
-    const plan = buildTradeQuery(item, index);
+  private async tradePriceInner(item: ParsedItem, league: string, custom?: CustomTrade): Promise<ItemPriceResult> {
+    const index = custom || item.rarity === 'Rare' ? await this.getStatIndex() : undefined;
+    const plan = custom ? customPlan(item, index!, custom) : buildTradeQuery(item, index);
     if (typeof plan === 'string') return { kind: 'unpriced', reason: plan };
 
     let search = await this.deps.trade.search(league, plan.query);
     let relaxedMin: number | undefined;
-    if (search.total === 0) {
+    if (!custom && search.total === 0) {
       const relaxed = relaxQuery(plan);
       if (relaxed) {
         search = await this.deps.trade.search(league, relaxed.query);

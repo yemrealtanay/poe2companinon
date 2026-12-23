@@ -4,6 +4,14 @@ Sürüm numaraları [semver](https://semver.org/lang/tr/) kuralına uyar: `0.MIN
 
 ## [Yayınlanmadı]
 
+## [0.9.7] - 2026-12-24
+
+### Trade ve Campaign
+- Ctrl+C sonrası eşya kısayolu F8 oldu. Eski Alt+D ayarı taşınır, diğer seçimler korunur.
+- Eşya → Trade filtreleri bölümünde modları seç, her biri için min ve max gir. Fiyatı Divine, Exalted veya Chaos ile sınırla. Filtrelerle ara düğmesi koşulları gevşetmez.
+- Rune katkıları kapalı başlar. Total Life satırında kaynakları seçebilir ve toplamdan bağımsız bir alt sınır yazabilirsin.
+- İngilizce Client.txt bölge adlarıyla 25 campaign bölgesinde kalıcı ödül ipuçları. Görev tamamlama durumu okunmaz.
+
 ## [0.9.0] - 2026-12-22
 
 ### Upgrade Finder

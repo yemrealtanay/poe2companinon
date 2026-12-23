@@ -285,6 +285,7 @@ export interface TaskState<T> {
 }
 
 export interface ItemView {
+  tradeRows?: import('./tradeEditor').EditorRow[];
   id: number;
   capturedAt: string;
   name: string;
@@ -462,7 +463,7 @@ export interface CompanionApi {
   checkUpgrades(league:string, specs:import('./upgrades').SearchSpec[]):Promise<import('./upgrades').CheckResponse>;
   openExternal(url: string): Promise<void>;
   selectItem(id: number): Promise<void>;
-  priceItem(id: number): Promise<void>;
+  priceItem(id: number, custom?: import('./tradeEditor').CustomTrade): Promise<void>;
   reviewItem(id: number): Promise<void>;
   installClaudeExtension(): Promise<{ ok: boolean; message: string; path?: string }>;
   /** Fired when the item or equipment hotkey captured something: the overlay switches to that tab. */

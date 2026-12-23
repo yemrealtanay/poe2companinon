@@ -1,3 +1,4 @@
+import { editorRows, type CustomTrade } from '../shared/tradeEditor';
 import { checkSlot } from '../core/market/finder';
 import { validSpec, type CheckResponse } from '../shared/upgrades';
 import { defenceGear, defensiveSlots } from '../core/item/defence';
@@ -781,7 +782,7 @@ export class AppController extends EventEmitter<ControllerEvents> {
    * Lookups run one at a time, newest first; an automatic one drops the older
    * automatic ones still waiting. Concurrent calls for one item share the request.
    */
-  priceItem(id: number, auto = false): Promise<void> {
+  priceItem(id: number, auto = false, custom?: CustomTrade): Promise<void> {
     const entry = this.findItem(id);
     if (!entry) return Promise.resolve();
     if (entry.pricing) return entry.pricing;
@@ -795,7 +796,7 @@ export class AppController extends EventEmitter<ControllerEvents> {
         run: async () => {
           try {
             const league = this.settings.get().league;
-            const result = await this.priceService.price(entry.parsed, league);
+            const result = await this.priceService.price(entry.parsed, league, custom);
             if (this.settings.get().league !== league) return;
             entry.price = { status: 'done', result, at: new Date().toLocaleTimeString() };
           } catch (err) {
@@ -969,6 +970,7 @@ export class AppController extends EventEmitter<ControllerEvents> {
       fitView.missing = fit.best.missing;
     }
     const view: ItemView = {
+      tradeRows: editorRows(p),
       id: entry.id,
       capturedAt: entry.at.toLocaleTimeString(),
       name: p.name ?? p.base ?? '?',

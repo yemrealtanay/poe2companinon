@@ -367,9 +367,9 @@ function registerIpc(): void {
     const n = itemId(id);
     if (n !== undefined) controller.selectItem(n);
   });
-  ipcMain.handle(IPC.priceItem, (_e, id: unknown) => {
+  ipcMain.handle(IPC.priceItem, (_e, id: unknown, custom?: import("../shared/tradeEditor").CustomTrade) => {
     const n = itemId(id);
-    return n === undefined ? undefined : controller.priceItem(n);
+    return n === undefined ? undefined : controller.priceItem(n, false, custom);
   });
   ipcMain.handle(IPC.reviewItem, (_e, id: unknown) => {
     const n = itemId(id);

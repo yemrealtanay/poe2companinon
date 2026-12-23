@@ -1,3 +1,5 @@
+import { campaign } from '../../shared/campaign';
+import { tradeForm, wireTrade } from './tradeEditor';
 import { renderDefence, wireDefence, forgetDefence } from './defence';
 import { chatSummary, scenarioForm, wireCopy, wireScenario } from './tools';
 import { priceEvidence } from '../../shared/evidence';
@@ -141,7 +143,7 @@ function renderPrice(item: ItemView, s: AppSnapshot): string {
   const p = item.price;
   const exPerDiv =
     (p.result?.kind === 'trade' ? p.result.exaltedPerDivine : undefined) ?? s.market.currencies.find((c) => c.id === 'divine')?.exalted;
-  const button = `<button data-price="${item.id}">${p.status === 'idle' ? 'Fiyata bak' : 'Tekrar bak'}</button>`;
+  const button = `<button data-price="${item.id}">${p.status === 'idle' ? 'Hızlı fiyat' : 'Hızlı fiyatı yenile'}</button>`;
   if (p.status === 'idle') {
     const why = s.settings.autoPrice ? 'Atlandı (daha yeni eşya geldi).' : 'Otomatik fiyat kapalı.';
     return `<div class="row">${button}<span class="muted">${why}</span></div>`;
@@ -343,7 +345,8 @@ function renderEquipment(s: AppSnapshot): string {
 
 /** One-line summary for mini mode: the last item's verdicts, or the character. */
 function renderMini(s: AppSnapshot): string {
-  const base = renderMiniBase(s);
+  const hint = campaign(s.state.zoneName);
+  const base = hint ? esc(hint) : renderMiniBase(s);
   return s.levelUp ? `${badge(['mid', `Lv ${s.levelUp.to}: yeni`])} ${base}` : base;
 }
 
@@ -379,6 +382,7 @@ function renderItem(s: AppSnapshot): string {
   const msg = s.captureMessage ? `<div class="error note">${esc(s.captureMessage)}</div>` : '';
   const item = s.item;
   if (!item) return `<section><h3>Eşya</h3>${msg}${how}</section>`;
+  const editor = tradeForm(item,esc);
   const tags = [
     item.itemClass,
     item.itemLevel !== undefined ? `ilvl ${item.itemLevel}` : undefined,
@@ -393,7 +397,7 @@ function renderItem(s: AppSnapshot): string {
         .map(
           (m) =>
             `<li class="mod-${esc(m.source)}">${esc(m.text)}${m.flags.length ? ` <span class="muted">(${m.flags.map(esc).join(', ')})</span>` : ''}${
-              m.source === 'secondary' ? ' <span class="muted">(ayrı satır; fiyat aramasına girmez)</span>' : ''
+              m.source === 'secondary' ? ' <span class="muted">(ayrı mod satırı)</span>' : ''
             }</li>`,
         )
         .join('')}</ul>`
@@ -432,7 +436,8 @@ function renderItem(s: AppSnapshot): string {
     <section><h3>Build uyumu</h3>${fitBody}</section>
     ${renderVsEquipped(item, s)}
     ${s.defence?.candidates.some(c => c.id === item.id) ? '<button id="go-defence">Savunma ve bütçeyle karşılaştır</button>' : ''}
-    <section><h3>Fiyat</h3>${renderPrice(item, s)}</section>
+    <section><h3>Fiyat</h3>
+      ${editor ? details('custom-'+item.id,'Trade filtreleri · modlar ve fiyat',editor) : ''}${renderPrice(item, s)}</section>
     ${renderCraft(item)}
     <section><h3>Companion yorumu</h3>
       ${details('chat-' + item.id, 'ChatGPT için kopyala · API anahtarı gerekmez',
@@ -767,7 +772,10 @@ function render(): void {
           : tab === 'market'
             ? renderMarket(snap)
             : renderSettings(snap);
-  const full = renderUpdateBanner(snap.update) + renderLevelUp(snap) + html;
+  const hint = campaign(snap.state.zoneName);
+  const quest = hint && (tab==='status' || tab==='item')
+    ? '<section class="quest"><h3>Campaign · '+esc(snap.state.zoneName)+'</h3>'+esc(hint)+'<div class="note">Ödülün alınıp alınmadığı izlenmiyor.</div></section>' : '';
+  const full = renderUpdateBanner(snap.update) + renderLevelUp(snap) + quest + html;
   if (full === lastContent) return;
   lastContent = full;
   content.innerHTML = full;
@@ -797,6 +805,8 @@ function checked(id: string): boolean {
 }
 
 function wire(): void {
+  const selected = snap?.item;
+  if (selected && tab==='item') wireTrade(selected,edit=>void api.priceItem(selected.id,edit));
   if (snap && tab === 'defence') wireDefence(snap, esc, () => setTab('equipment'));
   document.getElementById('go-defence')?.addEventListener('click', () => setTab('defence'));
   wireCopy();
@@ -996,7 +1006,7 @@ api.onSnapshot((s) => {
   snap = s;
   // Do not wipe a form the user is typing into.
   const typing = document.activeElement instanceof HTMLInputElement || document.activeElement instanceof HTMLTextAreaElement;
-  if ((tab === 'settings' || tab === 'equipment' || (tab === 'defence' && document.getElementById('defence')?.dataset['char'] === s.profile?.character)) && typing && content.contains(document.activeElement)) return;
+  if (((document.activeElement?.closest('#trade-edit')?.getAttribute('data-item-id') === String(s.item?.id) && !content.querySelector('#trade-edit button:disabled')) || tab === 'settings' || tab === 'equipment' || (tab === 'defence' && document.getElementById('defence')?.dataset['char'] === s.profile?.character)) && typing && content.contains(document.activeElement)) return;
   scheduleRender();
 });
 void api.getSnapshot().then((s) => {

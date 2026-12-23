@@ -34,7 +34,7 @@ Her push'ta CI da exe üretir: Repo'da **Actions** → **CI** → yeşil (✓) �
 - **▾** düğmesi overlay'i **mini moda** alır: yalnızca son eşyanın tek satırlık özeti kalır (ad, build uyumu, giyiliye göre, fiyat). Satıra tıklamak geri büyütür. Boyut (genişlik, yükseklik, yazı) Ayarlar → **Overlay boyutu**'ndan; overlay başlık çubuğundan sürüklenir ve yeri hatırlanır (tepsi menüsünde "Konumu sıfırla").
 - **⇄** düğmesi tıklama geçirgenliğini açar: fare tıklamaları overlay'den oyuna geçer. Kapatmak için tepsi menüsündeki "Tıklama geçirgen" seçeneğini kullan.
 - **Durum**: karakter, seviye, bölge, hedef build (oyunun en son yüklediği Build Planner dosyası) ve son olaylar.
-- **Eşya**: oyunda eşyanın üstüne gel, **Ctrl+C** yap (ayrıntılı modlar için Ctrl+Alt+C), sonra **Alt+D**'ye bas. Overlay eşyayı gösterir:
+- **Eşya**: oyunda eşyanın üstüne gel, **Ctrl+C** yap (ayrıntılı modlar için Ctrl+Alt+C), sonra **F8**'ye bas. Overlay eşyayı gösterir:
   - **Build uyumu** (yapay zekasız): eşyanın gidebileceği slotun Build Planner hedefiyle karşılaştırması — aynı unique mi, aynı base mi, hedefteki modlardan hangilerini tutuyor ve değerleri hedefin üstünde mi altında mı.
   - **Fiyat** (yapay zekasız): currency/rune/omen gibi yığılan eşyalar için poe.ninja; rare/unique/gem için resmi trade sitesinde tek arama (en ucuz 10 ilan, "Trade sitesinde aç" bağlantısı). Otomatik fiyat Ayarlar'dan kapatılabilir.
   - **Giyili olana göre** (yapay zekasız): o slotta kayıtlı giyili eşyan varsa stat stat kıyas (hangi stat yüksek/düşük, hangi mod yalnız birinde) ve hedef build modlarından kaçını tuttukları. **Giydiğim olarak kaydet** ile eşyayı seçtiğin slota giyili olarak kaydedersin.

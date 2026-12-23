@@ -159,3 +159,8 @@ section.update .bar i { display: block; height: 100%; background: var(--accent);
 .finder-offer b { color:var(--ok); }
 #check-upgrades { margin:6px 0; }
 #finder-active .note { overflow-wrap:anywhere; }
+
+#trade-edit .filter-line {display:grid; grid-template-columns:minmax(0,1fr) 64px 64px; gap:5px; margin:7px 0; align-items:center}
+#trade-edit input[type=number], #trade-edit select {min-width:0; width:100%; box-sizing:border-box; background:#16191e; color:#eee; border:1px solid #59616a; border-radius:4px; padding:4px}
+#trade-edit .note label {display:inline-block; margin-right:5px}
+section.quest {border-left:3px solid #ceab6c}

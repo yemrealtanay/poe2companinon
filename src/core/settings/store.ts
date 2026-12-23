@@ -84,7 +84,7 @@ export const DEFAULT_SETTINGS: Settings = {
   clientLogPath: '',
   buildPlannerDir: '',
   league: 'Standard',
-  overlay: { hotkey: 'CommandOrControl+Shift+Space', itemHotkey: 'Alt+D', equipHotkey: 'Alt+Shift+D', clickThroughHotkey: 'CommandOrControl+Shift+X', clickThrough: false, opacity: 0.92, collapsed: false, width: 420, height: 720, zoom: 1 },
+  overlay: { hotkey: 'CommandOrControl+Shift+Space', itemHotkey: 'F8', equipHotkey: 'Alt+Shift+D', clickThroughHotkey: 'CommandOrControl+Shift+X', clickThrough: false, opacity: 0.92, collapsed: false, width: 420, height: 720, zoom: 1 },
   networkContact: '',
   autoPrice: true,
   levelReminders: true,
@@ -177,7 +177,11 @@ export class SettingsStore {
   async load(): Promise<Settings> {
     try {
       const text = await fsp.readFile(this.filePath, 'utf8');
-      this.current = merge(DEFAULT_SETTINGS, JSON.parse(text));
+      const raw = JSON.parse(text);
+      this.current = merge(DEFAULT_SETTINGS, raw);
+      if (raw?.overlay?.itemHotkey === 'Alt+D' && !raw.itemKeyMigrated) {
+        this.current.overlay.itemHotkey = 'F8';
+      }
     } catch {
       this.current = merge(DEFAULT_SETTINGS, {});
     }
@@ -257,7 +261,7 @@ export class SettingsStore {
   private async save(): Promise<void> {
     await fsp.mkdir(dirname(this.filePath), { recursive: true });
     const tmp = `${this.filePath}.tmp`;
-    await fsp.writeFile(tmp, JSON.stringify(this.current, null, 2), 'utf8');
+    await fsp.writeFile(tmp, JSON.stringify({ ...this.current, itemKeyMigrated: true }, null, 2), 'utf8');
     await fsp.rename(tmp, this.filePath);
   }
 }
