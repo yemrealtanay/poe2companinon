@@ -1,3 +1,4 @@
+import { gearCategory } from '../../shared/categories';
 import { currencies, editorRows, validBounds, type CustomTrade, type Bounds } from '../../shared/tradeEditor';
 import type { ParsedItem } from '../item/types';
 import type { TradeQueryPlan } from './itemPrice';
@@ -12,7 +13,10 @@ export function customPlan(item: ParsedItem, index: Map<string,Trade2StatEntry[]
       !currencies.includes(edit.currency) || !validBounds(edit.price) || (edit.price.min ?? 0)<0 || (edit.price.max ?? 0)<0)
     return 'Eşya tabanını ve fiyat aralığını kontrol et.';
   const filters: Trade2StatFilter[] = [];
-  const searched = [item.name && item.rarity === 'Unique' ? item.name : item.base,
+  const category = item.rarity==='Unique' || edit.exactBase===true ? undefined : gearCategory(item.itemClass,item.base);
+  const instant = edit.instantOnly===true;
+  const searched = [category ?? (item.name && item.rarity === 'Unique' ? item.name : item.base),
+    instant?'Instant Buyout':'Instant Buyout and In Person',
     item.corrupted ? 'Corrupted' : 'Bozulmamış'];
   const describe = (label:string,b:Bounds) => searched.push(label +
     (b.min === undefined ? '' : ' ≥ '+b.min) + (b.max === undefined ? '' : ' ≤ '+b.max));
@@ -38,8 +42,9 @@ export function customPlan(item: ParsedItem, index: Map<string,Trade2StatEntry[]
   const price = { ...limits(edit.price), ...(edit.currency && {option:edit.currency}) };
   if (Object.keys(price).length) describe(edit.currency || 'Fiyat',edit.price);
   return {statFilterCount:filters.length, searched, unmatched:[], query:{
-    query:{status:{option:'online'},type:item.base,...(item.rarity==='Unique' && item.name && {name:item.name}),
+    query:{status:{option:instant?'securable':'available'},...(!category && {type:item.base}),...(item.rarity==='Unique' && item.name && {name:item.name}),
       stats:[{type:'and',filters}], filters:{
+        ...(category && {type_filters:{filters:{category:{option:category},rarity:{option:item.rarity==='Magic'?'magic':'rare'}}}}),
         misc_filters:{filters:{corrupted:{option:String(item.corrupted)}}},
         ...(Object.keys(price).length && {trade_filters:{filters:{price}}})
       }},sort:{price:'asc'}

@@ -12,7 +12,7 @@ const slots: Record<string,string> = {
   Helm1:'Kask', BodyArmour1:'Gövde', Gloves1:'Eldiven', Boots1:'Bot', Belt1:'Kemer',
   Ring1:'Yüzük 1', Ring2:'Yüzük 2', Amulet1:'Kolye', Offhand1:'Yan el',
 };
-const fmt = (n: number) => n.toLocaleString('tr-TR',{maximumSignificantDigits:5});
+const fmt = (n: number) => n.toLocaleString(document.documentElement.lang==='en'?'en-US':'tr-TR',{maximumSignificantDigits:5});
 const signed = (n:number) => (n > 0 ? '+' : '') + fmt(n);
 const prefix = (character:string) => 'defence-v1:' + encodeURIComponent(character) + ':';
 const prices = new Map<string,Record<number,string>>();

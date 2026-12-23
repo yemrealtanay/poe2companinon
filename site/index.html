@@ -1,11 +1,11 @@
 <!DOCTYPE html><html lang="tr"><head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>PoE2 Companion: Path of Exile 2 için yol arkadaşı</title>
+  <title>PoE2 Companion · Early Access: Path of Exile 2 için yol arkadaşı</title>
   <meta name="description" content="Path of Exile 2 için oyunun üstünde duran yol arkadaşı: build uyumu, fiyat, giyili ekipman kıyası ve ChatGPT ve Claude desteği. Windows için ücretsiz.">
-  <meta property="og:title" content="PoE2 Companion">
+  <meta property="og:title" content="PoE2 Companion · Early Access">
   <meta property="og:description" content="Build’ini bilen, eşyalarını değerlendiren Path of Exile 2 overlay’i. Windows için ücretsiz.">
-  <meta property="og:image" content="https://yemrealtanay.github.io/poe2companinon/img/item.webp">
+  <meta property="og:image" content="https://yemrealtanay.github.io/poe2companinon/img/preview.jpg">
   <meta name="theme-color" content="#120f0d">
   <link rel="icon" href="icon.png">
   <link rel="stylesheet" href="style.css">
@@ -25,7 +25,7 @@
 
   <header class="hero">
     <div class="copy">
-      <p class="eyebrow"><span lang="en">Path of Exile 2</span> · Windows · ücretsiz</p>
+      <p class="eyebrow"><span lang="en">Path of Exile 2</span> · Early Access · Windows · ücretsiz</p>
       <h1>Build’ini bilen<br><span>yol arkadaşı.</span></h1>
       <p class="lead">Oyunun üstünde duran küçük bir pencere. Kopyaladığın eşyanın build’ine uyup uymadığını, giydiğinden iyi olup olmadığını ve kaç para ettiğini söyler. Craft bütçeni hesapla, eşyanı ChatGPT veya Claude ile değerlendir.</p>
       <div class="cta">
@@ -33,12 +33,12 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16"></path></svg>
           <span>Windows için indir<small id="dl-meta">Kurulum · kendini günceller</small></span>
         </a>
-        <a class="btn ghost" href="#kurulum">Nasıl kurulur?</a>
+        <a class="btn ghost" href="#demo">Tanıtımı izle · 25 sn</a>
       </div>
       <p class="fine">
         <a href="https://github.com/yemrealtanay/poe2companinon/releases/latest/download/PoE2-Companion-Portable.exe">Portable exe</a> ·
         <a href="https://github.com/yemrealtanay/poe2companinon/releases/latest/download/poe2-companion.mcpb">Claude eklentisi</a> ·
-        <a href="#patches">Yama notları</a>
+        <a href="#kurulum">Kurulum rehberi</a> · <a href="https://github.com/yemrealtanay/poe2companinon/issues/new/choose">Geri bildirim ↗</a>
       </p>
     </div>
     <div class="shot hero-shot">
@@ -55,6 +55,15 @@
   </ul>
 
   <main>
+    <section id="demo" class="ea">
+      <p class="eyebrow">PoE2 Companion · Early Access</p>
+      <h2>1.0 öncesinde neyi değiştirelim?</h2>
+      <p>İyi bildiğin bir eşyayı dene. Fiyat beklediğinden farklıysa hangi modun veya filtrenin sonucu değiştirdiğini yaz. İngilizce arayüz beta aşamasında. Eşya ve bölge tanıma için oyunu İngilizce kullan.</p>
+      <video width="1600" height="900" controls preload="none" playsinline poster="img/preview.jpg" aria-label="Örnek verilerle İngilizce PoE2 Companion tanıtımı"><source src="early-access.mp4" type="video/mp4"></video>
+      <p class="fine">Örnek veriler · Sessiz tanıtım · Windows uygulaması imzasızdır. Kurmadan önce kaynak kodunu ve sürüm bilgilerini incele.</p>
+      <p><a class="btn ghost" href="https://github.com/yemrealtanay/poe2companinon/issues/new/choose">Hata bildir veya öneri paylaş ↗</a></p>
+      <p class="fine">GitHub bildirimleri herkese açıktır. Kişisel bilgilerini veya log dosyalarını paylaşma.</p>
+    </section>
     <section id="ozellikler" class="feature">
       <div class="text">
         <p class="eyebrow">Eşya</p>
@@ -94,17 +103,17 @@
         <li>
           <span class="n">1</span>
           <h3>İndir</h3>
-          <p><a href="https://github.com/yemrealtanay/poe2companinon/releases/latest/download/PoE2-Companion-Setup.exe">PoE2-Companion-Setup.exe</a>’yi indir. Tarayıcı “yaygın olarak indirilmiyor” derse <b>Sakla</b>.</p>
+          <p><a href="https://github.com/yemrealtanay/poe2companinon/releases/latest/download/PoE2-Companion-Setup.exe">PoE2-Companion-Setup.exe</a>’yi indir. Dosyayı yalnızca projenin GitHub sürümünden al.</p>
         </li>
         <li>
           <span class="n">2</span>
           <h3>Çalıştır</h3>
-          <p>Windows “bilgisayarınızı korudu” derse <b>Ek bilgi</b> → <b>Yine de çalıştır</b>. <a href="#sss-imza">Neden?</a></p>
+          <p>İmzasız dosyayı çalıştırmadan önce kaynağı ve sürümü incele. <a href="#sss-imza">Neden?</a></p>
         </li>
         <li>
           <span class="n">3</span>
           <h3>Oyna</h3>
-          <p>Oyunu <b>Windowed Fullscreen</b>’de aç. <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Space</kbd> overlay’i açar; ilk iş Ayarlar’dan ligini seç.</p>
+          <p>Oyunu <b>Windowed Fullscreen</b>’de aç. <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Space</kbd> overlay’i açar; Eşya sekmesinde otomatik ligi kontrol et veya listeden kendin seç.</p>
         </li>
       </ol>
       <div class="update-note">

@@ -147,6 +147,7 @@ export interface PublicSettingsView {
     y?: number;
   };
   networkContact: string;
+  autoLeague?: boolean;
   language?: 'tr' | 'en';
   autoPrice: boolean;
   levelReminders: boolean;
@@ -425,6 +426,7 @@ export interface SettingsPatchView {
   buildPlannerDir?: string;
   league?: string;
   networkContact?: string;
+  autoLeague?: boolean;
   language?: 'tr' | 'en';
   autoPrice?: boolean;
   levelReminders?: boolean;

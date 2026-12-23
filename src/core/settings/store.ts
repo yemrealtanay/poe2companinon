@@ -1,3 +1,4 @@
+import { FALLBACK_LEAGUE } from '../../shared/leagues';
 import { promises as fsp } from 'node:fs';
 import { dirname } from 'node:path';
 
@@ -10,6 +11,7 @@ export interface Settings {
   buildPlannerDir: string;
   /** League name used for prices, e.g. `Standard`. */
   league: string;
+  autoLeague: boolean;
   overlay: {
     /** Global hotkey (Electron accelerator) that shows/hides the overlay. */
     hotkey: string;
@@ -84,7 +86,8 @@ export const DEFAULT_SETTINGS: Settings = {
   version: 1,
   clientLogPath: '',
   buildPlannerDir: '',
-  league: 'Standard',
+  league: FALLBACK_LEAGUE,
+  autoLeague:true,
   overlay: { hotkey: 'CommandOrControl+Shift+Space', itemHotkey: 'F8', equipHotkey: 'Alt+Shift+D', clickThroughHotkey: 'CommandOrControl+Shift+X', clickThrough: false, opacity: 0.92, collapsed: false, width: 420, height: 720, zoom: 1 },
   networkContact: '',
   language: 'tr',
@@ -120,6 +123,7 @@ function merge(base: Settings, raw: unknown): Settings {
   };
   if (typeof r.clientLogPath === 'string') s.clientLogPath = r.clientLogPath;
   if (typeof r.buildPlannerDir === 'string') s.buildPlannerDir = r.buildPlannerDir;
+  if (typeof r.autoLeague==='boolean') s.autoLeague=r.autoLeague;
   if (typeof r.league === 'string' && r.league) s.league = r.league;
   if (typeof r.networkContact === 'string') s.networkContact = r.networkContact;
   if (typeof r.openaiKeyEncrypted === 'string' && r.openaiKeyEncrypted) s.openaiKeyEncrypted = r.openaiKeyEncrypted;
@@ -182,6 +186,10 @@ export class SettingsStore {
       const text = await fsp.readFile(this.filePath, 'utf8');
       const raw = JSON.parse(text);
       this.current = merge(DEFAULT_SETTINGS, raw);
+      if (raw?.autoLeague === undefined && typeof raw?.league==='string' && raw.league.trim()) {
+        this.current.autoLeague = raw.league === 'Standard';
+        if (this.current.autoLeague) this.current.league = FALLBACK_LEAGUE;
+      }
       if (raw?.overlay?.itemHotkey === 'Alt+D' && !raw.itemKeyMigrated) {
         this.current.overlay.itemHotkey = 'F8';
       }

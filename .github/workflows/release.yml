@@ -81,6 +81,8 @@ jobs:
         run: |
           pre="--prerelease=false"
           case "$TAG" in *-*) pre="--prerelease" ;; esac
+          title="PoE2 Companion $TAG"
+          case "$TAG" in v0.*) title="$title · Early Access" ;; esac
           files=(
             release/PoE2-Companion-Setup.exe
             release/PoE2-Companion-Setup.exe.blockmap
@@ -90,10 +92,10 @@ jobs:
           )
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" "${files[@]}" --clobber
-            gh release edit "$TAG" $pre --title "PoE2 Companion $TAG" --notes-file release-notes.md
+            gh release edit "$TAG" $pre --title "$title" --notes-file release-notes.md
           else
             # Creates the tag on the commit that was built.
             [ "$pre" = "--prerelease" ] || pre=""
-            gh release create "$TAG" $pre --target "$GITHUB_SHA" --title "PoE2 Companion $TAG" \
+            gh release create "$TAG" $pre --target "$GITHUB_SHA" --title "$title" \
               --notes-file release-notes.md "${files[@]}"
           fi

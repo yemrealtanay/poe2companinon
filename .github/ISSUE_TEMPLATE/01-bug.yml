@@ -1,0 +1,41 @@
+name: "Bug report / Hata"
+description: "Report a mismatch or crash / Hatalı sonucu veya çökmeyi bildir"
+title: "[bug] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Public report. Remove account names, chat, keys, paths and personal data. Please do not attach Client.txt or settings.json.
+
+        Bildirimin herkese açık. Hesap adı, sohbet, anahtar, dosya yolu ve kişisel verileri çıkar. Client.txt veya settings.json yükleme.
+  - type: dropdown
+    id: area
+    attributes:
+      label: "Area / Bölüm"
+      options:
+        - Trade
+        - Campaign
+        - Gear / Defence
+        - Installation / Update
+        - Overlay / Hotkeys
+        - AI
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: "Version and language / Sürüm ve dil"
+      placeholder: "0.9.8 · English · Portable"
+  - type: textarea
+    id: details
+    attributes:
+      label: "Details / Ayrıntılar"
+      description: "What happened and what did you expect? / Ne oldu, ne bekliyordun?"
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: "Example / Örnek"
+      description: "Steps, anonymized item text, filters or zone name / Adımlar, anonim eşya metni, filtreler veya bölge adı"

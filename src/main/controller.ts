@@ -84,7 +84,8 @@ import type {
   TaskState,
   UpdateView,
 } from '../shared/ipc';
-import { detectAll } from './probe';
+import { currentLeague, FALLBACK_LEAGUE } from '../shared/leagues';
+import { detectAll, gameLeague } from './probe';
 
 const MAX_ACTIVITY = 40;
 const MAX_ITEMS = 20;
@@ -150,7 +151,7 @@ export class AppController extends EventEmitter<ControllerEvents> {
   ) {
     super();
     this.http = this.createHttp();
-    this.market = { league: 'Standard', leagues: [], currencies: [] };
+    this.market = { league: FALLBACK_LEAGUE, leagues: [], currencies: [] };
     this.update = { mode: 'dev', status: 'idle', current: version };
     this.reads = {
       clientLog: { path: '', autoDetected: false, status: 'not-configured', bytesOffset: 0, linesSeen: 0, eventsSeen: 0 },
@@ -217,6 +218,8 @@ export class AppController extends EventEmitter<ControllerEvents> {
   async start(): Promise<void> {
     await this.settings.load();
     this.market.league = this.settings.get().league;
+    await this.syncLeague();
+    void this.loadLeagues();
     this.reads.clipboard.hotkey = this.settings.get().overlay.itemHotkey;
     this.updateHosts();
     const last = await this.profiles.lastCharacter();
@@ -446,8 +449,27 @@ export class AppController extends EventEmitter<ControllerEvents> {
     this.emit('changed');
   }
 
+  private async loadLeagues():Promise<void> {
+    try {
+      const leagues = await new Trade2Client(this.http).leagues();
+      this.market.leagues = leagues.map(l=>l.id).filter(Boolean);
+      await this.syncLeague();
+      this.emit('changed');
+    } catch { /* keep manual selection and offline choices available */ }
+  }
+
+  private async syncLeague():Promise<void> {
+    if (!this.settings.get().autoLeague) return;
+    const game=await gameLeague();
+    const now=this.settings.get();
+    if (!now.autoLeague) return;
+    const league=currentLeague(game,this.market.leagues);
+    if (league!==now.league) await this.updateSettings({league});
+  }
+
   async updateSettings(patch: SettingsPatch): Promise<void> {
     const before = this.settings.get();
+    if (patch.autoLeague===true) patch={...patch,league:currentLeague(await gameLeague(),this.market.leagues)};
     const after = await this.settings.update(patch);
     if (after.networkContact !== before.networkContact) {
       this.http = this.createHttp();
@@ -795,6 +817,8 @@ export class AppController extends EventEmitter<ControllerEvents> {
         auto,
         run: async () => {
           try {
+            await this.syncLeague();
+            entry.price={status:'loading'};
             const league = this.settings.get().league;
             const result = await this.priceService.price(entry.parsed, league, custom);
             if (this.settings.get().league !== league) return;
@@ -1015,6 +1039,7 @@ export class AppController extends EventEmitter<ControllerEvents> {
 
   private checkingUpgrades = false;
   async checkUpgrades(league: unknown, specs: unknown): Promise<CheckResponse> {
+    await this.syncLeague();
     const results:CheckResponse['results'] = [];
     if (this.checkingUpgrades) return {results,error:'Önceki arama sürüyor.'};
     if (typeof league !== 'string' || !league.trim() || league!==this.settings.get().league ||
@@ -1036,6 +1061,7 @@ export class AppController extends EventEmitter<ControllerEvents> {
   }
 
   async refreshMarket(): Promise<void> {
+    await this.syncLeague();
     const league = this.settings.get().league;
     const ninja = new PoeNinjaClient(this.http);
     const trade = new Trade2Client(this.http);
@@ -1089,6 +1115,7 @@ export class AppController extends EventEmitter<ControllerEvents> {
         clientLogPath: pub.clientLogPath,
         buildPlannerDir: pub.buildPlannerDir,
         league: pub.league,
+        autoLeague: pub.autoLeague,
         overlay: pub.overlay,
         networkContact: pub.networkContact,
         language: pub.language,

@@ -2,7 +2,7 @@ import type { ParsedItem, ItemMod } from '../core/item/types';
 
 export type Bounds = { min?: number; max?: number };
 export type Choice = Bounds & { enabled: boolean };
-export type CustomTrade = { rows: Choice[]; currency: string; price: Bounds };
+export type CustomTrade = { exactBase?:boolean; instantOnly?:boolean; rows: Choice[]; currency: string; price: Bounds };
 export const currencies = ['', 'divine', 'exalted', 'chaos'];
 export function validBounds(b: Bounds): boolean {
   return !!b && [b.min,b.max].every(n => n === undefined || Number.isFinite(n)) &&

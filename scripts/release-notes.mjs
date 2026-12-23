@@ -12,12 +12,13 @@ export function sectionFor(changelog, version) {
   return (end < 0 ? rest : rest.slice(0, end)).join('\n').trim();
 }
 
-const INSTALL = `### İndir
+const INSTALL = `### İndir / Downloads
 - **PoE2-Companion-Setup.exe** — kurulum; yeni sürümleri uygulama içinden indirip kurar (önerilen).
 - **PoE2-Companion-Portable.exe** — kurulumsuz tek dosya; o da yeni sürümü uygulama içinden alır.
 - **poe2-companion.mcpb** — Claude Desktop eklentisi (Claude Desktop → Settings → Extensions → Advanced settings → Install Extension…).
 
-Kod imzası yok: Windows SmartScreen ilk açılışta uyarır → "Ek bilgi" → "Yine de çalıştır".
+Unsigned Windows builds. Review the source before installing. / Windows sürümleri imzasızdır. Kurmadan önce kaynağı kontrol et.
+English guide https://yemrealtanay.github.io/poe2companinon/en.html
 Kurulum rehberi: https://yemrealtanay.github.io/poe2companinon/
 
 This product isn't affiliated with or endorsed by Grinding Gear Games in any way.`;

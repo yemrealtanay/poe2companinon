@@ -1,7 +1,7 @@
 /* global document */
 const english = document.documentElement.lang === 'en';
 const englishNotes = {
-  'v0.9.8':'Choose English or Turkish in Settings. The download page now supports both languages.',
+  'v0.9.8':'Early Access · Choose English or Turkish in Settings. Use Feedback to report bugs, request features or suggest translations.',
   'v0.9.7':'Check items with F8. Choose mods, total Life, bounds and currency. Get campaign reward hints in 25 zones.',
   'v0.9.0':'Upgrade Finder compares live offers against your gear, resistances and budget.',
   'v0.8.0':'Explore your defences and compare gear upgrades.',

@@ -450,6 +450,7 @@ function sanitizePatch(p: SettingsPatchView): SettingsPatchView {
     if (typeof p.overlay.collapsed === 'boolean') o.collapsed = p.overlay.collapsed;
     out.overlay = o;
   }
+  if (typeof p.autoLeague==='boolean') out.autoLeague=p.autoLeague;
   if (p.language==='en' || p.language==='tr') out.language=p.language;
   if (typeof p.autoPrice === 'boolean') out.autoPrice = p.autoPrice;
   if (typeof p.levelReminders === 'boolean') out.levelReminders = p.levelReminders;

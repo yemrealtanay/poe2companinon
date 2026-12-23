@@ -151,3 +151,12 @@ it('preserves an existing custom shortcut when upgrading',async()=>{
   writeFileSync(file,JSON.stringify({overlay:{itemHotkey:'F7'}}));
   expect((await new SettingsStore(file,fakeCodec()).load()).overlay.itemHotkey).toBe('F7');
 });
+
+it('migrates legacy Standard to Auto but remembers a new manual Standard selection',async()=>{
+  const file=join(dir,'league.json');
+  writeFileSync(file,JSON.stringify({league:'Standard'}));
+  const store=new SettingsStore(file,fakeCodec());
+  expect(await store.load()).toMatchObject({league:'Conquerors of Wraeclast',autoLeague:true});
+  await store.update({league:'Standard',autoLeague:false});
+  expect(await new SettingsStore(file,fakeCodec()).load()).toMatchObject({league:'Standard',autoLeague:false});
+});

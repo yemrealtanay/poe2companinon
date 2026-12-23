@@ -1,3 +1,4 @@
+import { fallbackLeagues } from '../../shared/leagues';
 import { setLanguage } from './language';
 import { campaign } from '../../shared/campaign';
 import { tradeForm, wireTrade } from './tradeEditor';
@@ -375,6 +376,16 @@ function renderMiniBase(s: AppSnapshot): string {
   return parts.join(' ');
 }
 
+function leaguePicker(s:AppSnapshot):string {
+  const auto=s.settings.autoLeague!==false;
+  const en=s.settings.language==='en';
+  const ids=[...new Set([s.settings.league,...(s.market.leagues?.length?s.market.leagues:fallbackLeagues)])].filter(Boolean);
+  return '<div class="row league-row"><label for="league-choice">'+(en?'League':'Lig')+'</label>'+
+    '<select id="league-choice"><option value="" '+(auto?'selected':'')+'>'+(en?'Auto':'Otomatik')+' · '+esc(auto?s.settings.league:(en?'Game':'Oyun'))+'</option>'+
+    ids.map(id=>'<option value="'+esc(id)+'" '+(!auto && id===s.settings.league?'selected':'')+'>'+esc(id)+'</option>').join('')+
+    '</select></div>';
+}
+
 function renderItem(s: AppSnapshot): string {
   const hk = esc(s.settings.overlay.itemHotkey);
   const how = `<div class="note">Oyunda eşyanın üstüne gel, <b>Ctrl+C</b> yap (ayrıntılı modlar için Ctrl+Alt+C), sonra <b>${hk}</b>’ye bas. Uygulama panoyu yalnızca bu tuşa bastığında bir kez okur.${
@@ -453,11 +464,12 @@ function renderItem(s: AppSnapshot): string {
 function renderReads(s: AppSnapshot): string {
   const r = s.reads;
   return `
+    <section><h3>${s.settings.language==='en'?'League':'Lig'}</h3><div>poe2_production_Config.ini · league_selected · ${s.settings.autoLeague!==false?'Auto':'Manual'} · ${esc(s.settings.league)}</div></section>
     <section><h3>Client.txt (oyun logu)</h3>
       <dl>
         <dt>Durum</dt><dd>${statusBadge(r.clientLog.status)}${r.clientLog.message ? ` <span class="muted">${esc(r.clientLog.message)}</span>` : ''}</dd>
         <dt>Dosya</dt><dd>${esc(r.clientLog.path || '—')}${r.clientLog.autoDetected ? ' <span class="muted">(otomatik bulundu)</span>' : ''}</dd>
-        <dt>Konum</dt><dd>${r.clientLog.bytesOffset.toLocaleString('tr-TR')} bayt</dd>
+        <dt>Konum</dt><dd>${r.clientLog.bytesOffset.toLocaleString(document.documentElement.lang==='en'?'en-US':'tr-TR')} bayt</dd>
         <dt>Satır / olay</dt><dd>${r.clientLog.linesSeen} / ${r.clientLog.eventsSeen}</dd>
         <dt>Son satır</dt><dd>${esc(r.clientLog.lastLineAt ?? '—')}</dd>
       </dl>
@@ -631,6 +643,9 @@ function sizeOptions(values: number[], current: number): string {
 function renderSettings(s: AppSnapshot): string {
   const st = s.settings;
   return `
+    <section><h3>PoE2 Companion · Early Access</h3>
+      <div class="note">Hangi eşyada veya bölgede ne bekledin, ne gördün? GitHub bildirimleri herkese açıktır. Kişisel bilgileri çıkar.</div>
+      <div class="row"><button data-open="https://github.com/yemrealtanay/poe2companinon/issues/new/choose">Geri bildirim ver ↗</button></div></section>
     <section><label for="language">Language / Dil</label>
       <select id="language"><option value="tr" ${st.language!=='en'?'selected':''}>Türkçe</option><option value="en" ${st.language==='en'?'selected':''}>English (Beta)</option></select></section>
     <section><h3>Dosya yolları</h3>
@@ -641,9 +656,8 @@ function renderSettings(s: AppSnapshot): string {
       <div class="row"><button id="btn-detect">Otomatik bul</button><span id="detect-out" class="muted"></span></div>
     </section>
     <section><h3>Lig ve overlay</h3>
-      <label for="in-league">Lig</label>
-      <input type="text" id="in-league" value="${esc(st.league)}" list="league-list" />
-      <datalist id="league-list">${s.market.leagues.map((l) => `<option value="${esc(l)}"></option>`).join('')}</datalist>
+      ${leaguePicker(s)}
+      <div class="note">${st.language==='en'?'Auto reads league_selected from the game configuration. Manual choices override it.':'Otomatik seçim oyunun ayar dosyasındaki league_selected değerini izler. Elle seçtiğin lig önceliklidir.'}</div>
       <label for="in-hotkey">Göster/gizle kısayolu ${s.hotkeyRegistered ? '' : '<span class="error">(kayıt edilemedi — başka bir uygulama kullanıyor olabilir)</span>'}</label>
       <input type="text" id="in-hotkey" value="${esc(st.overlay.hotkey)}" />
       <label for="in-itemhotkey">Eşya kısayolu (oyunda Ctrl+C’den sonra) ${s.itemHotkeyRegistered ? '' : '<span class="error">(kayıt edilemedi)</span>'}</label>
@@ -750,6 +764,7 @@ function render(): void {
   document.body.classList.toggle('clickthrough', ct);
   if (ct && overTitlebar) void api.setMouseIgnore(false);
   setLanguage(snap.settings.language ?? 'tr');
+  document.getElementById('ea-feedback')!.textContent=snap.settings.language==='en'?'Early Access · Feedback ↗':'Early Access · Geri bildirim ↗';
   const collapsed = snap.settings.overlay.collapsed;
   document.body.classList.toggle('collapsed', collapsed);
   const cb = document.getElementById('btn-collapse')!;
@@ -779,7 +794,8 @@ function render(): void {
   const hint = campaign(snap.state.zoneName);
   const quest = hint && (tab==='status' || tab==='item')
     ? '<section class="quest"><h3>Campaign · '+esc(snap.state.zoneName)+'</h3>'+esc(hint)+'<div class="note">Ödülün alınıp alınmadığı izlenmiyor.</div></section>' : '';
-  const full = renderUpdateBanner(snap.update) + renderLevelUp(snap) + quest + html;
+  const picker = ['item','defence','market'].includes(tab) ? leaguePicker(snap) : '';
+  const full = renderUpdateBanner(snap.update) + renderLevelUp(snap) + picker + quest + html;
   if (full === lastContent) return;
   lastContent = full;
   content.innerHTML = full;
@@ -809,6 +825,17 @@ function checked(id: string): boolean {
 }
 
 function wire(): void {
+  const leagueChoice = document.querySelector<HTMLSelectElement>('#league-choice');
+  if (leagueChoice && tab!=='settings') leagueChoice.onchange=async()=>{
+    const league=leagueChoice.value;
+    leagueChoice.disabled=true;
+    try {
+      snap=await api.updateSettings(league?{league,autoLeague:false}:{autoLeague:true});
+      render();
+      if (tab==='item' && snap.item && snap.item.price.status==='idle' && snap.settings.autoPrice)
+        await api.priceItem(snap.item.id);
+    } finally { leagueChoice.disabled=false; }
+  };
   document.getElementById('language')?.addEventListener('change',async () => {
     snap = await api.updateSettings({language:val('language')==='en'?'en':'tr'});
     lastContent='';
@@ -948,7 +975,7 @@ function wire(): void {
     snap = await api.updateSettings({
       clientLogPath: val('in-log'),
       buildPlannerDir: val('in-bp'),
-      league: val('in-league'),
+      ...(val('league-choice') ? {league:val('league-choice'),autoLeague:false}:{autoLeague:true}),
       networkContact: val('in-contact'),
       autoPrice: checked('in-autoprice'),
       levelReminders: checked('in-levelreminders'),
@@ -984,6 +1011,7 @@ function wire(): void {
 
 document.querySelectorAll<HTMLButtonElement>('#tabs button').forEach((b) => b.addEventListener('click', () => setTab(b.dataset['tab'] as Tab)));
 api.onShowItem((t) => setTab(t));
+document.getElementById('ea-feedback')!.addEventListener('click',()=>void api.openExternal('https://github.com/yemrealtanay/poe2companinon/issues/new/choose'));
 document.getElementById('btn-hide')!.addEventListener('click', () => void api.hideOverlay());
 document.getElementById('btn-collapse')!.addEventListener('click', () => {
   if (snap) void api.setCollapsed(!snap.settings.overlay.collapsed);

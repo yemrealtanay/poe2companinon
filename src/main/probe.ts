@@ -1,3 +1,6 @@
+import { win32 } from 'node:path';
+import { documentsCandidates } from '../core/paths/detect';
+import { selectedLeague } from '../shared/leagues';
 import { execFile } from 'node:child_process';
 import { promises as fsp } from 'node:fs';
 import { app } from 'electron';
@@ -49,4 +52,17 @@ export async function detectAll(): Promise<{ clientLog: DetectResult; buildPlann
   const probe = createProbe();
   const [clientLog, buildPlanner] = await Promise.all([detectClientLogPath(probe), detectBuildPlannerDir(probe)]);
   return { clientLog, buildPlanner };
+}
+
+let leaguePaths: string[] | undefined;
+export async function gameLeague():Promise<string|undefined> {
+  const probe=createProbe();
+  leaguePaths ??= (await documentsCandidates(probe)).map(d=>win32.join(d,'My Games','Path of Exile 2','poe2_production_Config.ini'));
+  for (const file of leaguePaths) {
+    try {
+      const league=selectedLeague(await probe.readFile(file));
+      if(league) return league;
+    } catch { /* game may be installed under another Documents path */ }
+  }
+  return undefined;
 }

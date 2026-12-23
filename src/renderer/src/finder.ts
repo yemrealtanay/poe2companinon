@@ -4,7 +4,7 @@ import type { AppSnapshot } from '../../shared/ipc';
 
 type Escape = (s:unknown)=>string;
 const cache = new Map<string,{result:CheckResult; at:number}>();
-const fmt = (n:number) => n.toLocaleString('tr-TR',{maximumSignificantDigits:6});
+const fmt = (n:number) => n.toLocaleString(document.documentElement.lang==='en'?'en-US':'tr-TR',{maximumSignificantDigits:6});
 export function finderControls(v:Record<string,string>) {
   return `<div class="sim-grid"><label>Arama hedefi<select name="finder-mode">
     <option value="focus">En büyük açığı azalt</option>
@@ -12,7 +12,7 @@ export function finderControls(v:Record<string,string>) {
     <option value="layer" ${v['finder-mode']==='layer'?'selected':''}>İkinci önceliği artır</option>
   </select></label>
   <label>Hedef artış<input name="finder-gain" type="text" inputmode="numeric" placeholder="Otomatik" value="${/^\d{1,4}$/.test(v['finder-gain']??'')?v['finder-gain']:''}"></label></div>
-  <label class="check"><input type="checkbox" name="finder-instant" ${v['finder-instant']==='1'?'checked':''}> Yalnızca anında satın alma</label>
+  <label class="check"><input type="checkbox" name="finder-buyout" ${v['finder-buyout']==='1'?'checked':''}> Yalnızca anında satın alma</label>
   <label class="check"><input type="checkbox" name="finder-corrupt" ${v['finder-corrupt']==='1'?'checked':''}> Corrupted ilanları da göster</label>
   <div class="note">Unique ve sabit yuvalar aranmaz. Sınır öncesi dirençler boşsa mevcut direnç katkıları korunur.</div>`;
 }
@@ -33,7 +33,7 @@ export function wireFinder(box:HTMLElement,s:AppSnapshot,sheet:Sheet,costs:Recor
     return;
   }
   const list=findUpgrades(s.defence,sheet,costs,rate,{limit,mode,gain,
-    instant:values['finder-instant']==='1',uncorrupted:values['finder-corrupt']!=='1'});
+    instant:values['finder-buyout']==='1',uncorrupted:values['finder-corrupt']!=='1'});
   if (!list.length) {
     box.textContent='Uygun yuva yok. Ekipmanı kaydet, sabit yuvaları veya seçilen savunma türünü kontrol et.';
     return;

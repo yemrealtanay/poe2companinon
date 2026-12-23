@@ -164,3 +164,8 @@ section.update .bar i { display: block; height: 100%; background: var(--accent);
 #trade-edit input[type=number], #trade-edit select {min-width:0; width:100%; box-sizing:border-box; background:#16191e; color:#eee; border:1px solid #59616a; border-radius:4px; padding:4px}
 #trade-edit .note label {display:inline-block; margin-right:5px}
 section.quest {border-left:3px solid #ceab6c}
+
+#ea-feedback {padding: 1px 8px; border:0; background:transparent; color:#e2b673; font-size:11px;}
+#ea-feedback:hover {text-decoration:underline}
+
+.league-row {margin:4px 0 7px}.league-row label {margin:0}.league-row select {min-width:0;padding:4px 6px}

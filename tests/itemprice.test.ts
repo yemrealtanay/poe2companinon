@@ -141,7 +141,9 @@ describe('item price helpers', () => {
   it('builds a rare query with matched stats and keeps unmatched lines', () => {
     const plan = buildTradeQuery(item('synthetic-rare-crossbow.txt'), buildStatIndex(STATS));
     if (typeof plan === 'string') throw new Error(plan);
-    expect(plan.query.query.type).toBe('Bombard Crossbow');
+    expect(plan.query.query.type).toBeUndefined();
+    expect(plan.query.query.filters?.type_filters?.filters.category).toEqual({option:'weapon.crossbow'});
+    expect(plan.query.query.status.option).toBe('available');
     const ids = plan.query.query.stats![0]!.filters.map((f) => f.id);
     expect(ids).toEqual([
       'explicit.stat_proj',

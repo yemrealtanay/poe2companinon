@@ -32,7 +32,7 @@ export function wireCopy() {
 }
 
 const drafts = new Map<string, Record<string, string>>();
-const format = (n: number) => n.toLocaleString('tr-TR', { maximumSignificantDigits: 5 });
+const format = (n: number) => n.toLocaleString(document.documentElement.lang==='en'?'en-US':'tr-TR', { maximumSignificantDigits: 5 });
 export function wireScenario(s: AppSnapshot) {
   const box = document.getElementById('scenario');
   if (!box || !s.item) return;

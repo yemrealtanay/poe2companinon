@@ -1,10 +1,50 @@
 # PoE2 Companion
 
-Path of Exile 2 için yapay zeka destekli overlay asistanı: karakterini ve build'ini tanır, eşyalarını değerlendirir, craft'ta yol gösterir.
+**Early Access · Windows · English (Beta) / Türkçe**
 
-> **Durum: Faz 2 sürüyor, Faz 3 başladı** — eşya yakalama, build uyumu, fiyat, Claude Desktop eklentisi, isteğe bağlı uygulama içi yorum; giyili ekipman, oyuncu hedefleri ve öneri takibi; seviye atlama hatırlatması; craft koçu (ilk sürüm). Bulgular: [docs/faz0-bulgular.md](docs/faz0-bulgular.md)
+Compare a drop with your build, check asking prices and see what a gear swap would do to your resistances.
 
-This product isn't affiliated with or endorsed by Grinding Gear Games in any way.
+[Download for Windows](https://yemrealtanay.github.io/poe2companinon/en.html) · [Watch the 25-second demo](https://yemrealtanay.github.io/poe2companinon/en.html#demo) · [Give feedback](https://github.com/yemrealtanay/poe2companinon/issues/new/choose) · [Türkçe rehber](#türkçe)
+
+[![PoE2 Companion showing example item prices](site/img/preview.jpg)](https://yemrealtanay.github.io/poe2companinon/en.html#demo)
+
+## Try one item you know well
+
+1. Download [Setup or Portable](https://github.com/yemrealtanay/poe2companinon/releases/latest). Windows builds are unsigned. Review the source and release details before installing.
+2. Start the English game client in Windowed Fullscreen. Press **Ctrl+Shift+Space** and check the league selector in Item. Auto uses league_selected in poe2_production_Config.ini and falls back to the current Trade league. Choose a league manually to override it. To change language, open **Ayarlar → Language / Dil**.
+3. Hover over an item and press **Ctrl+C**, then **F8**. For prefix and suffix details, copy with **Ctrl+Alt+C** instead.
+4. In **Trade filters**, try a minimum of 180 on a 207 Life item. Leave the maximum blank, choose a currency and select **Search with filters**. Rare gear uses the gear category and Instant Buyout and In Person by default. Select Exact base to narrow the search. Rune contributions start unchecked. Listed prices are asking prices.
+
+| Goal | How to try it |
+| --- | --- |
+| Compare gear | Copy an equipped item in the character panel, then press **Alt+Shift+D**. |
+| Close a resistance gap | Enter uncapped totals and your budget in **Defence**. Check the proposed filters on Trade before buying. |
+| Find a permanent reward | Enter a supported campaign zone such as Freythorn. Hints cover 25 zones and do not track completion. |
+| Get a second opinion | Review the preview before copying it to ChatGPT. In-app AI reviews require your own provider key and may incur fees. |
+
+## Help shape the next release
+
+[Report an issue or suggest a change](https://github.com/yemrealtanay/poe2companinon/issues/new/choose). English and Turkish are both welcome. Include your version, what you expected and what happened. A sanitized item and the exact filters are particularly helpful. GitHub reports are public. Never post keys, account details, full logs or settings files.
+
+**Early Access has no fixed 1.0 date.** The focus is real player feedback on pricing accuracy, build comparisons, campaign coverage, onboarding and updates. [See the release criteria](docs/early-access.md).
+
+## Privacy and limitations
+
+- Reads Client.txt and Build Planner files. Item hotkeys read the clipboard once. Companion does not read game memory or automate gameplay.
+- Gear and goals stay on your PC unless you choose to share context through integrations. Pricing uses poe.ninja and Trade. Updates contact GitHub. Optional AI reviews send context to the selected provider. Inspect activity in Sources.
+- English UI is in beta. Some messages and older notes remain in Turkish. Item parsing and campaign hints expect English game text. Trade may rate-limit requests. Screenshots and video use sample data.
+- This product isn't affiliated with or endorsed by Grinding Gear Games in any way.
+
+## Development
+
+Use Node.js 22.12+ on Windows. Run `npm ci`, then `npm run lint`, `npm run typecheck` and `npm test`. Start the overlay with `npm run dev`.
+
+## Türkçe
+
+PoE2 Companion, eşya fiyatlarını, hedef build uyumunu ve savunma açıklarını karşılaştıran bir Windows uygulamasıdır. Early Access boyunca [geri bildirimlerle](https://github.com/yemrealtanay/poe2companinon/issues/new/choose) geliştireceğiz. 1.0 için tarih belirlemedik.
+
+Ayarlar → Language / Dil üzerinden Türkçeyi seçebilirsin. Eşyanın üzerinde Ctrl+C, ardından F8 kullan. Trade filtrelerinde modları seçip toplam Life için alt ve üst sınır girebilirsin. Otomatik lig, oyun ayarındaki league_selected değerini izler. Eşya ekranından elle lig seçebilirsin. Rare eşyalarda varsayılan arama kategori ve Instant Buyout and In Person kullanır. Rune katkıları başta kapalıdır. Kampanya ipuçları 25 bölgede çalışır. Oyunun İngilizce olması gerekir.
+
 
 ## İndirme ve kurulum (Windows)
 
@@ -16,7 +56,7 @@ Doğrudan son sürüm ([tüm sürümler ve değişiklik notları](https://github
 - [PoE2-Companion-Portable.exe](https://github.com/yemrealtanay/poe2companinon/releases/latest/download/PoE2-Companion-Portable.exe) — kurulumsuz tek `.exe`; o da yeni sürümü kendisi alır (0.2.1'den itibaren; exe yazılabilir bir klasörde olmalı).
 - [poe2-companion.mcpb](https://github.com/yemrealtanay/poe2companinon/releases/latest/download/poe2-companion.mcpb) — Claude Desktop eklentisi. Uygulamanın içinde de var (Ayarlar → Eklenti dosyasını hazırla).
 
-Exe imzasız olduğu için Windows SmartScreen "Windows bilgisayarınızı korudu" diyebilir: **Ek bilgi → Yine de çalıştır**.
+Windows sürümleri imzasızdır. Kurmadan önce kaynağı ve sürüm bilgilerini kontrol et.
 
 ### Güncellemeler
 

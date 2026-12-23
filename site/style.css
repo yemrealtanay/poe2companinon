@@ -192,3 +192,5 @@ footer p { margin: 4px 0; }
 .language {color:var(--accent2); padding:6px 10px; border:1px solid var(--line); border-radius:20px; font-size:14px}
 @media(max-width:860px){.links a:not(.gh){display:none}}
 @media(max-width:410px){.links{display:none}.logo{font-size:16px}}
+
+.ea{text-align:center;margin:auto;max-width:950px}.ea p{max-width:740px;margin:18px auto}.ea video{width:100%;height:auto;display:block;border-radius:14px;border:1px solid var(--line)}.hero-shot img{max-width:100%;height:auto}.feature .shot img{height:auto}

@@ -6,6 +6,12 @@ Sürüm numaraları [semver](https://semver.org/lang/tr/) kuralına uyar: `0.MIN
 
 ## [0.9.8] - 2026-12-24
 
+### PoE2 Companion · Early Access
+- Auto follows the game’s selected league. Pick a manual league in Item, Defence, Market or Settings. Rare items use category and Instant Buyout and In Person by default. Exact base and instant-only searches are optional.
+- Otomatik lig oyun ayarını izler. Eşya, Savunma, Market veya Ayarlar’dan elle değiştirebilirsin. Rare eşyalarda varsayılan arama kategori ve Instant Buyout and In Person kullanır. Tam taban ve yalnızca anında satın alma isteğe bağlı.
+- Use Feedback in the overlay to report a pricing mismatch, missing campaign reward or translation issue. Reports open on GitHub for review before submission.
+- Geri bildirim düğmesinden hatalı fiyat, eksik bölge ipucu veya çeviri sorunu bildirebilirsin. Formu sen gönderene kadar hiçbir bilgi paylaşılmaz.
+
 ### English (Beta) / Türkçe
 - Open Ayarlar → Language / Dil and choose English. The overlay remembers your language. Some messages and older release notes remain in Turkish.
 - The download page supports both English and Turkish.

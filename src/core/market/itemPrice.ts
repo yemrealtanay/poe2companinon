@@ -1,3 +1,4 @@
+import { gearCategory } from '../../shared/categories';
 import { customPlan } from './customPlan';
 import type { CustomTrade } from '../../shared/tradeEditor';
 import { tradeText } from './offers';
@@ -191,7 +192,7 @@ export interface TradeQueryPlan {
 
 /** Build the trade2 query for a unique, gem or rare. Returns a reason string when the item can't be searched. */
 export function buildTradeQuery(item: ParsedItem, statIndex: Map<string, Trade2StatEntry[]> | undefined): TradeQueryPlan | string {
-  const query: Trade2Query = { query: { status: { option: 'online' } }, sort: { price: 'asc' } };
+  const query: Trade2Query = { query: { status: { option: 'available' } }, sort: { price: 'asc' } };
   const searched: string[] = [];
   const unmatched: string[] = [];
 
@@ -228,9 +229,13 @@ export function buildTradeQuery(item: ParsedItem, statIndex: Map<string, Trade2S
   if (item.rarity === 'Rare') {
     if (!item.base) return 'Taban (base) okunamadı.';
     if (!statIndex) return 'Trade stat listesi yüklenemedi.';
-    query.query.type = item.base;
-    searched.push(`Taban: ${item.base}`);
-    query.query.filters = { misc_filters: { filters: { corrupted: { option: String(item.corrupted) } } } };
+    const category = gearCategory(item.itemClass,item.base);
+    if (!category) query.query.type=item.base;
+    searched.push(category ?? item.base, 'Instant Buyout and In Person');
+    query.query.filters = {
+      ...(category && {type_filters:{filters:{category:{option:category},rarity:{option:'rare'}}}}),
+      misc_filters: { filters: { corrupted: { option: String(item.corrupted) } } }
+    };
     searched.push(item.corrupted ? 'Bozulmuş (corrupted)' : 'Bozulmamış');
     const filters: Trade2StatFilter[] = [];
     const used = new Set<string>();
