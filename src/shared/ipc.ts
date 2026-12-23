@@ -195,6 +195,7 @@ export type ItemPriceView =
       statCount?: number;
       similarDivines?: number[];
       exaltedPerDivine?: number;
+      chaosPerDivine?: number;
       relaxed?: { min: number; of: number };
       searched: string[];
       unmatched: string[];

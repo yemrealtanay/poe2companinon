@@ -31,6 +31,7 @@ export function reduceGameState(state: GameState, ev: ClientLogEvent): GameState
       next.level = ev.level;
       break;
     case 'zone_generated':
+      delete next.zoneName;
       next.areaId = ev.areaId;
       next.areaLevel = ev.areaLevel;
       break;

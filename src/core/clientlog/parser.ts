@@ -79,7 +79,7 @@ export function parseClientLogLine(line: string, opts: ParseOptions = {}): Clien
   if ((m = ZONE_RE.exec(msg))) {
     return { ...meta, type: 'zone_generated', areaLevel: Number(m[1]), areaId: m[2]!, seed: Number(m[3]) };
   }
-  if ((m = SCENE_RE.exec(msg))) {
+  if ((m = SCENE_RE.exec(msg) ?? /^: You have entered (.+)\.$/.exec(msg))) {
     const name = m[1]!;
     if (!opts.keepEmptyScenes && IGNORED_SCENES.has(name)) return null;
     return { ...meta, type: 'scene', name };

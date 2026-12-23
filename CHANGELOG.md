@@ -4,6 +4,12 @@ Sürüm numaraları [semver](https://semver.org/lang/tr/) kuralına uyar: `0.MIN
 
 ## [Yayınlanmadı]
 
+## [0.9.10] - 2026-12-24
+
+### Early Access
+- Campaign sekmesinde 25 bölgenin kalıcı ödüllerini inceleyebilirsin. Eşya fiyatlarına kur varsa Chaos karşılığı eklendi. Seviye, karakterin Client.txt içindeki son seviye kaydından geri yüklenir.
+- Browse 25 areas in Campaign. Item prices include Chaos equivalents when rates are available. Character level is restored from the last matching level-up in Client.txt.
+
 ## [0.9.9] - 2026-12-24
 
 ### Trade · Count

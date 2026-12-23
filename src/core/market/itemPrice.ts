@@ -60,6 +60,7 @@ export interface TradeItemPrice {
   relaxed?: { min: number; of: number };
   /** poe.ninja rate used for conversion, for display in exalted. */
   exaltedPerDivine?: number;
+  chaosPerDivine?: number;
   statCount?: number;
   league?: string;
   similarDivines?: number[];
@@ -321,6 +322,12 @@ export class ItemPriceService {
       const out: NinjaItemPrice = { kind: 'ninja', name: p.name, overview: type, divine };
       if (p.valueIn.exalted !== undefined) out.exalted = p.valueIn.exalted;
       if (p.valueIn.chaos !== undefined) out.chaos = p.valueIn.chaos;
+      else {
+        try {
+          const rate = ratesFromPrices(type === 'Currency' ? prices : await this.deps.ninja.currencyPrices(league)).chaos;
+          if (rate && Number.isFinite(rate)) out.chaos = divine * rate;
+        } catch { /* Keep the unit price when exchange rates are unavailable. */ }
+      }
       if (item.stackSize && item.stackSize.current > 1) out.stackDivine = divine * item.stackSize.current;
       if (p.change7d !== undefined) out.change7d = p.change7d;
       if (p.volume !== undefined) out.volume = p.volume;
@@ -383,6 +390,7 @@ export class ItemPriceService {
       unmatched: plan.unmatched,
     };
     if (custom?.countMin !== undefined) out.relaxed = { min: custom.countMin, of: plan.statFilterCount };
+    if (rates.chaos && Number.isFinite(rates.chaos)) out.chaosPerDivine = rates.chaos;
     if (rates['exalted'] !== undefined) out.exaltedPerDivine = rates['exalted'];
     if (divs.length > 0) {
       out.minDivine = divs[0]!;

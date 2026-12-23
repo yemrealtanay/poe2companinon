@@ -1,13 +1,13 @@
 import { fallbackLeagues } from '../../shared/leagues';
 import { setLanguage } from './language';
-import { campaign } from '../../shared/campaign';
+import { campaign, guide } from '../../shared/campaign';
 import { tradeForm, wireTrade } from './tradeEditor';
 import { renderDefence, wireDefence, forgetDefence } from './defence';
 import { chatSummary, scenarioForm, wireCopy, wireScenario } from './tools';
 import { priceEvidence } from '../../shared/evidence';
 import type { AppSnapshot, FocusId, ItemPriceView, ItemView, SourceStatus, UpdateView } from '../../shared/ipc';
 
-type Tab = 'defence' | 'status' | 'item' | 'equipment' | 'reads' | 'market' | 'settings';
+type Tab = 'campaign' | 'defence' | 'status' | 'item' | 'equipment' | 'reads' | 'market' | 'settings';
 
 const api = window.companion;
 const content = document.getElementById('content')!;
@@ -40,7 +40,7 @@ const statusBadge = (s: SourceStatus) => `<span class="status-${s}">● ${STATUS
 function renderStatus(s: AppSnapshot): string {
   const st = s.state;
   const who = st.character
-    ? `${esc(st.character)} <span class="muted">${esc(st.characterClass ?? '')}</span> — seviye ${esc(st.level ?? '?')}`
+    ? `${esc(st.character)} <span class="muted">${esc(st.characterClass ?? '')}</span> — seviye ${esc(st.level ?? (s.settings.language === 'en' ? 'no level record' : 'kayıt bulunamadı'))}`
     : '<span class="muted">Henüz karakter olayı görülmedi (seviye atlayınca görünür).</span>';
   const zone = st.zoneName || st.areaId ? `${esc(st.zoneName ?? st.areaId)} <span class="muted">${st.areaLevel ? `alan seviyesi ${st.areaLevel}` : ''}</span>` : '—';
   const build = s.build
@@ -112,6 +112,27 @@ function details(key: string, summary: string, body: string): string {
   return `<details data-key="${esc(key)}"${openDetails.has(key) ? ' open' : ''}><summary>${summary}</summary>${body}</details>`;
 }
 
+function chaosText(d?: number, rate?: number): string {
+  return d !== undefined && rate && rate > 0 && Number.isFinite(d * rate) ? ' · ≈ ' + fmt(d * rate) + ' chaos' : '';
+}
+
+function renderCampaign(s: AppSnapshot): string {
+  const en = s.settings.language === 'en';
+  const zone = s.state.zoneName;
+  const active = campaign(zone);
+  const status = !zone ? (en ? 'Waiting for an area in Client.txt' : 'Client.txt içinde bölge bilgisi bekleniyor')
+    : active ? (en ? 'Current area' : 'Bulunduğun bölge')
+    : (en ? 'No guide entry for this area' : 'Bu bölge için rehber kaydı yok');
+  const rows = [...guide].map(([name, hint]) => {
+    const title = name.replace(/(^| )\w/g, c => c.toUpperCase());
+    return '<section class="quest"><h3>'+esc(title)+'</h3><div>'+esc(hint)+'</div></section>';
+  });
+  return '<h3>Campaign · '+esc(zone ?? 'Client.txt')+'</h3><div>'+status+'</div>'+
+    (active ? '<section class="quest">'+esc(active)+'</section>' : '')+
+    '<div class="note">Ödülün alınıp alınmadığı izlenmiyor.</div><h3>'+
+    (en ? 'All areas' : 'Tüm bölgeler')+' · '+rows.length+'</h3>'+rows.join('');
+}
+
 function divText(d: number | undefined, exPerDiv: number | undefined): string {
   if (d === undefined) return '—';
   if (d >= 1 || !exPerDiv) return `${fmt(d)} div`;
@@ -145,6 +166,8 @@ function renderPrice(item: ItemView, s: AppSnapshot): string {
   const p = item.price;
   const exPerDiv =
     (p.result?.kind === 'trade' ? p.result.exaltedPerDivine : undefined) ?? s.market.currencies.find((c) => c.id === 'divine')?.exalted;
+  const rate = p.result?.kind === 'trade' ? p.result.chaosPerDivine :
+    p.result?.kind === 'ninja' && p.result.chaos ? p.result.chaos / p.result.divine : undefined;
   const button = `<button data-price="${item.id}">${p.status === 'idle' ? 'Hızlı fiyat' : 'Hızlı fiyatı yenile'}</button>`;
   if (p.status === 'idle') {
     const why = s.settings.autoPrice ? 'Atlandı (daha yeni eşya geldi).' : 'Otomatik fiyat kapalı.';
@@ -157,18 +180,18 @@ function renderPrice(item: ItemView, s: AppSnapshot): string {
   if (r.kind === 'ninja') {
     const ex = r.exalted !== undefined ? `${fmt(r.exalted)} ex` : '';
     return `<dl>
-      <dt>Birim</dt><dd>${fmt(r.divine)} div ${ex ? `<span class="muted">· ${ex}</span>` : ''}</dd>
-      ${r.stackDivine !== undefined ? `<dt>Yığın</dt><dd>${divText(r.stackDivine, r.divine > 0 && r.exalted ? r.exalted / r.divine : exPerDiv)}</dd>` : ''}
+      <dt>Birim</dt><dd>${fmt(r.divine)} div ${ex ? `<span class="muted">· ${ex}</span>` : ''}${chaosText(r.divine,rate)}</dd>
+      ${r.stackDivine !== undefined ? `<dt>Yığın</dt><dd>${divText(r.stackDivine, r.divine > 0 && r.exalted ? r.exalted / r.divine : exPerDiv)}${chaosText(r.stackDivine,rate)}</dd>` : ''}
       ${r.change7d !== undefined ? `<dt>7 gün</dt><dd class="${r.change7d >= 0 ? 'up' : 'down'}">${r.change7d >= 0 ? '+' : ''}${r.change7d.toFixed(1)}%</dd>` : ''}
     </dl><div class="note">poe.ninja · ${esc(r.overview)} · ${esc(p.at ?? '')}</div>`;
   }
   const evidence = priceEvidence(r);
   const listings = r.listings
-    .map((l) => `<li>${fmt(l.amount)} ${esc(l.currency)}${l.duplicateSeller ? " (aynı satıcı, hariç)" : ""}${l.divine !== undefined ? ` <span class="muted">≈ ${fmt(l.divine)} div</span>` : ''}</li>`)
+    .map((l) => `<li>${fmt(l.amount)} ${esc(l.currency)}${l.duplicateSeller ? " (aynı satıcı, hariç)" : ""}${l.divine !== undefined ? ` <span class="muted">≈ ${fmt(l.divine)} div${l.currency === 'chaos' ? '' : chaosText(l.divine,rate)}</span>` : ''}</li>`)
     .join('');
   return `<dl>
-      <dt>En ucuz</dt><dd>${divText(r.minDivine, exPerDiv)}</dd>
-      <dt>Medyan (${evidence.count}/${r.listings.length} ilan)</dt><dd>${divText(r.medianDivine, exPerDiv)}</dd>
+      <dt>En ucuz</dt><dd>${divText(r.minDivine, exPerDiv)}${chaosText(r.minDivine,rate)}</dd>
+      <dt>Medyan (${evidence.count}/${r.listings.length} ilan)</dt><dd>${divText(r.medianDivine, exPerDiv)}${chaosText(r.medianDivine,rate)}</dd>
       <dt>İlan</dt><dd>${r.total}${r.total === 0 ? ' <span class="muted">— benzer ilan yok; filtreler fazla sıkı olabilir</span>' : ''}</dd>
     </dl>
     ${evidence.band ? `<div>En ucuz ilanların ortadaki %50’si · ${divText(evidence.band.low, exPerDiv)} – ${divText(evidence.band.high, exPerDiv)}</div>` : ''}
@@ -356,7 +379,7 @@ function renderMiniBase(s: AppSnapshot): string {
   const item = s.item;
   if (!item) {
     const st = s.state;
-    const who = st.character ? `${esc(st.character)} · seviye ${esc(st.level ?? '?')}` : 'Karakter bekleniyor';
+    const who = st.character ? `${esc(st.character)} · seviye ${esc(st.level ?? (s.settings.language === 'en' ? 'no level record' : 'kayıt bulunamadı'))}` : 'Karakter bekleniyor';
     return `<span class="muted">${who}${st.zoneName ? ` · ${esc(st.zoneName)}` : ''} · eşya için Ctrl+C, ${esc(s.settings.overlay.itemHotkey)}</span>`;
   }
   const parts = [`<b class="rarity-${esc((item.rarity ?? '').toLowerCase())}">${esc(item.name)}</b>`];
@@ -368,8 +391,8 @@ function renderMiniBase(s: AppSnapshot): string {
   else if (p.status === 'error') parts.push('<span class="error">fiyat yok</span>');
   else if (p.status === 'done' && p.result) {
     const r = p.result;
-    if (r.kind === 'ninja') parts.push(`${fmt(r.divine)} div`);
-    else if (r.kind === 'trade') parts.push(r.minDivine !== undefined ? `≥ ${fmt(r.minDivine)} div` : `${r.total} ilan`);
+    if (r.kind === 'ninja') parts.push(`${fmt(r.divine)} div${chaosText(r.chaos,1)}`);
+    else if (r.kind === 'trade') parts.push(r.minDivine !== undefined ? `≥ ${fmt(r.minDivine)} div${chaosText(r.minDivine,r.chaosPerDivine)}` : `${r.total} ilan`);
   }
   if (s.update.status === 'available' || s.update.status === 'ready') parts.push(badge(['mid', 'Yeni sürüm']));
   if (item.review.status === 'done' && item.review.result) parts.push(badge(VERDICT_REVIEW[item.review.result.verdict] ?? ['none', item.review.result.verdict]));
@@ -780,6 +803,7 @@ function render(): void {
   const html =
     tab === 'status'
       ? renderStatus(snap)
+      : tab === 'campaign' ? renderCampaign(snap)
       : tab === 'item'
         ? renderItem(snap)
         : tab === 'equipment'
@@ -792,7 +816,7 @@ function render(): void {
             ? renderMarket(snap)
             : renderSettings(snap);
   const hint = campaign(snap.state.zoneName);
-  const quest = hint && (tab==='status' || tab==='item')
+  const quest = hint && tab !== 'campaign'
     ? '<section class="quest"><h3>Campaign · '+esc(snap.state.zoneName)+'</h3>'+esc(hint)+'<div class="note">Ödülün alınıp alınmadığı izlenmiyor.</div></section>' : '';
   const picker = ['item','defence','market'].includes(tab) ? leaguePicker(snap) : '';
   const full = renderUpdateBanner(snap.update) + renderLevelUp(snap) + picker + quest + html;

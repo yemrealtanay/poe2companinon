@@ -1,7 +1,7 @@
 // PoE 2 1.0 — https://goffmeta.com/poe-2/guides/campaign-permanent-rewards
 // The scene identifies a location, never quest completion.
 const book = '+2 silah seti pasif puanı';
-const guide = new Map<string,string>([
+export const guide = new Map<string,string>([
   ['clearfell','Beira’yı yen · +%10 soğuk direnci'],
   ['hunting grounds','Crowbell’i yen · '+book],
   ['freythorn','Ritüelleri tamamla ve King in the Mists’i yen · +30 Spirit'],

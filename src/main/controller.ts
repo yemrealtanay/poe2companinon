@@ -22,6 +22,7 @@ import {
   type ClientLogEvent,
   type GameState,
 } from '../core/clientlog';
+import { lastLevel } from '../core/clientlog/history';
 import {
   compareToSlot,
   evaluateFit,
@@ -282,6 +283,17 @@ export class AppController extends EventEmitter<ControllerEvents> {
     this.emit('changed');
   }
 
+  private async restoreLevel(): Promise<void> {
+    const tailer = this.tailer;
+    const name = this.state.character ?? this.profile?.character;
+    if (!tailer || !name || this.state.level !== undefined) return;
+    const record = await lastLevel(this.reads.clientLog.path, name).catch(() => undefined);
+    if (!record || tailer !== this.tailer || this.state.level !== undefined ||
+        name !== (this.state.character ?? this.profile?.character)) return;
+    this.state = { ...this.state, character: name, level: record.level, characterClass: record.characterClass };
+    this.emit('changed');
+  }
+
   private startTailer(path: string, autoDetected: boolean): void {
     this.tailer?.stop();
     this.tailer = null;
@@ -313,6 +325,8 @@ export class AppController extends EventEmitter<ControllerEvents> {
       info.message = 'Dosya kısaldı/yenilendi; baştan okunuyor.';
     });
     void tailer.start().then(() => {
+      if (this.tailer !== tailer) return;
+      void this.restoreLevel();
       if (info.status !== 'error') info.status = 'reading';
       info.bytesOffset = tailer.offset;
       this.emit('changed');
@@ -322,12 +336,14 @@ export class AppController extends EventEmitter<ControllerEvents> {
   private onEvent(ev: ClientLogEvent, backfill: boolean): void {
     const prevBuild = this.state.activeBuildPath;
     const prevLevel = this.state.level;
+    const previousName = this.state.character;
     this.state = reduceGameState(this.state, ev);
     this.reads.clientLog.eventsSeen++;
     if (this.tailer) this.reads.clientLog.bytesOffset = this.tailer.offset;
     this.activity = [{ type: ev.type, timestamp: ev.timestamp, text: describeEvent(ev) }, ...this.activity].slice(0, MAX_ACTIVITY);
 
     const who = this.state.character;
+    if (!backfill && who && !previousName) void this.restoreLevel();
     if (who && (who !== this.profile?.character || this.profileSource !== 'log') && who !== this.wantedProfile) {
       void this.switchProfile(who, 'log');
     }
@@ -536,7 +552,13 @@ export class AppController extends EventEmitter<ControllerEvents> {
   async setCharacter(name: string): Promise<void> {
     const n = name.trim().slice(0, 64);
     if (!n) return;
+    if (this.state.character !== n) {
+      this.state.character = n;
+      delete this.state.level;
+      delete this.state.characterClass;
+    }
     await this.switchProfile(n, 'last');
+    void this.restoreLevel();
     await this.profiles.setLastCharacter(n).catch(() => undefined);
   }
 
