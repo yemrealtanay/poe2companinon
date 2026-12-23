@@ -1,0 +1,197 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PoE2 Companion | Path of Exile 2 overlay for Windows</title>
+  <meta name="description" content="Check prices, compare gear against your build and track permanent campaign rewards in a free Windows overlay for Path of Exile 2.">
+  <meta property="og:title" content="PoE2 Companion">
+  <meta property="og:description" content="Check prices, compare gear against your build and track permanent campaign rewards in a free Windows overlay for Path of Exile 2.">
+  <meta property="og:image" content="https://yemrealtanay.github.io/poe2companinon/img/item.webp">
+  <meta name="theme-color" content="#120f0d">
+  <link rel="icon" href="icon.png">
+  <link rel="stylesheet" href="style.css">
+<script src="language.js"></script><link rel="alternate" hreflang="en" href="en.html"><link rel="alternate" hreflang="tr" href="./?lang=tr"></head>
+<body>
+  <nav class="top">
+    <a class="logo" href="#"><img src="icon.png" alt="" width="28" height="28">PoE2 Companion</a>
+    <div class="links">
+      <a href="#ozellikler">Features</a>
+      <a href="#kurulum">Install</a>
+      <a href="#claude">AI</a>
+      <a href="#patches">Patch notes</a>
+      <a href="#sss">FAQ</a>
+      <a class="gh" href="https://github.com/yemrealtanay/poe2companinon">GitHub</a>
+    </div>
+  <a class="language" href="./?lang=tr" hreflang="tr" lang="tr">Türkçe</a></nav>
+
+  <header class="hero">
+    <div class="copy">
+      <p class="eyebrow">Path of Exile 2 · Windows · Free</p>
+      <h1>Is this drop<br><span>an upgrade?</span></h1>
+      <p class="lead">Compare a drop with your equipped gear and your target build. Check live asking prices, adjust the mods you care about and see what fits your budget without leaving Path of Exile 2.</p>
+      <div class="cta">
+        <a class="btn primary" id="dl-setup" href="https://github.com/yemrealtanay/poe2companinon/releases/latest/download/PoE2-Companion-Setup.exe">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16"></path></svg>
+          <span>Download for Windows<small id="dl-meta">Installer · Automatic updates</small></span>
+        </a>
+        <a class="btn ghost" href="#kurulum">Installation guide</a>
+      </div>
+      <p class="fine">
+        <a href="https://github.com/yemrealtanay/poe2companinon/releases/latest/download/PoE2-Companion-Portable.exe">Portable EXE</a> ·
+        <a href="https://github.com/yemrealtanay/poe2companinon/releases/latest/download/poe2-companion.mcpb">Claude extension</a> ·
+        <a href="#patches">Patch notes</a>
+      </p>
+    </div>
+    <div class="shot hero-shot">
+      <img src="img/item-top.webp" width="420" height="613" alt="Item details in the Turkish overlay">
+      <img class="float" src="img/mini.webp" width="420" height="92" alt="Mini mode in the Turkish overlay">
+    </div>
+  </header>
+
+  <ul class="trust">
+    <li><b>Read-only</b><span>No memory reads or keystrokes</span></li>
+    <li><b>On demand</b><span>Clipboard access by hotkey</span></li>
+    <li><b>Transparent</b><span>Inspect files and requests</span></li>
+    <li><b>In-app updates</b><span>Install the next release in one click</span></li>
+  </ul>
+
+  <main>
+    <section id="ozellikler" class="feature">
+      <div class="text">
+        <p class="eyebrow">Items</p>
+        <h2>Copy an item. Press F8.</h2>
+        <p>Hover over an item and press Ctrl+C, then F8. Use Ctrl+Alt+C to include prefix and suffix details.</p>
+        <ul class="ticks">
+          <li><b>Build fit</b> Compare each mod with the target slot.</li>
+          <li><b>Equipped gear</b> Check what you gain and lose.</li>
+          <li><b>Price</b> Select mods, set ranges and choose a currency. Search for total Life across sources.</li>
+        </ul>
+      </div>
+      <div class="shot"><img src="img/item.webp" width="420" height="503" loading="lazy" alt="Gear comparison in the Turkish overlay"></div>
+    </section>
+
+    <section class="feature flip">
+      <div class="text">
+        <p class="eyebrow">Gear and goals</p>
+        <h2>Find your next upgrade.</h2>
+        <p>Copy each equipped item from the character panel and press Alt+Shift+D. Enter your uncapped resistances and budget in Defence. Upgrade Finder compares up to three searches and opens your chosen filters on Trade.</p>
+      </div>
+      <div class="shot"><img src="img/equipment.webp" width="420" height="473" loading="lazy" alt="Equipped items in the Turkish overlay"></div>
+    </section>
+
+    <section class="feature">
+      <div class="text">
+        <p class="eyebrow">Campaign</p>
+        <h2>Keep track of permanent rewards.</h2>
+        <p>Use the English game client for item text and zone names. The overlay reads Client.txt and your Build Planner files. In supported zones it shows which activity awards passive points, Spirit or other permanent bonuses. Switch to mini mode with ▾.</p>
+      </div>
+      <div class="shot"><img src="img/status.webp" width="420" height="528" loading="lazy" alt="Character status in the Turkish overlay"></div>
+    </section>
+
+    <section id="kurulum" class="install">
+      <p class="eyebrow center">Setup</p>
+      <h2 class="center">Three steps to get started</h2>
+      <ol class="steps">
+        <li>
+          <span class="n">1</span>
+          <h3>Download</h3>
+          <p><a href="https://github.com/yemrealtanay/poe2companinon/releases/latest/download/PoE2-Companion-Setup.exe">PoE2-Companion-Setup.exe</a> is the Windows installer. Download it from the project’s GitHub release.</p>
+        </li>
+        <li>
+          <span class="n">2</span>
+          <h3>Install</h3>
+          <p>Review the publisher and source before running this unsigned installer. <a href="#sss-imza">Why does SmartScreen appear?</a></p>
+        </li>
+        <li>
+          <span class="n">3</span>
+          <h3>Play</h3>
+          <p>Choose Windowed Fullscreen in game. Press Ctrl+Shift+Space for the overlay and select your league in Settings.</p>
+        </li>
+      </ol>
+      <div class="update-note">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v4h-4"></path></svg>
+        <p>When Windows notifies you of a release, select <b>Update</b> in the overlay. Companion downloads the new version and restarts with your settings and profile.</p>
+      </div>
+
+      <h3 class="keys-title">Keyboard shortcuts</h3>
+      <table class="keys">
+        <tbody><tr><td>Toggle overlay</td><td>Ctrl+Shift+Space</td></tr>
+        <tr><td>Check item</td><td>Ctrl+C, then F8</td></tr>
+        <tr><td>Save equipped item</td><td>Ctrl+C, then Alt+Shift+D</td></tr>
+        <tr><td>Toggle click-through (⇄)</td><td>Ctrl+Shift+X</td></tr>
+        <tr><td>Copy advanced mods</td><td>Ctrl+Alt+C</td></tr>
+      </tbody></table>
+      <p class="fine center">Change overlay shortcuts in Settings. The app runs in the Windows system tray.</p>
+    </section>
+
+    <section id="claude" class="claude">
+      <div class="text">
+        <p class="eyebrow">ChatGPT and Claude</p>
+        <h2>Get a second opinion.</h2>
+        <p>Use Copy for ChatGPT to review an item summary before pasting it into your chat. For in-app advice, select a model and supply your own API key. API usage is billed separately from chat subscriptions.</p>
+        <p>The optional Claude Desktop extension gives Claude access to your character, gear, copied items and goals. It uses your Claude account without a separate API key.</p>
+      </div>
+      <ol class="mini-steps">
+        <li>Download <a href="https://github.com/yemrealtanay/poe2companinon/releases/latest/download/poe2-companion.mcpb">poe2-companion.mcpb</a> or prepare the extension in Settings.</li>
+        <li>In Claude Desktop open Settings → Extensions → Advanced settings → Install Extension and select the file.</li>
+        <li>Leave Companion open and ask Claude to review your last item.</li>
+      </ol>
+    </section>
+
+    <section id="patches" class="faq" aria-labelledby="patch-title">
+      <p class="eyebrow center">Release history</p>
+      <h2 class="center" id="patch-title">Patch notes</h2>
+      <div id="versions"><details open=""><summary>v0.9.7 · Trade and campaign</summary><p>F8 item checks, custom filters and permanent reward hints.</p></details></div>
+      <p class="center"><a href="https://github.com/yemrealtanay/poe2companinon/releases">All releases on GitHub ↗</a></p>
+    </section>
+
+    <section id="sss" class="faq">
+      <h2 class="center">Frequently asked questions</h2>
+      <details id="sss-imza">
+        <summary>Why does Windows show a warning?</summary>
+        <p>The Windows builds are unsigned. SmartScreen may flag unsigned or uncommon downloads. GitHub Actions builds the binaries from the <a href="https://github.com/yemrealtanay/poe2companinon">public source</a>.</p>
+      </details>
+      <details>
+        <summary>How does it interact with the game?</summary>
+        <p>Companion reads Client.txt, Build Planner files and the clipboard when you press an item hotkey. It does not read game memory, send keystrokes or run gameplay macros. Review activity in Sources.</p>
+      </details>
+      <details>
+        <summary>Where does my data go?</summary>
+        <p>Settings, gear and goals are stored locally. Price checks contact poe.ninja and official Trade servers. Updates use GitHub. Optional AI reviews share item, gear, price and build context with your chosen provider. Copy for ChatGPT only writes to the clipboard.</p>
+      </details>
+      <details>
+        <summary>Why is the overlay missing?</summary>
+        <p>Use Windowed or Windowed Fullscreen, then press Ctrl+Shift+Space.</p>
+      </details>
+      <details>
+        <summary>Installer or portable?</summary>
+        <p>The installer adds shortcuts. Portable runs from a single file in a writable folder. Both support in-app updates.</p>
+      </details>
+      <details>
+        <summary>Does it run on macOS or Linux?</summary>
+        <p>Only Windows is supported.</p>
+      </details>
+      <details>
+        <summary>How do I report a bug?</summary>
+        <p>Open a report on <a href="https://github.com/yemrealtanay/poe2companinon/issues">GitHub Issues</a>. Include the version from Settings and the copied item text if relevant.</p>
+      </details>
+    </section>
+
+    <section class="final">
+      <h2>Ready for your next map?</h2>
+      <a class="btn primary" href="https://github.com/yemrealtanay/poe2companinon/releases/latest/download/PoE2-Companion-Setup.exe">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16"></path></svg>
+        <span>Download for Windows<small class="dl-meta">Installer · Automatic updates</small></span>
+      </a>
+
+    </section>
+  </main>
+
+  <footer>
+    <p>This product isn't affiliated with or endorsed by Grinding Gear Games in any way.</p>
+    <p class="fine"><a href="https://github.com/yemrealtanay/poe2companinon">Source code</a> · <a href="https://github.com/yemrealtanay/poe2companinon/releases">All releases</a> · <a href="https://github.com/yemrealtanay/poe2companinon/blob/main/CHANGELOG.md">Changelog</a></p>
+  </footer>
+
+  <script src="patches.js"></script>
+
+
+</body></html>

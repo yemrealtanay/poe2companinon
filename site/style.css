@@ -188,3 +188,7 @@ footer p { margin: 4px 0; }
 #patches ul { padding-left: 20px; margin: 6px 0 18px; }
 #patches li { color: #dcd2c6; margin-bottom: 10px; font-size: 16px; overflow-wrap: anywhere; }
 #patches li::marker { color: var(--accent); }
+
+.language {color:var(--accent2); padding:6px 10px; border:1px solid var(--line); border-radius:20px; font-size:14px}
+@media(max-width:860px){.links a:not(.gh){display:none}}
+@media(max-width:410px){.links{display:none}.logo{font-size:16px}}

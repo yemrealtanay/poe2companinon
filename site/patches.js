@@ -1,4 +1,11 @@
 /* global document */
+const english = document.documentElement.lang === 'en';
+const englishNotes = {
+  'v0.9.8':'Choose English or Turkish in Settings. The download page now supports both languages.',
+  'v0.9.7':'Check items with F8. Choose mods, total Life, bounds and currency. Get campaign reward hints in 25 zones.',
+  'v0.9.0':'Upgrade Finder compares live offers against your gear, resistances and budget.',
+  'v0.8.0':'Explore your defences and compare gear upgrades.',
+};
 const repository = 'yemrealtanay/poe2companinon';
 const api = 'https://api.github.com/repos/' + repository + '/releases';
 function appendText(parent, tag, text) {
@@ -12,11 +19,11 @@ function versionCard(release, latest) {
   const card = document.createElement('details');
   card.open = latest;
   const summary = appendText(card, 'summary', release.tag_name);
-  if (latest) appendText(summary, 'strong', 'Güncel');
+  if (latest) appendText(summary, 'strong', english ? 'Latest' : 'Güncel');
   const date = new Date(release.published_at);
-  if (Number.isFinite(date.valueOf())) appendText(summary, 'time', date.toLocaleDateString('tr-TR', { dateStyle: 'long' }));
+  if (Number.isFinite(date.valueOf())) appendText(summary, 'time', date.toLocaleDateString(english ? 'en-GB' : 'tr-TR', { dateStyle: 'long' }));
   let list;
-  for (const raw of String(release.body || '').split(/\r?\n/)) {
+  for (const raw of String(english ? englishNotes[release.tag_name] || 'Original notes in Turkish on GitHub.' : release.body || '').split(/\r?\n/)) {
     const line = raw.trim().replace(/\*\*|\x60/g, '').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1');
     if (/^#{1,6}\s*İndir/.test(line)) break;
     if (/^#{1,6}\s/.test(line)) {
@@ -30,7 +37,7 @@ function versionCard(release, latest) {
       list = undefined;
     }
   }
-  appendText(card, 'a', 'Sürüm dosyaları ↗').href =
+  appendText(card, 'a', english ? 'Release files ↗' : 'Sürüm dosyaları ↗').href =
     'https://github.com/' + repository + '/releases/tag/' + encodeURIComponent(release.tag_name);
   return card;
 }
@@ -43,7 +50,7 @@ async function loadVersions() {
   const setup = latest.assets?.find(a => a.name === 'PoE2-Companion-Setup.exe');
   const mb = setup?.size ? ' · ' + Math.round(setup.size / 1048576) + ' MB' : '';
   document.querySelectorAll('#dl-meta, .dl-meta').forEach(el => {
-    el.textContent = latest.tag_name + ' · Kurulum' + mb;
+    el.textContent = latest.tag_name + (english ? ' · Installer' : ' · Kurulum') + mb;
   });
   const versions = document.getElementById('versions');
   versions.replaceChildren(versionCard(latest, true));
