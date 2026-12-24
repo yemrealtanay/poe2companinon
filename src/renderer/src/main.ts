@@ -1,3 +1,4 @@
+import { dashboard, intake, loot, lab, wireCoach, aiContext, recordDeath } from './coach';
 import { fallbackLeagues } from '../../shared/leagues';
 import { setLanguage } from './language';
 import { campaign, guide } from '../../shared/campaign';
@@ -72,7 +73,7 @@ function renderStatus(s: AppSnapshot): string {
     <section><h3>Son olaylar</h3>${activity}</section>
     <section><h3>Yapay zeka</h3><div class="muted">${
       s.aiAvailable
-        ? `Uygulama içi yorum açık (${esc(MODEL_NAMES[s.settings.ai.model])}). Yalnızca “Companion yorumu al”a bastığında çağrılır.`
+        ? s.settings.language==='en' ? `In-app advice enabled (${esc(MODEL_NAMES[s.settings.ai.model])}). Only requested when you click the review button.` : `Uygulama içi yorum açık (${esc(MODEL_NAMES[s.settings.ai.model])}). Yalnızca “Companion yorumu al”a bastığında çağrılır.`
         : 'Uygulama içi yorum için API anahtarı yok. Claude Desktop kullanıyorsan Ayarlar → “Eklenti dosyasını hazırla”.'
     }</div></section>`;
 }
@@ -468,17 +469,20 @@ function renderItem(s: AppSnapshot): string {
       <div class="muted">${tags}${flags.length ? ` · <span class="error">${flags.map(esc).join(', ')}</span>` : ''} · ${esc(item.capturedAt)}</div>
       ${mods}
     </section>
+    ${loot(item,s,esc)}
     <section><h3>Build uyumu</h3>${fitBody}</section>
     ${renderVsEquipped(item, s)}
     ${s.defence?.candidates.some(c => c.id === item.id) ? '<button id="go-defence">Savunma ve bütçeyle karşılaştır</button>' : ''}
     <section><h3>Fiyat</h3>
       ${editor ? details('custom-'+item.id,'Trade filtreleri · modlar ve fiyat',editor) : ''}${renderPrice(item, s)}</section>
-    ${renderCraft(item)}
+    ${lab(item,s,esc)}
+    ${item.craftBlocked?'':details('basics-'+item.id,s.settings.language==='en'?'Basic crafting reference':'Temel craft bilgisi',renderCraft(item))}
     <section><h3>Companion yorumu</h3>
       ${details('chat-' + item.id, 'ChatGPT için kopyala · API anahtarı gerekmez',
         `<p class="note">Özeti kontrol et, kopyala ve ChatGPT’ye yapıştır. Bu düğme yalnızca panoya yazar.</p>
         <textarea id="chat-preview" aria-label="ChatGPT özeti" readonly rows="5">${esc(chatSummary(item, s.settings.league,s.settings.language))}</textarea>
         <button id="chat-copy">ChatGPT için kopyala</button>`)}
+      ${s.aiAvailable?`<div class="note">${s.settings.language==='en'?'Review shares item and scenario data. Claude also receives your profile and build.':'Yorum eşya ve senaryo verilerini paylaşır. Claude ayrıca profil ve build bilgilerini alır.'}</div><label><input type="checkbox" id="include-history"> ${s.settings.language==='en'?'Include goals, skills, budget, defence and recent decisions':'Hedef, skill, bütçe, savunma ve son kararları da ekle'}</label>`:''}
       ${renderReview(item, s)}</section>
     ${history}
     ${how}`;
@@ -802,12 +806,12 @@ function render(): void {
   const scroll = content.scrollTop;
   const html =
     tab === 'status'
-      ? renderStatus(snap)
+      ? dashboard(snap,esc)+renderStatus(snap)
       : tab === 'campaign' ? renderCampaign(snap)
       : tab === 'item'
         ? renderItem(snap)
         : tab === 'equipment'
-          ? renderEquipment(snap)
+          ? intake(snap)+renderEquipment(snap)
           : tab === 'defence'
           ? renderDefence(snap, esc)
           : tab === 'reads'
@@ -819,7 +823,11 @@ function render(): void {
   const quest = hint && tab !== 'campaign'
     ? '<section class="quest"><h3>Campaign · '+esc(snap.state.zoneName)+'</h3>'+esc(hint)+'<div class="note">Ödülün alınıp alınmadığı izlenmiyor.</div></section>' : '';
   const picker = ['item','defence','market'].includes(tab) ? leaguePicker(snap) : '';
-  const full = renderUpdateBanner(snap.update) + renderLevelUp(snap) + picker + quest + html;
+  const death=snap.state.lastDeath;
+  const alert=death && death.character===snap.profile?.character && tab!=='status' && death.at!==sessionStorage.getItem('seen-death')
+    ? '<button id="death-open">Death Detective · '+esc(death.zone)+'</button>':'';
+  if(tab==='status' && death)sessionStorage.setItem('seen-death',death.at);
+  const full = renderUpdateBanner(snap.update) + renderLevelUp(snap) + alert + picker + quest + html;
   if (full === lastContent) return;
   lastContent = full;
   content.innerHTML = full;
@@ -849,6 +857,8 @@ function checked(id: string): boolean {
 }
 
 function wire(): void {
+  if(snap)wireCoach(snap,setTab);
+  document.getElementById('death-open')?.addEventListener('click',()=>setTab('status'));
   const leagueChoice = document.querySelector<HTMLSelectElement>('#league-choice');
   if (leagueChoice && tab!=='settings') leagueChoice.onchange=async()=>{
     const league=leagueChoice.value;
@@ -878,7 +888,7 @@ function wire(): void {
   content.querySelectorAll<HTMLButtonElement>('[data-review]').forEach((b) =>
     b.addEventListener('click', () => {
       b.disabled = true;
-      void api.reviewItem(Number(b.dataset['review']));
+      void api.reviewItem(Number(b.dataset['review']),snap?aiContext(snap):undefined);
     }),
   );
   content.querySelectorAll<HTMLButtonElement>('[data-item]').forEach((b) =>
@@ -1064,9 +1074,11 @@ titlebar.addEventListener('mouseleave', () => {
 });
 
 api.onSnapshot((s) => {
+  recordDeath(s);
   snap = s;
   // Do not wipe a form the user is typing into.
   const typing = document.activeElement instanceof HTMLInputElement || document.activeElement instanceof HTMLTextAreaElement;
+  if (typing && document.activeElement?.closest('#craft-lab') && document.getElementById('craft-lab')?.dataset.item===String(s.item?.id) && document.getElementById('craft-lab')?.dataset.owner===(s.profile?.character??''))return;
   if (((document.activeElement?.closest('#trade-edit')?.getAttribute('data-item-id') === String(s.item?.id) && !content.querySelector('#trade-edit button:disabled')) || tab === 'settings' || tab === 'equipment' || (tab === 'defence' && document.getElementById('defence')?.dataset['char'] === s.profile?.character)) && typing && content.contains(document.activeElement)) return;
   scheduleRender();
 });

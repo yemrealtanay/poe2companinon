@@ -9,7 +9,7 @@ export class OpenAIReviewer implements ItemReviewer {
 
   async reviewItem(input: ReviewInput, options: ReviewOptions): Promise<ItemReview> {
     const { character, item, fit, price, vsEquipped, league } = input;
-    const payload = { league, item: { ...item, capturedAt: undefined },
+    const payload = { league, decisionContext:input.decisionContext, item: { ...item, capturedAt: undefined },
       character: { class: character.class, level: character.level }, fit, vsEquipped,
       price: price?.kind === 'error' ? undefined : price };
     const timeout = AbortSignal.timeout(90000);

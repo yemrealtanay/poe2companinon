@@ -2,6 +2,7 @@ import type { ClientLogEvent } from './events';
 
 /** A compact picture of "where the player is now", folded from log events. */
 export interface GameState {
+  lastDeath?: {at:string;zone:string;character:string};
   character?: string;
   characterClass?: string;
   level?: number;
@@ -40,6 +41,7 @@ export function reduceGameState(state: GameState, ev: ClientLogEvent): GameState
       break;
     case 'death':
       next.character ??= ev.character;
+      next.lastDeath = { at:ev.timestamp, zone:state.zoneName ?? state.areaId ?? '—', character:ev.character };
       next.deaths = state.deaths + 1;
       break;
     case 'afk':

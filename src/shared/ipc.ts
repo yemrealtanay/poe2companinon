@@ -28,6 +28,8 @@ export const IPC = {
   setAdviceStatus: 'profile:advice-status',
   removeAdvice: 'profile:advice-remove',
   resetProfile: 'profile:reset',
+  exportGear: 'player:export',
+  importFile: 'player:import',
   setCharacter: 'profile:set-character',
   moveEquipped: 'equipment:move',
   setCollapsed: 'overlay:set-collapsed',
@@ -97,6 +99,7 @@ export interface ReadsInfo {
 }
 
 export interface GameStateView {
+  lastDeath?: {at:string;zone:string;character:string};
   character?: string;
   characterClass?: string;
   level?: number;
@@ -248,6 +251,7 @@ export interface AdviceView {
 }
 
 export interface ProfileView {
+  imported?:{level?:number;skills:string[];heroClass:string;league:string};
   character: string;
   /** `log`: from Client.txt now; `last`: remembered from an earlier session. */
   characterSource: 'log' | 'last';
@@ -288,6 +292,8 @@ export interface TaskState<T> {
 }
 
 export interface ItemView {
+  craftBlocked?:boolean;
+  pool?: { unresolved:number; blocked:string[]; groups:{group:string;side:string;level:number;tiers:number;text:string}[] };
   tradeRows?: import('./tradeEditor').EditorRow[];
   id: number;
   capturedAt: string;
@@ -469,7 +475,7 @@ export interface CompanionApi {
   openExternal(url: string): Promise<void>;
   selectItem(id: number): Promise<void>;
   priceItem(id: number, custom?: import('./tradeEditor').CustomTrade): Promise<void>;
-  reviewItem(id: number): Promise<void>;
+  reviewItem(id: number, context?:string): Promise<void>;
   installClaudeExtension(): Promise<{ ok: boolean; message: string; path?: string }>;
   /** Fired when the item or equipment hotkey captured something: the overlay switches to that tab. */
   onShowItem(cb: (tab: 'item' | 'equipment') => void): () => void;
@@ -483,6 +489,8 @@ export interface CompanionApi {
   /** Delete the current character's profile file. */
   resetProfile(): Promise<void>;
   /** Name the character by hand when the log has not named it yet. */
+  exportGear():Promise<'ok'|'cancel'|'error'>;
+  importFile(text:string, apply:boolean):Promise<{ok:boolean;summary:string}>;
   setCharacter(name: string): Promise<void>;
   /** Move a worn item to another slot of its kind (swaps when taken). */
   moveEquipped(from: string, to: string): Promise<void>;

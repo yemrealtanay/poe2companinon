@@ -1,0 +1,28 @@
+# Craft reference
+
+Eligibility data derived from Path of Building Community PoE2, src/Data/ModItem.lua and src/Data/Bases at https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/tree/c4c9830a93a72a3eedd5213e9835c8cdf1e206b6/src/Data
+Item data (c) Grinding Gear Games. Rebuild using node scripts/mod-pool.mjs <path-to-src/Data>. The 0/1 flags describe eligibility only. Actual roll frequencies are unknown.
+
+Path of Building Community:
+
+*******************************************************************************
+
+Copyright (c) 2016 David Gowor
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

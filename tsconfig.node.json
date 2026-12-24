@@ -11,6 +11,7 @@
     "src/main/**/*",
     "src/preload/**/*",
     "src/core/**/*",
+    "src/core/craft/pool.json",
     "src/shared/**/*",
     "src/mcp/**/*",
     "tests/**/*"

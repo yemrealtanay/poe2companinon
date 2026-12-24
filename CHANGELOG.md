@@ -4,6 +4,16 @@ Sürüm numaraları [semver](https://semver.org/lang/tr/) kuralına uyar: `0.MIN
 
 ## [Yayınlanmadı]
 
+## [0.10.0] - 2026-12-24
+
+### Early Access · Companion
+- Equipment accepts local game .build targets and PoE2 character or Companion JSON. Preview before applying. Export gear without notes or keys. No Path of Building installation or account connection required.
+- Loot decisions combine gear comparisons, build targets and asking prices. Track decisions per character. Defence considers up to three swaps. Death Detective compares recorded resistances for the last 20 live deaths, without claiming a cause.
+- Craft Lab filters candidate groups by base and item level. Compare two independent routes using assumed rates or observed results. These are not official odds. Optional AI reviews can use the selected target, scenario and recent decisions.
+- Ekipman’dan .build hedef planı ve karakter JSON’u aktarabilir, ekipmanı dışa aktarabilirsin. PoB kurulumu gerekmez. Hesap bağlantısı henüz yok.
+- Eşya kararlarını takip et, Savunma’da üç parçaya kadar kıyasla, Durum’da son 20 ölümdeki direnç açıklarını incele. Ölüm nedeni bilinmiyor.
+- Craft Lab’de taban ve seviyeye göre mod seç, varsayım veya kendi denemelerinle iki rotayı karşılaştır. İsteğe bağlı AI yorumuna hedef ve karar geçmişi ekle.
+
 ## [0.9.10] - 2026-12-24
 
 ### Early Access

@@ -4,6 +4,19 @@
 
 Compare a drop with your build, check asking prices and see what a gear swap would do to your resistances.
 
+### Early Access 0.10.0
+
+- **Equipment → Import from file** accepts the game's local .build plan for the current session. A plan is a target. To track what you wear, save items or import a Companion gear export or a PoE2 character JSON with name, level, class and equipment. Check the slot names before applying. Unrecognized gear is skipped, other saved slots remain. No PoB installation, account password or cookies required. Direct account sync is unavailable.
+- **Item → Craft Lab** uses [base and tier eligibility](MOD-SOURCES.md). Pick a target on an advanced rare copy. Refresh Market for available Exalt and Omen prices. Enter total replacement and currency costs per independent attempt in divines. Supply your own chances or enter comparable trial counts for A. P90 is the 90th percentile of spending in 4,096 simulated runs that stop at the first success or the budget limit. The break-even rate compares unlimited expected cost to buying. These are scenarios, not official odds.
+- **Item → Track decision** stores a follow-up in the local profile. Select the extra context checkbox to share recent outcomes, goals, skills and defence totals with your chosen AI provider on review. Claude API reviews also use the profile and build by default. No automatic paid requests.
+- **Defence** compares up to three changes from copied candidates. **Status** shows open decisions and up to 20 live deaths per character and league. Resistance estimates depend on your entered totals, not combat telemetry. Refresh totals after changing gear.
+
+### Türkçe kullanım
+
+Ekipman → Dosyadan aktar ile oyunun .build hedefini veya karakter JSON’unu önizle. Tanınan yuvalar güncellenir. Ekipmanı dışa aktararak önceki halini saklayabilirsin. Hesaptan otomatik çekme henüz yok.
+
+Eşya → Craft Lab’de A ve B için aynı başlangıç durumuna dönüşü de içeren deneme maliyetlerini Divine olarak gir. P90, 4.096 simülasyonun yaklaşık %90’ında aşılmayan harcamadır. Resmî mod olasılıkları bilinmiyor. Durum’daki ölüm geçmişi için Savunma’ya dirençlerini gir ve ekipmanın değişince yenile.
+
 [Download for Windows](https://yemrealtanay.github.io/poe2companinon/en.html) · [Watch the 25-second demo](https://yemrealtanay.github.io/poe2companinon/en.html#demo) · [Give feedback](https://github.com/yemrealtanay/poe2companinon/issues/new/choose) · [Türkçe rehber](#türkçe)
 
 [![PoE2 Companion showing example item prices](site/img/preview.jpg)](https://yemrealtanay.github.io/poe2companinon/en.html#demo)

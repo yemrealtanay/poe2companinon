@@ -140,6 +140,15 @@ section.update .bar i { display: block; height: 100%; background: var(--accent);
 #chat-preview { width:100%; box-sizing:border-box; }
 #chat-copy { margin: 6px 0 12px; }
 #tabs { flex-wrap:wrap; }
+.advisor { border-left: 3px solid #b69254; background:linear-gradient(100deg,#28231e,#19171c); overflow-wrap:anywhere; }
+.advisor h3 { color:#efcc8f; }
+.advisor p { margin:6px 0; }
+.advisor select, .advisor input { max-width:100%; min-width:0; }
+.advisor select { width:100%; }
+.lab-grid { display:grid; grid-template-columns:1fr 1fr; gap:6px 12px; }
+.lab-grid label { display:grid; gap:3px; font-size:12px; }
+.advisor output { display:block; white-space:pre-line; color:#d4e6bc; margin-top:8px; }
+.review dd { white-space:pre-line; }
 .def-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); margin:8px 0; gap:4px; }
 .def-grid div { background:#17141b; text-align:center; padding:6px 0; color:var(--muted); font-size:11px; }
 .def-grid b { display:block; color:var(--text); font-size:15px; }

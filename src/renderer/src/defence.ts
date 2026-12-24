@@ -22,10 +22,10 @@ export function forgetDefence(character:string) {
   for (const key of prices.keys()) if (key.startsWith(start)) prices.delete(key);
 }
 
-function storageKey(s:AppSnapshot) {
+export function storageKey(s:AppSnapshot) {
   return prefix(s.profile!.character) + s.settings.league;
 }
-function read(s:AppSnapshot): Record<string,string> {
+export function read(s:AppSnapshot): Record<string,string> {
   try {
     const saved = JSON.parse(localStorage.getItem(storageKey(s)) ?? '{}');
     if (saved && typeof saved === 'object' && !Array.isArray(saved)) return saved;
@@ -46,7 +46,7 @@ export function renderDefence(s:AppSnapshot, esc:Escape) {
   const input = (name:string, value:string, hint:string) =>
     `<input type="text" autocomplete="off" aria-label="${esc(name)}" name="${esc(name)}" placeholder="${esc(hint)}" value="${esc(value)}">`;
   return `<div id="defence" data-char="${esc(s.profile.character)}">
-    <section><h3>${esc(s.profile.character)} · Savunma</h3>
+    <section><h3>${esc(s.profile.character)} · Savunma</h3><p class="note">${s.settings.language==='en'?'Upgrade Planner compares up to three swaps within budget. Enter your totals and prices below.':'Yükseltme planı bütçen içinde üç parçaya kadar değişimleri karşılaştırır. Toplamlarını ve fiyatları aşağıya gir.'}</p>
     <div class="note">${esc(s.settings.league)} · ${worn.length} kayıtlı parça · 1. silah seti, ana silah hariç</div>
     <div class="def-grid">${layers.map(k=>`<div>${labels[k]}<b>${worn.length ? fmt(total[k]) : '—'}</b></div>`).join('')}</div>
     <div class="note">Bunlar yalnızca ekipman katkıları. Pasifler, yüzdelik global çarpanlar, silah, charm ve geçici etkiler dahil değil. Evasion puanı kaçınma yüzdesi değildir.</div>
@@ -86,7 +86,7 @@ export function renderDefence(s:AppSnapshot, esc:Escape) {
     ${data.candidates.map(c=>`<label class="def-candidate"><span>${esc(c.name)} · ${esc(c.slots.map(k=>slots[k]).join(' / '))}<small>${esc(c.captured)} · #${c.id}${c.required?' · '+esc(c.required):''}</small></span>
       ${input('price-'+c.id,costs[c.id] ?? '',c.price===undefined ? 'div / ex' : '≈ '+fmt(c.price)+' div')}</label>`).join('')}
     <div id="def-result"></div>
-    <div class="note">≈ işareti yakın ilan medyanını gösterir. Aynı anda en fazla iki değişiklik hesaplanır. Özel modlar, eksik bilgiler ve build kayıpları tekli değişimlerde ayrıca gösterilir.</div>
+    <div class="note">≈ işareti yakın ilan medyanını gösterir. Aynı anda en fazla üç değişiklik hesaplanır. Özel modlar, eksik bilgiler ve build kayıpları tekli değişimlerde ayrıca gösterilir.</div>
     <div class="note">Önce toplam direnç açığını en çok azaltan, sonra seçilen savunmayı en çok artıran, eşitlikte daha ucuz plan öne çıkar. Tüm direnç puanları eşit ağırlıktadır. Sadece kayıtlı yuvalar karşılaştırılır. Gereksinimleri, DPS ve özel mekanikleri oyunda doğrula.</div>
     </section></div>`;
 }

@@ -10,6 +10,9 @@ import { NO_KEY_HINT, type ItemReview } from '../core/ai/advisor';
 import { OpenAIReviewer, OPENAI_MODEL } from '../core/ai/openai';
 import { ClaudeReviewer, ReviewError } from '../core/ai/claude';
 import { buildContext, characterContext, reviewInput } from '../core/ai/context';
+import { normalizeExchangeOverview as normalizeOmens } from '../core/market/poeninja';
+import { readImport } from '../core/profile/import';
+import { poolFor } from '../core/craft/pool';
 import { craftPlan } from '../core/craft';
 import { BridgeHttpError, BridgeServer, type BridgeHandlers } from '../core/bridge';
 import { buildAtLevel, levelUpChanges, listBuildFiles, loadBuildFile, type Build } from '../core/buildplanner';
@@ -113,6 +116,7 @@ interface ControllerEvents {
  * and market data. The Electron layer (index.ts) only wires windows and IPC.
  */
 export class AppController extends EventEmitter<ControllerEvents> {
+  private liveDeath:GameState['lastDeath'];
   private state: GameState = initialGameState();
   private activity: ActivityItem[] = [];
   private tailer: LogTailer | null = null;
@@ -287,10 +291,11 @@ export class AppController extends EventEmitter<ControllerEvents> {
     const tailer = this.tailer;
     const name = this.state.character ?? this.profile?.character;
     if (!tailer || !name || this.state.level !== undefined) return;
+    const imported=this.profile?.character===name?this.profile.imported:undefined;
     const record = await lastLevel(this.reads.clientLog.path, name).catch(() => undefined);
-    if (!record || tailer !== this.tailer || this.state.level !== undefined ||
+    if ((!record && !imported?.level) || tailer !== this.tailer || this.state.level !== undefined ||
         name !== (this.state.character ?? this.profile?.character)) return;
-    this.state = { ...this.state, character: name, level: record.level, characterClass: record.characterClass };
+    this.state = { ...this.state, character: name, level: Math.max(record?.level??0,imported?.level??0), characterClass: record?.characterClass ?? imported?.heroClass };
     this.emit('changed');
   }
 
@@ -298,6 +303,7 @@ export class AppController extends EventEmitter<ControllerEvents> {
     this.tailer?.stop();
     this.tailer = null;
     this.state = initialGameState();
+    this.liveDeath=undefined;
     this.activity = [];
     const info = this.reads.clientLog;
     Object.assign(info, { path, autoDetected, bytesOffset: 0, linesSeen: 0, eventsSeen: 0, message: undefined, lastLineAt: undefined });
@@ -338,6 +344,7 @@ export class AppController extends EventEmitter<ControllerEvents> {
     const prevLevel = this.state.level;
     const previousName = this.state.character;
     this.state = reduceGameState(this.state, ev);
+    if(!backfill && ev.type==='death' && this.state.character===ev.character)this.liveDeath=this.state.lastDeath;
     this.reads.clientLog.eventsSeen++;
     if (this.tailer) this.reads.clientLog.bytesOffset = this.tailer.offset;
     this.activity = [{ type: ev.type, timestamp: ev.timestamp, text: describeEvent(ev) }, ...this.activity].slice(0, MAX_ACTIVITY);
@@ -532,6 +539,10 @@ export class AppController extends EventEmitter<ControllerEvents> {
 
   /** Load the profile of `character`; the latest request wins. */
   private async switchProfile(character: string, source: 'log' | 'last'): Promise<void> {
+    if(this.profile?.character!==character){
+      for(const entry of this.items)entry.review={status:'idle'};
+      this.liveDeath=this.liveDeath?.character===character?this.liveDeath:undefined;
+    }
     this.wantedProfile = character;
     if (this.profile?.character === character) {
       this.profileSource = source === 'log' ? 'log' : this.profileSource;
@@ -549,6 +560,44 @@ export class AppController extends EventEmitter<ControllerEvents> {
   }
 
   /** The user names the character by hand (the log names it only on level-up and death). */
+  exportGear(){
+    const p=this.profile;
+    if(!p)return;
+    const active=this.state.character===p.character;
+    return {character:p.character,characterClass:(active?this.state.characterClass:undefined)??p.characterClass,
+      level:(active?this.state.level:undefined)??p.imported?.level,league:this.settings.get().league,
+      skills:p.imported?.skills,equipment:p.equipment};
+  }
+
+  async importFile(text:string, apply:boolean){
+    const data=readImport(text);
+    if(data.kind==='plan'){
+      const b=data.build;
+      if(apply){
+        this.wantedBuild=undefined;
+        this.build=b;
+        this.buildFile=b.name+'.build';
+        this.buildError=undefined;
+        this.reads.buildPlanner.activeBuildFile=this.buildFile;
+        this.emit('changed');
+      }
+      return {ok:true,summary:[b.name,b.skills.length+' skills',b.passives.length+' passives',b.inventorySlots.length+' slots'].join(' · ')};
+    }
+    if(apply){
+      await this.setCharacter(data.name);
+      if(this.profile?.character!==data.name || this.state.character!==data.name)throw Error();
+      if(data.meta.level)this.state.level=Math.max(data.meta.level,this.state.level??0);
+      if(data.meta.heroClass)this.state.characterClass=data.meta.heroClass;
+      await this.mutateProfile('user',p=>{
+        let next={...p};
+        for(const [slot,item] of Object.entries(data.equipment))next=equip(next,slot,item);
+        next.imported=data.meta;
+        return next;
+      });
+    }
+    return {ok:true,summary:[data.name,data.meta.heroClass,data.meta.league,data.meta.level?'Lv '+data.meta.level:'',...Object.keys(data.equipment),data.skipped?data.skipped+(this.settings.get().language==='en'?' skipped':' atlandı'):''].filter(Boolean).join(' · ')};
+  }
+
   async setCharacter(name: string): Promise<void> {
     const n = name.trim().slice(0, 64);
     if (!n) return;
@@ -605,6 +654,7 @@ export class AppController extends EventEmitter<ControllerEvents> {
   /** Delete the current character's profile file and start empty. */
   async resetProfile(): Promise<void> {
     if (!this.profile) return;
+    this.liveDeath=undefined;
     await this.profiles.remove(this.profile.character);
     this.profile = emptyProfile(this.profile.character);
     this.reads.profile.lastWriteAt = new Date().toLocaleTimeString();
@@ -681,6 +731,7 @@ export class AppController extends EventEmitter<ControllerEvents> {
     if (!p) return undefined;
     const v: ProfileView = {
       character: p.character,
+      imported:p.imported,
       characterSource: this.profileSource,
       goals: p.goals,
       advice: p.advice.map((a) => ({ ...a })),
@@ -865,10 +916,11 @@ export class AppController extends EventEmitter<ControllerEvents> {
   }
 
   /** In-overlay companion review with the user's API key. Runs only on the user's click. */
-  reviewItem(id: number): Promise<void> {
+  reviewItem(id: number, context?:string): Promise<void> {
     const entry = this.findItem(id);
     if (!entry) return Promise.resolve();
     if (entry.reviewing) return entry.reviewing;
+    const owner=this.profile?.character;
     const { ai: { model, effort }, league } = this.settings.get();
     const key = this.settings.getApiKey();
     if (!key) {
@@ -881,14 +933,14 @@ export class AppController extends EventEmitter<ControllerEvents> {
     entry.reviewing = (async () => {
       try {
         if (entry.price.status === 'idle' || entry.pricing) await this.priceItem(entry.id);
-        if (this.settings.get().league !== league || this.settings.get().ai.model !== model || this.settings.getApiKey() !== key) {
+        if (this.profile?.character!==owner || this.settings.get().league !== league || this.settings.get().ai.model !== model || this.settings.getApiKey() !== key) {
           entry.review = { status: 'idle' };
           return;
         }
         const reviewer = model === OPENAI_MODEL ? new OpenAIReviewer(key) : ClaudeReviewer.fromApiKey(key);
-        const review = await reviewer.reviewItem(this.reviewInputFor(entry), { model, effort, language: this.settings.get().language });
+        const review = await reviewer.reviewItem({...this.reviewInputFor(entry), decisionContext:context}, { model, effort, language: this.settings.get().language });
         await this.settings.addAiUsage({ usd: review.usage.usd, inputTokens: review.usage.inputTokens, outputTokens: review.usage.outputTokens });
-        if (this.settings.get().league !== league) return;
+        if (this.settings.get().league !== league || owner!==this.profile?.character) return;
         entry.review = { status: 'done', result: review, at: new Date().toLocaleTimeString() };
       } catch (err) {
         const usage = (err as { usage?: { usd: number; inputTokens: number; outputTokens: number } }).usage;
@@ -985,6 +1037,8 @@ export class AppController extends EventEmitter<ControllerEvents> {
           priceStatus: entry.price.status,
           craft: craftPlan(entry.parsed, evaluateFit(entry.parsed, this.build, this.state.level)),
           ...this.reviewInputFor(entry),
+          modPool: poolFor(entry.parsed,craftPlan(entry.parsed)),
+          recentOutcomes:this.profile?.advice.filter(a=>a.status!=='open').slice(-3),
         };
       },
       price: async ({ id, text }) => {
@@ -1015,7 +1069,10 @@ export class AppController extends EventEmitter<ControllerEvents> {
       fitView.matches = fit.best.matches;
       fitView.missing = fit.best.missing;
     }
+    const craft=craftPlan(p,fit);
     const view: ItemView = {
+      pool:poolFor(p,craft),
+      craftBlocked:/^(Mirrored|Sanctified)$/m.test(p.raw),
       tradeRows: editorRows(p),
       id: entry.id,
       capturedAt: entry.at.toLocaleTimeString(),
@@ -1038,7 +1095,7 @@ export class AppController extends EventEmitter<ControllerEvents> {
       }),
       price: structuredClone(entry.price) as ItemView['price'],
       review: { status: entry.review.status },
-      craft: craftPlan(p, fit),
+      craft,
     };
     if (p.base && p.base !== view.name) view.base = p.base;
     if (p.itemClass) view.itemClass = p.itemClass;
@@ -1096,8 +1153,10 @@ export class AppController extends EventEmitter<ControllerEvents> {
     }
     try {
       const prices = await ninja.currencyPrices(league);
+      const omens=await ninja.exchangeOverview(league,'Ritual').then(normalizeOmens).catch(()=>[]);
+      prices.push(...omens.filter(x=>/^Omen of (Sinistral|Dextral) Exaltation$/i.test(x.name)));
       if (league !== this.settings.get().league) return;
-      this.market.currencies = prices.filter((p, i) => i < 12 || /^(divine|exalted|chaos|annul|regal|alchemy|aug|transmute|vaal)$/.test(p.id)).map((p) => {
+      this.market.currencies = prices.filter((p, i) => i < 12 || /^Omen of (Sinistral|Dextral) Exaltation$/i.test(p.name) || /^(divine|exalted|chaos|annul|regal|alchemy|aug|transmute|vaal)$/.test(p.id)).map((p) => {
         const c: MarketView['currencies'][number] = { id: p.id, name: p.name, value: p.value, primary: p.primary };
         if (p.valueIn['divine'] !== undefined) c.divine = p.valueIn['divine'];
         if (p.valueIn['exalted'] !== undefined) c.exalted = p.valueIn['exalted'];
@@ -1107,6 +1166,7 @@ export class AppController extends EventEmitter<ControllerEvents> {
     } catch (err) {
       errors.push(`poe.ninja: ${(err as Error).message}`);
     }
+    if(league!==this.settings.get().league)return;
     this.market.league = league;
     this.market.error = errors.length ? errors.join(' · ') : undefined;
     this.emit('changed');
@@ -1153,6 +1213,8 @@ export class AppController extends EventEmitter<ControllerEvents> {
       state: {
         afk: this.state.afk,
         deaths: this.state.deaths,
+        lastDeath: this.liveDeath,
+        ...(this.profile?.imported?.level && this.state.level===undefined && (!this.state.character||this.state.character===this.profile.character) ? {character:this.profile.character,characterClass:this.profile.imported.heroClass,level:this.profile.imported.level}:{}),
         ...(this.state.character !== undefined && { character: this.state.character }),
         ...(this.state.characterClass !== undefined && { characterClass: this.state.characterClass }),
         ...(this.state.level !== undefined && { level: this.state.level }),

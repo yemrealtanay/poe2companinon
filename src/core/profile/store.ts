@@ -21,6 +21,8 @@ export class ProfileStore {
 
   /** File name for a character; names are letters and underscores in game, anything else is replaced. */
   static fileName(character: string): string {
+    if(/[^\x20-\x7e]/.test(character))return 'u.'+Buffer.from(character.slice(0,64)).toString('base64url')+'.json';
+    if(/^(index|con|prn|aux|nul|com[1-9]|lpt[1-9])$/i.test(character))return 'reserved.'+character+'.json';
     const safe = character.replace(/[^A-Za-z0-9_-]/g, '_').slice(0, 64) || '_';
     return `${safe}.json`;
   }
@@ -34,6 +36,13 @@ export class ProfileStore {
       const raw = JSON.parse(await fsp.readFile(this.pathFor(character), 'utf8')) as unknown;
       return normalizeProfile(raw, character);
     } catch {
+      if(/[^\x20-\x7e]/.test(character)){
+        const legacy=character.replace(/[^A-Za-z0-9_-]/g,'_').slice(0,64);
+        try{
+          const raw=JSON.parse(await fsp.readFile(join(this.dir,legacy+'.json'),'utf8'));
+          if(raw.character===character)return normalizeProfile(raw,character);
+        }catch{ /* no matching older profile */ }
+      }
       return emptyProfile(character);
     }
   }
@@ -46,6 +55,11 @@ export class ProfileStore {
   async remove(character: string): Promise<void> {
     await this.writes;
     await fsp.rm(this.pathFor(character), { force: true });
+    if(/[^\x20-\x7e]/.test(character)){
+      const old=join(this.dir,character.replace(/[^A-Za-z0-9_-]/g,'_').slice(0,64)+'.json');
+      const previous=await fsp.readFile(old,'utf8').catch(()=>undefined);
+      if(previous && JSON.parse(previous)?.character===character)await fsp.rm(old,{force:true});
+    }
   }
 
   async lastCharacter(): Promise<string | undefined> {

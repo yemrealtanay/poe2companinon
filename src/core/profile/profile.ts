@@ -44,6 +44,7 @@ export interface PlayerProfile {
   version: 1;
   character: string;
   characterClass?: string;
+  imported?: {level?:number;skills:string[];heroClass:string;league:string};
   /** Free-text goals, e.g. "Arbiter of Ash'i kes", "T15 map'lerde rahat koş". */
   goals: string[];
   focus?: Focus;
@@ -91,6 +92,11 @@ const str = (x: unknown): string | undefined => (typeof x === 'string' && x.trim
 export function normalizeProfile(raw: unknown, character: string): PlayerProfile {
   const p = emptyProfile(character);
   if (!isObj(raw)) return p;
+  if(isObj(raw.imported) && Array.isArray(raw.imported.skills)){
+    const m=raw.imported;
+    p.imported={heroClass:str(m.heroClass)??'',league:str(m.league)??'',skills:(m.skills as unknown[]).filter((s):s is string=>typeof s==='string').slice(0,40)};
+    if(typeof m.level==='number' && Number.isInteger(m.level) && m.level>=1 && m.level<=100)p.imported.level=m.level;
+  }
   if (str(raw['characterClass'])) p.characterClass = str(raw['characterClass'])!;
   if (Array.isArray(raw['goals'])) p.goals = raw['goals'].filter((g): g is string => !!str(g)).map((g) => clip(g, LIMITS.goalLength)).slice(0, LIMITS.goals);
   if (FOCUS_VALUES.includes(raw['focus'] as Focus)) p.focus = raw['focus'] as Focus;

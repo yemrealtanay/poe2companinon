@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import {
   app,
   BrowserWindow,
+  dialog,
   clipboard,
   globalShortcut,
   ipcMain,
@@ -372,9 +373,9 @@ function registerIpc(): void {
     const n = itemId(id);
     return n === undefined ? undefined : controller.priceItem(n, false, custom);
   });
-  ipcMain.handle(IPC.reviewItem, (_e, id: unknown) => {
+  ipcMain.handle(IPC.reviewItem, (_e, id: unknown, context:unknown) => {
     const n = itemId(id);
-    return n === undefined ? undefined : controller.reviewItem(n);
+    return n === undefined ? undefined : controller.reviewItem(n,typeof context==='string' && context.length<=6000 ? context : undefined);
   });
   ipcMain.handle(IPC.installClaudeExtension, () => installClaudeExtension());
   const str = (x: unknown, max = 200): string | undefined => (typeof x === 'string' ? x.slice(0, max) : undefined);
@@ -409,6 +410,20 @@ function registerIpc(): void {
   );
   ipcMain.handle(IPC.removeAdvice, (_e, id: unknown) => quiet(async () => itemId(id) !== undefined && controller.removeAdvice(itemId(id)!)));
   ipcMain.handle(IPC.resetProfile, () => quiet(() => controller.resetProfile()));
+  ipcMain.handle(IPC.exportGear,async ()=>{
+    const gear=controller.exportGear();
+    if(!gear)return 'error';
+    try{
+      const {canceled,filePath}=await dialog.showSaveDialog({defaultPath:'PoE2-gear.json',filters:[{name:'JSON',extensions:['json']}]});
+      if(canceled||!filePath)return 'cancel';
+      await fsp.writeFile(filePath,JSON.stringify(gear,null,2),'utf8');
+      return 'ok';
+    }catch{return 'error';}
+  });
+  ipcMain.handle(IPC.importFile,async (_e,text:unknown,apply:unknown)=>{
+    if(typeof text!=='string'||typeof apply!=='boolean')return {ok:false,summary:''};
+    try {return await controller.importFile(text,apply);}catch{return {ok:false,summary:''};}
+  });
   ipcMain.handle(IPC.setCharacter, (_e, name: unknown) => quiet(async () => str(name, 64) && controller.setCharacter(str(name, 64)!)));
   ipcMain.handle(IPC.openExternal, (_e, url: unknown) => {
     if (typeof url === 'string' && /^https:\/\/(www\.)?(pathofexile\.com|poe\.ninja|github\.com|claude\.ai|yemrealtanay\.github\.io)\//.test(url)) {

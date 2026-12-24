@@ -126,6 +126,14 @@ export function rankPlans(data: DefenceData, sheet: Sheet, prices: Record<number
     if (a.item.id === b.item.id || a.slot === b.slot || a.cost === undefined || b.cost === undefined) continue;
     const pair = evaluate([a,b],data.worn,sheet);
     if (pair.eligible) pairs.push(pair);
+    if (pair.over || sheet.budget===undefined) continue;
+    // A third swap can repair a deficit created by either of the first two.
+    for (const c of swaps.slice(swaps.indexOf(b)+1)) {
+      if (c.cost===undefined || c.item.id===a.item.id || c.item.id===b.item.id || c.slot===a.slot || c.slot===b.slot ||
+          pair.cost!+c.cost>sheet.budget+1e-9) continue;
+      const triple=evaluate([a,b,c],data.worn,sheet);
+      if(triple.eligible) pairs.push(triple);
+    }
   }
   const sort = (a: Plan,b: Plan) => Number(b.eligible)-Number(a.eligible) ||
     (a.risks.length - b.risks.length) || (b.closed-b.worse)-(a.closed-a.worse) ||
