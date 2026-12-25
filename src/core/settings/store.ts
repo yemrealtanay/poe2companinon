@@ -16,6 +16,8 @@ export interface Settings {
     /** Global hotkey (Electron accelerator) that shows/hides the overlay. */
     hotkey: string;
     /** Global hotkey that reads the clipboard once (after the user's own Ctrl+C in game) and opens the item panel. */
+    rewardKey:string;
+    rewardEnabled:boolean;
     itemHotkey: string;
     /** Global hotkey that reads the clipboard once and saves the item as worn (character panel, after the user's Ctrl+C). */
     equipHotkey: string;
@@ -88,7 +90,7 @@ export const DEFAULT_SETTINGS: Settings = {
   buildPlannerDir: '',
   league: FALLBACK_LEAGUE,
   autoLeague:true,
-  overlay: { hotkey: 'CommandOrControl+Shift+Space', itemHotkey: 'F8', equipHotkey: 'Alt+Shift+D', clickThroughHotkey: 'CommandOrControl+Shift+X', clickThrough: false, opacity: 0.92, collapsed: false, width: 420, height: 720, zoom: 1 },
+  overlay: { hotkey: 'CommandOrControl+Shift+Space', rewardKey:'F9',rewardEnabled:false,itemHotkey: 'F8', equipHotkey: 'Alt+Shift+D', clickThroughHotkey: 'CommandOrControl+Shift+X', clickThrough: false, opacity: 0.92, collapsed: false, width: 420, height: 720, zoom: 1 },
   networkContact: '',
   language: 'tr',
   autoPrice: true,
@@ -152,6 +154,8 @@ function merge(base: Settings, raw: unknown): Settings {
   const o = r.overlay as (Partial<Omit<Settings['overlay'], 'x' | 'y'>> & { x?: unknown; y?: unknown }) | undefined;
   if (o && typeof o === 'object') {
     if (typeof o.hotkey === 'string' && o.hotkey) s.overlay.hotkey = o.hotkey;
+    if(typeof o.rewardEnabled==='boolean') s.overlay.rewardEnabled=o.rewardEnabled;
+    if(typeof o.rewardKey==='string'&&o.rewardKey.trim())s.overlay.rewardKey=o.rewardKey.trim();
     if (typeof o.itemHotkey === 'string' && o.itemHotkey) s.overlay.itemHotkey = o.itemHotkey;
     if (typeof o.equipHotkey === 'string' && o.equipHotkey) s.overlay.equipHotkey = o.equipHotkey;
     if (typeof o.clickThroughHotkey === 'string' && o.clickThroughHotkey) s.overlay.clickThroughHotkey = o.clickThroughHotkey;

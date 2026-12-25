@@ -140,6 +140,21 @@ section.update .bar i { display: block; height: 100%; background: var(--accent);
 #chat-preview { width:100%; box-sizing:border-box; }
 #chat-copy { margin: 6px 0 12px; }
 #tabs { flex-wrap:wrap; }
+.reward-map {position:relative;cursor:crosshair;user-select:none;overflow:hidden;touch-action:none;}
+.reward-map img {width:100%;display:block}
+.reward-map span {position:absolute;transform:translate(-50%,-50%);font-size:10px;color:#201a0d;background:#ffd48c;border:1px solid #382b14;border-radius:3px;padding:0 2px;pointer-events:none}
+.reward-map i {position:absolute;border:1px solid #ffd48c;background:#ffc76525}
+.reward-card {padding:9px;border:1px solid #51443e;border-radius:5px;margin:8px 0;background:#17141b}
+.reward-card.winner {border-color:#d2a766;background:linear-gradient(120deg,#302519,#1c191b)}
+.reward-head,.reward-fields{display:flex;align-items:center;gap:8px}
+.reward-head img {width:42px;height:42px;background:#0c0a0a}
+.reward-head select,.reward-head strong {flex:1;min-width:0;overflow-wrap:anywhere}
+.reward-head button {margin-left:auto}
+.reward-value,.exchange {color:#f3ce8e;font-weight:600;padding:5px 0}
+.reward-fields label {display:flex;align-items:center;gap:4px;font-size:11px}
+.reward-fields input[type=number] {width:63px;min-width:0;color:#f2e5cd;background:#131115;border:1px solid #645441;border-radius:4px;padding:4px}
+.reward-fields {flex-wrap:wrap}
+#reward-search{min-width:0;flex:1}
 .advisor { border-left: 3px solid #b69254; background:linear-gradient(100deg,#28231e,#19171c); overflow-wrap:anywhere; }
 .advisor h3 { color:#efcc8f; }
 .advisor p { margin:6px 0; }

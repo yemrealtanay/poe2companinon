@@ -4,6 +4,16 @@
 
 Compare a drop with your build, check asking prices and see what a gear swap would do to your resistances.
 
+### Early Access 0.11.0 · Rewards / Ödüller
+
+Enable local scanning on the Rewards tab. Press F9 over a visible Path of Exile 2 window in Windowed Fullscreen. One set of window thumbnails is requested per press. Only the game image is analysed. No AI, image uploads, disk storage, game input or continuous monitoring. Clear removes the preview and list. Disable scanning or change the shortcut in Settings. A new scan replaces the current list.
+
+Draw a box on the preview to exclude inventory. Check quantities and tiers against the crops. Stack recognition estimates 1–50 and falls back to one. Enter the full Tribute cost per stack to compare Chaos per 1,000 Tribute. For equipment, copy in game with Ctrl+C, press F8, check the price and choose Add to rewards. Gear uses comparable asking prices or a listing median. Prices can be cached. Unpriced items are not ranked.
+
+Ödüller → Yerel taramayı aç. Pencereli tam ekranda imleci eşyalardan çekip F9’a bas. Görüntüde seçim yaparak envanteri dışarıda bırak. Tanınmayan ödülü İngilizce adıyla ekle. Adet ve kademeyi kontrol et. Yığın ücretini Tribute alanına girerek 1.000 Tribute başına Chaos kıyasla. Ekipman için Ctrl+C → F8 → Ödüllere ekle. Yeni tarama önceki listeyi değiştirir. Temizle ile önizlemeyi kaldırabilirsin.
+
+Icon matching uses 508 low-resolution colour signatures derived from public poe.ninja item images (item artwork © Grinding Gear Games, league snapshot 2026-12-24). Exchange quotes use the selected league and category only. Variants sharing artwork must be checked manually. Some rewards, particularly equipment or hidden mods, cannot be identified by icon.
+
 ### Early Access 0.10.0
 
 - **Equipment → Import from file** accepts the game's local .build plan for the current session. A plan is a target. To track what you wear, save items or import a Companion gear export or a PoE2 character JSON with name, level, class and equipment. Check the slot names before applying. Unrecognized gear is skipped, other saved slots remain. No PoB installation, account password or cookies required. Direct account sync is unavailable.
@@ -115,7 +125,7 @@ Her push'ta CI da exe üretir: Repo'da **Actions** → **CI** → yeşil (✓) �
 
 ### Gizlilik ve GGG kuralları
 - Oyun belleği okunmaz, oyuna tuş/makro gönderilmez. Her kısayol tek aksiyon yapar: göster/gizle ya da panoyu bir kez okumak. Ctrl+C'yi oyunda sen yaparsın; uygulama oyuna tuş göndermez.
-- Pano yalnızca eşya ya da ekipman kısayoluna bastığında, basış başına bir kez okunur. Ekran hiç okunmaz. "Ne okuyorum?" sekmesi okuma sayısını ve zamanını gösterir.
+- Pano yalnızca eşya ya da ekipman kısayoluna bastığında, basış başına bir kez okunur. Ödüller sekmesinden izin verirsen F9 başına tek sefer pencere önizlemeleri alınır. Yalnızca Path of Exile 2 penceresi yerel olarak taranır. "Ne okuyorum?" sekmesi okuma sayısını ve zamanını gösterir.
 - Claude Desktop köprüsü yalnızca `127.0.0.1`'de dinler ve `%APPDATA%\PoE2 Companion\bridge.json` içindeki rastgele anahtarla erişilir; tarayıcıdan gelen istekler reddedilir. Ayarlar'dan kapatılabilir.
 - Oyuncu profili (hedefler, giyili eşyalar, öneriler) yalnızca bu bilgisayarda durur. Claude Desktop köprü üzerinden yalnızca hedefleri ve önerileri yazabilir; her yazma "Okunanlar"da görünür.
 - Uygulama içi yorum için seçili Claude veya OpenAI API’sine yalnızca "Companion yorumu al"a bastığında, o eşyanın metni, build'in ilgili slotları, karakter seviyesi ve fiyat sonucu gönderilir.

@@ -1,3 +1,4 @@
+import {addGear,gearPrice,receive,rewards,wireRewards} from './rewards';
 import { dashboard, intake, loot, lab, wireCoach, aiContext, recordDeath } from './coach';
 import { fallbackLeagues } from '../../shared/leagues';
 import { setLanguage } from './language';
@@ -8,7 +9,7 @@ import { chatSummary, scenarioForm, wireCopy, wireScenario } from './tools';
 import { priceEvidence } from '../../shared/evidence';
 import type { AppSnapshot, FocusId, ItemPriceView, ItemView, SourceStatus, UpdateView } from '../../shared/ipc';
 
-type Tab = 'campaign' | 'defence' | 'status' | 'item' | 'equipment' | 'reads' | 'market' | 'settings';
+type Tab = 'rewards' | 'campaign' | 'defence' | 'status' | 'item' | 'equipment' | 'reads' | 'market' | 'settings';
 
 const api = window.companion;
 const content = document.getElementById('content')!;
@@ -475,6 +476,7 @@ function renderItem(s: AppSnapshot): string {
     ${s.defence?.candidates.some(c => c.id === item.id) ? '<button id="go-defence">Savunma ve bütçeyle karşılaştır</button>' : ''}
     <section><h3>Fiyat</h3>
       ${editor ? details('custom-'+item.id,'Trade filtreleri · modlar ve fiyat',editor) : ''}${renderPrice(item, s)}</section>
+    ${gearPrice(item)?'<button id="reward-gear">'+(s.settings.language==='en'?'Add to rewards':'Ödüllere ekle')+'</button>':''}
     ${lab(item,s,esc)}
     ${item.craftBlocked?'':details('basics-'+item.id,s.settings.language==='en'?'Basic crafting reference':'Temel craft bilgisi',renderCraft(item))}
     <section><h3>Companion yorumu</h3>
@@ -518,7 +520,7 @@ function renderReads(s: AppSnapshot): string {
         <dt>Son okuma</dt><dd>${esc(r.clipboard.lastReadAt ?? '—')}${
           r.clipboard.lastResult ? ` <span class="muted">(${{ item: 'eşya', 'not-item': 'eşya değil', empty: 'boş' }[r.clipboard.lastResult]})</span>` : ''
         }</dd>
-        <dt>Ekran</dt><dd>okunmaz</dd>
+        <dt>Ekran</dt><dd>${s.settings.overlay.rewardEnabled?esc(s.settings.overlay.rewardKey)+' · '+(s.settings.language==='en'?'one local scan per press':'tuş başına tek yerel tarama'):'okunmaz'}</dd>
       </dl>
       <div class="note">${esc(r.clipboard.note)}</div>
     </section>
@@ -556,7 +558,7 @@ function renderReads(s: AppSnapshot): string {
       }
     </section>
     <section><h3>Okunmayanlar</h3>
-      <div class="note">Oyun belleği, oyun süreci, ekran ve ağ trafiği okunmaz; oyuna tuş gönderilmez, makro yoktur. Bir kısayol = bir aksiyon.</div>
+      <div class="note">Oyun belleği, oyun süreci ve ağ trafiği okunmaz; oyuna tuş gönderilmez, makro yoktur. Bir kısayol = bir aksiyon.</div>
     </section>`;
 }
 
@@ -687,6 +689,9 @@ function renderSettings(s: AppSnapshot): string {
       <div class="note">${st.language==='en'?'Auto reads league_selected from the game configuration. Manual choices override it.':'Otomatik seçim oyunun ayar dosyasındaki league_selected değerini izler. Elle seçtiğin lig önceliklidir.'}</div>
       <label for="in-hotkey">Göster/gizle kısayolu ${s.hotkeyRegistered ? '' : '<span class="error">(kayıt edilemedi — başka bir uygulama kullanıyor olabilir)</span>'}</label>
       <input type="text" id="in-hotkey" value="${esc(st.overlay.hotkey)}" />
+      <label for="in-rewardkey">${st.language==='en'?'Reward scan shortcut':'Ödül tarama kısayolu'}</label>
+      <input type="text" id="in-rewardkey" value="${esc(st.overlay.rewardKey??'F9')}">
+      <label><input type="checkbox" id="in-rewardenabled" ${st.overlay.rewardEnabled?'checked':''}> ${st.language==='en'?'One local game-window scan per press. No image upload.':'Tuşa basınca tek seferlik yerel oyun penceresi taraması. Görüntü yüklenmez.'}</label>
       <label for="in-itemhotkey">Eşya kısayolu (oyunda Ctrl+C’den sonra) ${s.itemHotkeyRegistered ? '' : '<span class="error">(kayıt edilemedi)</span>'}</label>
       <input type="text" id="in-itemhotkey" value="${esc(st.overlay.itemHotkey)}" />
       <label for="in-equiphotkey">Ekipman kısayolu (karakter panelinde Ctrl+C’den sonra) ${s.equipHotkeyRegistered ? '' : '<span class="error">(kayıt edilemedi)</span>'}</label>
@@ -807,6 +812,7 @@ function render(): void {
   const html =
     tab === 'status'
       ? dashboard(snap,esc)+renderStatus(snap)
+      : tab === 'rewards' ? rewards(snap)
       : tab === 'campaign' ? renderCampaign(snap)
       : tab === 'item'
         ? renderItem(snap)
@@ -822,7 +828,7 @@ function render(): void {
   const hint = campaign(snap.state.zoneName);
   const quest = hint && tab !== 'campaign'
     ? '<section class="quest"><h3>Campaign · '+esc(snap.state.zoneName)+'</h3>'+esc(hint)+'<div class="note">Ödülün alınıp alınmadığı izlenmiyor.</div></section>' : '';
-  const picker = ['item','defence','market'].includes(tab) ? leaguePicker(snap) : '';
+  const picker = ['item','defence','market','rewards'].includes(tab) ? leaguePicker(snap) : '';
   const death=snap.state.lastDeath;
   const alert=death && death.character===snap.profile?.character && tab!=='status' && death.at!==sessionStorage.getItem('seen-death')
     ? '<button id="death-open">Death Detective · '+esc(death.zone)+'</button>':'';
@@ -857,6 +863,10 @@ function checked(id: string): boolean {
 }
 
 function wire(): void {
+  if(snap && tab==='rewards')wireRewards(snap,esc,render);
+  document.getElementById('reward-gear')?.addEventListener('click',()=>{
+    if(snap?.item){addGear(snap.item,snap);setTab('rewards');}
+  });
   if(snap)wireCoach(snap,setTab);
   document.getElementById('death-open')?.addEventListener('click',()=>setTab('status'));
   const leagueChoice = document.querySelector<HTMLSelectElement>('#league-choice');
@@ -1016,6 +1026,8 @@ function wire(): void {
       mcpBridge: checked('in-bridge'),
       overlay: {
         hotkey: val('in-hotkey'),
+        rewardEnabled:checked('in-rewardenabled'),
+        rewardKey:val('in-rewardkey'),
         itemHotkey: val('in-itemhotkey'),
         equipHotkey: val('in-equiphotkey'),
         clickThroughHotkey: val('in-cthotkey'),
@@ -1044,6 +1056,10 @@ function wire(): void {
 }
 
 document.querySelectorAll<HTMLButtonElement>('#tabs button').forEach((b) => b.addEventListener('click', () => setTab(b.dataset['tab'] as Tab)));
+api.onRewards?.(scan=>{
+  receive(scan);
+  setTab('rewards');
+});
 api.onShowItem((t) => setTab(t));
 document.getElementById('ea-feedback')!.addEventListener('click',()=>void api.openExternal('https://github.com/yemrealtanay/poe2companinon/issues/new/choose'));
 document.getElementById('btn-hide')!.addEventListener('click', () => void api.hideOverlay());

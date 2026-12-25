@@ -142,6 +142,7 @@ export class AppController extends EventEmitter<ControllerEvents> {
   private wantedProfile: string | undefined;
   private equipMessage: string | undefined;
   hotkeyRegistered = false;
+  rewardRegistered=false;
   itemHotkeyRegistered = false;
   equipHotkeyRegistered = false;
   clickThroughHotkeyRegistered = false;
@@ -164,7 +165,7 @@ export class AppController extends EventEmitter<ControllerEvents> {
       clipboard: {
         status: 'on-hotkey',
         hotkey: '',
-        note: 'Pano yalnızca sen eşya kısayoluna bastığında, basış başına bir kez okunur. Uygulama oyuna hiçbir tuş göndermez: Ctrl+C’yi sen yaparsın. Ekran hiç okunmaz.',
+        note: 'Pano yalnızca sen eşya kısayoluna bastığında, basış başına bir kez okunur. Uygulama oyuna hiçbir tuş göndermez: Ctrl+C’yi sen yaparsın.',
         reads: 0,
       },
       bridge: { status: 'off', requests: 0 },
@@ -1139,6 +1140,31 @@ export class AppController extends EventEmitter<ControllerEvents> {
     }
   }
 
+  async rewardPrices(categories:string[]):Promise<import('../shared/rewards').Quotes>{
+    await this.syncLeague();
+    const league=this.settings.get().league;
+    const ninja=new PoeNinjaClient(this.http);
+    const prices:Record<string,number>={divine:1};
+    const failed:string[]=[];
+    for(const cat of new Set(['Currency',...categories])){
+      if(league!==this.settings.get().league)throw Error('league');
+      try{
+        const data=await ninja.exchangeOverview(league,cat);
+        if(cat==='Currency'){
+          for(const key of ['chaos','exalted']){
+            const rate=data.core.rates[key];
+            if(data.core.primary==='divine' && rate && rate>0)prices[key]=1/rate;
+          }
+        }
+        for(const p of normalizeOmens(data)){
+          const value=p.valueIn.divine;
+          if(value && Number.isFinite(value)&&value>0)prices[p.id]=value;
+        }
+      }catch{failed.push(cat);}
+    }
+    return {league,prices,failed,at:new Date().toLocaleTimeString()};
+  }
+
   async refreshMarket(): Promise<void> {
     await this.syncLeague();
     const league = this.settings.get().league;
@@ -1190,6 +1216,7 @@ export class AppController extends EventEmitter<ControllerEvents> {
     const snap: AppSnapshot = {
       version: this.version,
       hotkeyRegistered: this.hotkeyRegistered,
+      rewardRegistered:this.rewardRegistered,
       itemHotkeyRegistered: this.itemHotkeyRegistered,
       equipHotkeyRegistered: this.equipHotkeyRegistered,
       clickThroughHotkeyRegistered: this.clickThroughHotkeyRegistered,

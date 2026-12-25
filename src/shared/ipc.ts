@@ -4,6 +4,9 @@
  */
 
 export const IPC = {
+  rewardScan:'rewards:scan',
+  rewardPrices:'rewards:prices',
+  rewardList:'rewards:list',
   getSnapshot: 'app:get-snapshot',
   snapshot: 'app:snapshot',
   updateSettings: 'settings:update',
@@ -137,6 +140,8 @@ export interface PublicSettingsView {
   league: string;
   overlay: {
     hotkey: string;
+    rewardKey: string;
+    rewardEnabled: boolean;
     itemHotkey: string;
     equipHotkey: string;
     clickThroughHotkey: string;
@@ -400,6 +405,7 @@ export interface LevelUpView {
 export interface AppSnapshot {
   version: string;
   hotkeyRegistered: boolean;
+  rewardRegistered:boolean;
   itemHotkeyRegistered: boolean;
   equipHotkeyRegistered: boolean;
   clickThroughHotkeyRegistered: boolean;
@@ -450,6 +456,9 @@ export interface DetectedPaths {
 
 /** API exposed by the preload script as `window.companion`. */
 export interface CompanionApi {
+  onRewards(cb:(scan:import('./rewards').RewardScan)=>void):()=>void;
+  rewardList():Promise<import('./rewards').Reward[]>;
+  rewardPrices(categories:string[]):Promise<import('./rewards').Quotes>;
   getSnapshot(): Promise<AppSnapshot>;
   onSnapshot(cb: (s: AppSnapshot) => void): () => void;
   updateSettings(patch: SettingsPatchView): Promise<AppSnapshot>;

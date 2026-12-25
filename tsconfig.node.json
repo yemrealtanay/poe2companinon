@@ -12,6 +12,8 @@
     "src/preload/**/*",
     "src/core/**/*",
     "src/core/craft/pool.json",
+    "src/core/market/signatures.json",
+    "src/core/market/numbers.json",
     "src/shared/**/*",
     "src/mcp/**/*",
     "tests/**/*"

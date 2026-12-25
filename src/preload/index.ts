@@ -2,6 +2,13 @@ import { contextBridge, ipcRenderer, type IpcRendererEvent } from 'electron';
 import { IPC, type AppSnapshot, type CompanionApi } from '../shared/ipc';
 
 const api: CompanionApi = {
+  rewardList:()=>ipcRenderer.invoke(IPC.rewardList),
+  rewardPrices:(categories)=>ipcRenderer.invoke(IPC.rewardPrices,categories),
+  onRewards:(cb)=>{
+    const listener=(_e:IpcRendererEvent,scan:import('../shared/rewards').RewardScan)=>cb(scan);
+    ipcRenderer.on(IPC.rewardScan,listener);
+    return ()=>ipcRenderer.removeListener(IPC.rewardScan,listener);
+  },
   getSnapshot: () => ipcRenderer.invoke(IPC.getSnapshot),
   onSnapshot: (cb) => {
     const listener = (_e: IpcRendererEvent, s: AppSnapshot) => cb(s);

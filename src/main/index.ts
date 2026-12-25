@@ -5,6 +5,7 @@ import {
   BrowserWindow,
   dialog,
   clipboard,
+  desktopCapturer,
   globalShortcut,
   ipcMain,
   Menu,
@@ -17,6 +18,8 @@ import {
 import { FOCUS_VALUES, type ProfilePatch } from '../core/profile';
 import { SecretStorageUnavailableError, SettingsStore, type SecretCodec } from '../core/settings/store';
 import { IPC, type SettingsPatchView, type UpdateView } from '../shared/ipc';
+import {locate,alternatives,label,catalogue} from '../core/market/recognition';
+import type {RewardScan} from '../shared/rewards';
 import { AppController } from './controller';
 import { Updater } from './updater';
 
@@ -26,7 +29,7 @@ import { Updater } from './updater';
  * - one global hotkey = one action: show/hide the overlay, or read the
  *   clipboard once (the user presses Ctrl+C in game themselves; we never send
  *   keys to the game);
- * - the screen is never read;
+ * - optional local reward recognition uses one window snapshot per manual press;
  * - everything read from disk is listed in the "Ne okuyorum?" panel.
  */
 
@@ -144,6 +147,48 @@ function applyOverlaySettings(win: BrowserWindow): void {
   win.setIgnoreMouseEvents(clickThrough, { forward: true });
 }
 
+let scanning=false;
+let previousScan=0;
+async function scanRewards(){
+  if(scanning||Date.now()-previousScan<1000)return;
+  previousScan=Date.now();
+  scanning=true;
+  const show=async(scan:RewardScan)=>{
+    if(!overlay)overlay=createOverlay();
+    const win=overlay;
+    if(controller.settings.get().overlay.collapsed){
+      await controller.updateSettings({overlay:{collapsed:false}});
+      applyOverlaySettings(win);
+    }
+    if(!win.isVisible())win.showInactive();
+    const send=()=>win.webContents.send(IPC.rewardScan,scan);
+    if(win.webContents.isLoading())win.webContents.once('did-finish-load',send);
+    else send();
+  };
+  try{
+    if(!controller.settings.get().overlay.rewardEnabled)return await show({hits:[],error:'consent'});
+    const windows=await desktopCapturer.getSources({types:['window'],thumbnailSize:{width:2560,height:1080},fetchWindowIcons:false});
+    const game=windows.find(w=>/^Path of Exile 2(?: \((?:Steam|DirectX 1[12]|Vulkan)\))?$/i.test(w.name.trim()));
+    if(!game)return await show({hits:[],error:'game'});
+    const frame=game.thumbnail;
+    if(frame.isEmpty())throw Error();
+    const {width,height}=frame.getSize();
+    const bitmap=frame.toBitmap({scaleFactor:1});
+    if(bitmap.length!==width*height*4)throw Error();
+    await show({hits:[],error:'loading'});
+    const found=await locate(bitmap,width,height);
+    const hits=found.map(hit=>{
+      const options=alternatives(hit);
+      const {count,tier,uncertain}=label(bitmap,width,hit);
+      const selected=options.find(o=>tier===2?/^Greater /.test(o.name):tier===3?/^Perfect /.test(o.name):! /^(Greater|Perfect) /.test(o.name))??options[0]!;
+      const icon=frame.crop({x:hit.x,y:hit.y,width:hit.size,height:hit.size}).toDataURL();
+      return {options,id:selected.id,count,uncertain:uncertain||options.length>1,icon,x:(hit.x+hit.size/2)/width,y:(hit.y+hit.size/2)/height,score:hit.score};
+    });
+    if(controller.settings.get().overlay.rewardEnabled)await show({hits,preview:frame.resize({width:640}).toDataURL()});
+  }catch{await show({hits:[],error:'capture'});}
+  finally{scanning=false;}
+}
+
 function toggleOverlay(): void {
   if (!overlay) {
     overlay = createOverlay();
@@ -178,6 +223,7 @@ function registerHotkeys(): void {
   controller.hotkeyRegistered = reg(o.hotkey, toggleOverlay);
   controller.itemHotkeyRegistered = reg(o.itemHotkey, () => void captureItem('item'));
   controller.equipHotkeyRegistered = reg(o.equipHotkey, () => void captureItem('equip'));
+  controller.rewardRegistered=reg(o.rewardKey,()=>void scanRewards());
   controller.clickThroughHotkeyRegistered = reg(o.clickThroughHotkey, () => void setClickThrough(!controller.settings.get().overlay.clickThrough));
 }
 
@@ -420,6 +466,12 @@ function registerIpc(): void {
       return 'ok';
     }catch{return 'error';}
   });
+  ipcMain.handle(IPC.rewardList,()=>catalogue);
+  const allowedCategories=new Set(catalogue.map(o=>o.cat));
+  ipcMain.handle(IPC.rewardPrices,(_e,cats:unknown)=>{
+    if(!Array.isArray(cats)||cats.length>20||!cats.every(c=>allowedCategories.has(c)))throw Error('category');
+    return controller.rewardPrices(cats);
+  });
   ipcMain.handle(IPC.importFile,async (_e,text:unknown,apply:unknown)=>{
     if(typeof text!=='string'||typeof apply!=='boolean')return {ok:false,summary:''};
     try {return await controller.importFile(text,apply);}catch{return {ok:false,summary:''};}
@@ -456,6 +508,8 @@ function sanitizePatch(p: SettingsPatchView): SettingsPatchView {
   if (p.overlay && typeof p.overlay === 'object') {
     const o: NonNullable<SettingsPatchView['overlay']> = {};
     if (typeof p.overlay.hotkey === 'string' && p.overlay.hotkey.trim()) o.hotkey = p.overlay.hotkey.trim();
+    if(typeof p.overlay.rewardEnabled==='boolean')o.rewardEnabled=p.overlay.rewardEnabled;
+    if(typeof p.overlay.rewardKey==='string'&&p.overlay.rewardKey.trim())o.rewardKey=p.overlay.rewardKey.trim();
     if (typeof p.overlay.itemHotkey === 'string' && p.overlay.itemHotkey.trim()) o.itemHotkey = p.overlay.itemHotkey.trim();
     if (typeof p.overlay.equipHotkey === 'string' && p.overlay.equipHotkey.trim()) o.equipHotkey = p.overlay.equipHotkey.trim();
     if (typeof p.overlay.clickThroughHotkey === 'string' && p.overlay.clickThroughHotkey.trim()) o.clickThroughHotkey = p.overlay.clickThroughHotkey.trim();

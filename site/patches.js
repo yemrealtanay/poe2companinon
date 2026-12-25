@@ -1,6 +1,7 @@
 /* global document */
 const english = document.documentElement.lang === 'en';
 const englishNotes = {
+  'v0.11.0':'Opt into F9 reward scans. Compare Chaos and Divine totals or Chaos per 1,000 Tribute. Verify quantities and tiers. No AI or image uploads.',
   'v0.10.0':'Import local plans and gear, compare two craft scenarios, review resistance gaps after deaths and track gear decisions. No PoB installation required.',
   'v0.9.10':'Browse 25 areas in Campaign, see Chaos equivalents and recover your last logged character level.',
   'v0.9.9':'Count is optional. All selected filters must match unless you enable Count and set a minimum.',

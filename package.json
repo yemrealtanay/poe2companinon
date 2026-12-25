@@ -1,7 +1,7 @@
 {
   "name": "poe2-companion",
   "productName": "PoE2 Companion",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "description": "PoE2 Companion — Early Access Windows overlay for gear comparisons, Trade searches and campaign rewards",
   "private": true,
   "license": "UNLICENSED",

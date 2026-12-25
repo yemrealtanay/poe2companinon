@@ -4,6 +4,12 @@ Sürüm numaraları [semver](https://semver.org/lang/tr/) kuralına uyar: `0.MIN
 
 ## [Yayınlanmadı]
 
+## [0.11.0] - 2026-12-24
+
+### Early Access · Rewards / Ödüller
+- Enable local scans under Rewards and press F9 on a reward window. Rank supported drops by estimated Chaos, Divine or Chaos per 1,000 Tribute. Check stack counts and tiers. Add priced gear with Ctrl+C and F8. No AI or screenshot uploads.
+- Ödüller’den yerel taramayı aç, ödül penceresinde F9’a bas. Adet ve kademeleri doğrula. Chaos, Divine ve 1.000 Tribute başına değeri karşılaştır. Ekipmanı Ctrl+C ve F8 ile ekle. AI anahtarı gerekmez, görüntü yüklenmez.
+
 ## [0.10.0] - 2026-12-24
 
 ### Early Access · Companion
