@@ -8,6 +8,7 @@ export const IPC = {
   rewardPrices:'rewards:prices',
   templeOcr:'temple:ocr',
   templeFrame:'temple:frame',
+  rewardFile:'rewards:file',
   rewardList:'rewards:list',
   getSnapshot: 'app:get-snapshot',
   snapshot: 'app:snapshot',
@@ -461,6 +462,7 @@ export interface CompanionApi {
   onRewards(cb:(scan:import('./rewards').RewardScan)=>void):()=>void;
   templeOcr(png:string):Promise<string>;
   templeFrame():Promise<string>;
+  rewardFile():Promise<void>;
   rewardList():Promise<import('./rewards').Reward[]>;
   rewardPrices(categories:string[]):Promise<import('./rewards').Quotes>;
   getSnapshot(): Promise<AppSnapshot>;

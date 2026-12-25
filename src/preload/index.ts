@@ -4,6 +4,7 @@ import { IPC, type AppSnapshot, type CompanionApi } from '../shared/ipc';
 const api: CompanionApi = {
   templeOcr:png=>ipcRenderer.invoke(IPC.templeOcr,png),
   templeFrame:()=>ipcRenderer.invoke(IPC.templeFrame),
+  rewardFile:()=>ipcRenderer.invoke(IPC.rewardFile),
   rewardList:()=>ipcRenderer.invoke(IPC.rewardList),
   rewardPrices:(categories)=>ipcRenderer.invoke(IPC.rewardPrices,categories),
   onRewards:(cb)=>{

@@ -4,6 +4,12 @@ Sürüm numaraları [semver](https://semver.org/lang/tr/) kuralına uyar: `0.MIN
 
 ## [Yayınlanmadı]
 
+## [0.13.1] - 2026-12-25
+
+### Early Access · Windowed capture / Pencereli mod
+- Ödüller ve Temple, önizleme boşsa Windows üzerinden yalnızca oyun penceresini tekrar okumayı dener. Sonuç ekran kartına ve görüntü moduna bağlıdır. Ödüller sekmesinden PNG veya JPEG de açabilirsin.
+- If capture fails or returns a blank image, Rewards and Temple try a Windows client-area capture. Results vary by renderer and display mode. You can also open a PNG or JPEG in Rewards.
+
 ## [0.13.0] - 2026-12-25
 
 ### Early Access · Temple History

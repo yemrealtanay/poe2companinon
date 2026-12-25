@@ -1,3 +1,4 @@
+import {gameFrame} from './gameFrame';
 import {templeOcr} from './templeOcr';
 import { existsSync, promises as fsp } from 'node:fs';
 import { join } from 'node:path';
@@ -6,7 +7,6 @@ import {
   BrowserWindow,
   dialog,
   clipboard,
-  desktopCapturer,
   globalShortcut,
   ipcMain,
   Menu,
@@ -150,11 +150,8 @@ function applyOverlaySettings(win: BrowserWindow): void {
 
 let scanning=false;
 let previousScan=0;
-async function gameFrame(){
-  const windows=await desktopCapturer.getSources({types:['window'],thumbnailSize:{width:2560,height:1080},fetchWindowIcons:false});
-  return windows.find(w=>/^Path of Exile 2(?: \((?:Steam|DirectX 1[12]|Vulkan)\))?$/i.test(w.name.trim()))?.thumbnail;
-}
-async function scanRewards(){
+
+async function scanRewards(file=false){
   if(scanning||Date.now()-previousScan<1000)return;
   previousScan=Date.now();
   scanning=true;
@@ -172,9 +169,20 @@ async function scanRewards(){
   };
   try{
     if(!controller.settings.get().overlay.rewardEnabled)return await show({hits:[],error:'consent'});
-    const frame=await gameFrame();
-    if(!frame)return await show({hits:[],error:'game'});
-    if(frame.isEmpty())throw Error();
+    let frame;
+    if(file){
+      if(!overlay)return;
+      const pick=await dialog.showOpenDialog(overlay,{properties:['openFile'],filters:[{name:'PNG / JPEG',extensions:['png','jpg','jpeg']}]});
+      const path=pick.filePaths[0];
+      if(!path||pick.canceled)return;
+      if((await fsp.stat(path)).size>32*1024*1024)throw Error();
+      frame=nativeImage.createFromBuffer(await fsp.readFile(path));
+      if(frame.isEmpty())throw Error();
+      const size=frame.getSize();
+      const ratio=Math.min(1,2560/size.width,1080/size.height);
+      if(ratio<1)frame=frame.resize({width:Math.max(1,Math.round(size.width*ratio)),height:Math.max(1,Math.round(size.height*ratio))});
+    }else frame=await gameFrame();
+    if(typeof frame==='string')return await show({hits:[],error:frame});
     const {width,height}=frame.getSize();
     const bitmap=frame.toBitmap({scaleFactor:1});
     if(bitmap.length!==width*height*4)throw Error();
@@ -188,7 +196,7 @@ async function scanRewards(){
       return {options,id:selected.id,count,uncertain:uncertain||options.length>1,icon,x:(hit.x+hit.size/2)/width,y:(hit.y+hit.size/2)/height,score:hit.score};
     });
     if(controller.settings.get().overlay.rewardEnabled)await show({hits,preview:frame.resize({width:640}).toDataURL()});
-  }catch{await show({hits:[],error:'capture'});}
+  }catch{await show({hits:[],error:file?'file':'capture'});}
   finally{scanning=false;}
 }
 
@@ -476,9 +484,10 @@ function registerIpc(): void {
     capturingTemple=true;
     try{
       const frame=await gameFrame();
-      return frame&&!frame.isEmpty()?frame.toDataURL():'';
+      return typeof frame==='string'?frame:frame.toDataURL();
     }finally{capturingTemple=false}
   });
+  ipcMain.handle(IPC.rewardFile,event=>{if(event.sender===overlay?.webContents)return scanRewards(true)});
   ipcMain.handle(IPC.rewardList,()=>catalogue);
   const allowedCategories=new Set(catalogue.map(o=>o.cat));
   ipcMain.handle(IPC.rewardPrices,(_e,cats:unknown)=>{

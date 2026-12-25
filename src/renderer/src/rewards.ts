@@ -46,14 +46,17 @@ export function wireRewards(s:AppSnapshot,esc:Escape,redraw:()=>void){
   const change=()=>{revision++;redraw();};
   const api=window.companion;
   const header='<h3>'+t('Ödül karşılaştır','Compare rewards')+' · '+esc(o.rewardKey)+'</h3>';
-  const intro=t('Kısayol başına bir kez pencere önizlemeleri alınır. Yalnızca Path of Exile 2 penceresi yerel olarak analiz edilir. Görüntü diske kaydedilmez, AI’a veya fiyat servisine gitmez. Fiyatlar için poe.ninja’ya lig ve kategori gönderilir.','One set of window thumbnails per press. Only the Path of Exile 2 window is analysed locally. Images are never saved to disk or sent to AI or pricing services. Only league and categories are used for poe.ninja quotes.');
-  const errors={game:t('Oyun penceresi bulunamadı. Pencereli tam ekranı dene.','Game window not found. Try Windowed Fullscreen.'),capture:t('Pencere okunamadı. Oyunu ön plana getir.','Capture unavailable. Bring the game to the foreground.'),loading:t('Simgeler taranıyor…','Matching icons…'),consent:''};
+  const intro=t('Kısayolla tarama başlar. Önizleme okunamazsa Windows oyun penceresini doğrudan okumayı dener. Yalnızca Path of Exile 2 penceresi yerel olarak analiz edilir. Görüntü diske kaydedilmez, AI’a veya fiyat servisine gitmez. Fiyatlar için poe.ninja’ya lig ve kategori gönderilir.','If the thumbnail is unavailable, Windows tries to capture the game window directly. Only the Path of Exile 2 window is analysed locally. Images are never saved to disk or sent to AI or pricing services. Only league and categories are used for poe.ninja quotes.');
+  const errors={file:t('32 MB altında PNG veya JPEG seç.','Choose a PNG or JPEG under 32 MB.'),game:t('PoE2 penceresi bulunamadı. Oyunun açık olduğunu kontrol et.','PoE2 window not found. Check that the game is running.'),minimized:t('PoE2 simge durumunda. Pencereyi geri yükleyip tekrar tara.','PoE2 is minimized. Restore it and scan again.'),capture:t('Oyun görüntüsü alınamadı. Oyunu öne getirip tekrar tara. Sorun sürerse Windowed Fullscreen modunu dene.','No usable game image. Bring PoE2 forward and retry. If needed, try Windowed Fullscreen.'),loading:t('Simgeler taranıyor…','Matching icons…'),consent:''};
   root.innerHTML=header+
     (!s.rewardRegistered?'<p class="error">'+t('Kısayol çakıştı. Ayarlar’dan değiştir.','Shortcut unavailable. Change it in Settings.')+'</p>':'')+
     (!o.rewardEnabled?'<p>'+intro+'</p><button class="primary" id="allow-rewards">'+t('Yerel taramayı aç','Enable local scans')+'</button>':
     '<p class="note">'+t('Ödül penceresini aç ve fareyi eşyalardan uzaklaştır. Ardından ','Open rewards and move the cursor off items. Press ')+esc(o.rewardKey)+'.</p>')+
+    (o.rewardEnabled&&scan.error!=='loading'?'<button id="reward-file">'+t('Görüntü aç','Open image')+'</button>':'')+
     (scan.error?'<p>'+errors[scan.error]+'</p>':'')+
     '<div id="reward-data"></div>';
+  const open=root.querySelector<HTMLButtonElement>('#reward-file');
+  if(open)open.onclick=async()=>{open.disabled=true;try{await api.rewardFile()}finally{open.disabled=false}};
   const allow=root.querySelector<HTMLButtonElement>('#allow-rewards');
   if(allow)allow.onclick=async()=>{allow.disabled=true;await api.updateSettings({overlay:{rewardEnabled:true}});change();};
   if(scan.error==='loading')return;

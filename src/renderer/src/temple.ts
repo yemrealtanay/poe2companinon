@@ -3,7 +3,7 @@ import {consoleCards,cells,center,connected,coord,links,neighbours,plan,readCard
 
 let map:ReturnType<typeof readMap>, frame:Frame, source:HTMLCanvasElement|undefined;
 let blocked=new Set<string>(), cards:string[]=[], selected=76, reviewed=false, busy=false, revision=0;
-let status='' as ''|'error'|'missing'|'none'|'found';
+let status='' as ''|'game'|'capture'|'minimized'|'error'|'missing'|'none'|'found';
 let focus=-1;
 const aliases:Record<string,string>={Synthflesh:'Prosthetic Research / Synthflesh Lab',Commander:"Commander’s Chamber",SacrificialChamber:'Altar of Sacrifice',Vault:'Sealed Vault'};
 const label=(name:string)=>aliases[name]??name.replace(/([a-z])([A-Z])/g,'$1 $2');
@@ -12,7 +12,7 @@ const edge=(i:number,j:number)=>Math.min(i,j)+'-'+Math.max(i,j);
 export function temple(en:boolean,league:string){
  const history=historyPanel(en,league,label);
  const t=(tr:string,eng:string)=>en?eng:tr;
- const msg={error:t('Oyun penceresi veya görüntü okunamadı.','Game window or image unavailable.'),missing:t('Harita bulunamadı. Temple Console açıkken tekrar tara veya tam ekran görüntüsünü aç.','Map not found. Scan with Temple Console open or load a full screenshot.'),none:t('Simge tanınmadı. Daha dar seç veya elle ekle.','No match. Select more tightly or add manually.'),found:t('Okunan kartları kontrol et.','Review the detected cards.'),'':''};
+ const msg={game:t('PoE2 penceresi bulunamadı. Oyunun açık olduğunu kontrol et.','PoE2 window not found. Check that the game is running.'),minimized:t('PoE2 simge durumunda. Pencereyi geri yükleyip tekrar tara.','PoE2 is minimized. Restore it and scan again.'),capture:t('Oyun görüntüsü alınamadı. Oyunu öne getirip tekrar tara. Sorun sürerse Windowed Fullscreen modunu dene.','No usable game image. Bring PoE2 forward and retry. If needed, try Windowed Fullscreen.'),error:t('Oyun penceresi veya görüntü okunamadı.','Game window or image unavailable.'),missing:t('Harita bulunamadı. Temple Console açıkken tekrar tara veya tam ekran görüntüsünü aç.','Map not found. Scan with Temple Console open or load a full screenshot.'),none:t('Simge tanınmadı. Daha dar seç veya elle ekle.','No match. Select more tightly or add manually.'),found:t('Okunan kartları kontrol et.','Review the detected cards.'),'':''};
  let html='<section id="tp" data-rev="'+revision+'"><h3>Temple Planner</h3><div class="note">'+t('Tek kare, yerel analiz. Son 30 kayıt lig bazında saklanır. Görüntü kaydedilmez.','Local analysis. Keeps 30 records per league, without images.')+'</div><button id="tpScan" '+(busy?'disabled':'')+'>'+ (busy?'…':t('PoE2 penceresini tara','Scan PoE2 window'))+'</button> <button id="tpFile">'+t('Görüntü aç','Open image')+'</button><input hidden type="file" accept="image/png,image/jpeg,image/webp" id="tpInput">';
  if(source)html+=' <button id="tpClear">'+t('Temizle','Clear')+' </button> <button id="tpHistory">'+t('Geçmiş','History')+'</button>';
  if(!map||!source)return html+'<p>'+msg[status]+'</p>'+history+'</section>';
@@ -46,7 +46,9 @@ export function wireTemple(render:()=>void){
   let url='';
   try{
    const img=new Image();
-   img.src=file?(url=URL.createObjectURL(file)):await window.companion.templeFrame();
+   const result=file?(url=URL.createObjectURL(file)):await window.companion.templeFrame();
+   if(result==='game'||result==='minimized'||result==='capture'){status=result;return}
+   img.src=result;
    if(!img.src||!img.getAttribute('src'))throw Error();
    await img.decode();
    const canvas=document.createElement('canvas');
