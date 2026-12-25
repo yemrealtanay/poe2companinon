@@ -21,3 +21,17 @@ it('does not invent cards or rooms on a blank capture',()=>{
  expect(readMap(f)).toBeUndefined();
  expect(readCards(f,50,50,60,60)).toEqual([]);
 });
+it('finds the smaller board below the console header with the card panel open',()=>{
+ const w=1600,h=900,data=new Uint8Array(w*h*4);
+ for(const i of [0,7,12,14,18,27,30,35,38,50,51,60,61,70]){
+  const x=800+43.2*(i%9-Math.floor(i/9)),y=137+37*(i%9+Math.floor(i/9));
+  for(let a=-35;a<=35;a++)for(let b=-31;b<=31;b++){
+   if(Math.abs(Math.abs(a)+Math.abs(b)/.857-33)<2)
+    data.set([130,108,64,255],4*(Math.round(y+b)*w+Math.round(x+a)));
+  }
+ }
+ const map=readMap({w,h,data});
+ expect(map?.D).toBeGreaterThan(42);
+ expect(map?.D).toBeLessThan(45);
+ expect(map?.X).toBeCloseTo(800,-1);
+});

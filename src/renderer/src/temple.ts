@@ -1,15 +1,16 @@
-import {cells,center,connected,coord,links,neighbours,plan,readCards,readMap,rooms,type Frame} from '../../shared/temple';
+import {consoleCards,cells,center,connected,coord,links,neighbours,plan,readCards,readMap,rooms,type Frame} from '../../shared/temple';
 
 let map:ReturnType<typeof readMap>, frame:Frame, source:HTMLCanvasElement|undefined;
 let blocked=new Set<string>(), cards:string[]=[], selected=76, reviewed=false, busy=false, revision=0;
 let status='' as ''|'error'|'missing'|'none'|'found';
 let focus=-1;
-const label=(name:string)=>name.replace(/([a-z])([A-Z])/g,'$1 $2');
+const aliases:Record<string,string>={Synthflesh:'Prosthetic Research / Synthflesh Lab',Commander:"Commander’s Chamber",SacrificialChamber:'Altar of Sacrifice',Vault:'Sealed Vault'};
+const label=(name:string)=>aliases[name]??name.replace(/([a-z])([A-Z])/g,'$1 $2');
 const options=(value:string)=>['Path',...rooms].map(n=>'<option value="'+n+'" '+(n===value?'selected':'')+'>'+label(n)+'</option>').join('');
 const edge=(i:number,j:number)=>Math.min(i,j)+'-'+Math.max(i,j);
 export function temple(en:boolean){
  const t=(tr:string,eng:string)=>en?eng:tr;
- const msg={error:t('Oyun penceresi veya görüntü okunamadı.','Game window or image unavailable.'),missing:t('Harita bulunamadı. Tam ekran görüntüsü kullan.','Map not found. Use a full screenshot.'),none:t('Simge tanınmadı. Daha dar seç veya elle ekle.','No match. Select more tightly or add manually.'),found:t('Okunan kartları kontrol et.','Review the detected cards.'),'':''};
+ const msg={error:t('Oyun penceresi veya görüntü okunamadı.','Game window or image unavailable.'),missing:t('Harita bulunamadı. Temple Console açıkken tekrar tara veya tam ekran görüntüsünü aç.','Map not found. Scan with Temple Console open or load a full screenshot.'),none:t('Simge tanınmadı. Daha dar seç veya elle ekle.','No match. Select more tightly or add manually.'),found:t('Okunan kartları kontrol et.','Review the detected cards.'),'':''};
  let html='<section id="tp" data-rev="'+revision+'"><h3>Temple Planner</h3><div class="note">'+t('Tek kare, yerel analiz. Görüntü gönderilmez.','One frame, local analysis. No upload.')+'</div><button id="tpScan" '+(busy?'disabled':'')+'>'+ (busy?'…':t('PoE2 penceresini tara','Scan PoE2 window'))+'</button> <button id="tpFile">'+t('Görüntü aç','Open image')+'</button><input hidden type="file" accept="image/png,image/jpeg,image/webp" id="tpInput">';
  if(source)html+=' <button id="tpClear">'+t('Temizle','Clear')+'</button>';
  if(!map||!source)return html+'<p>'+msg[status]+'</p></section>';
@@ -19,7 +20,7 @@ export function temple(en:boolean){
  html+='<h3>1 · '+t('Haritayı kontrol et','Check layout')+' · '+seen.size+' / '+Object.keys(board).length+'</h3><div class="note">'+t('Yeşil halkalar girişe bağlı. Düzeltmek için kareye dokun.','Green rings connect to the entrance. Tap a tile to edit.')+'</div><canvas id="tpMap" width="900" height="800"></canvas>';
  html+='<b>'+coord(selected)+'</b> <select id="tpEdit"><option value="">'+t('Boş','Empty')+'</option><option '+(board[selected]==='?'?'selected':'')+'>?</option>'+options(board[selected]??'')+'</select>';
  if(board[selected])for(const j of neighbours(selected).filter(i=>board[i]))html+=' <button data-link="'+j+'">'+(blocked.has(edge(j,selected))?'× ':'✓ ')+coord(j)+'</button>';
- html+='<h3>2 · '+t('Kartları oku · deneysel','Read cards · experimental')+'</h3><div class="note">'+t('Kart simgelerinin tek satırını veya sütununu sıkıca çerçevele. Her seçim listeye eklenir. Yol kartlarını elle ekle.','Drag tightly around a row or column of card icons. Each selection appends matches. Add paths manually.')+'</div><div class="tpShot"><canvas id="tpCards"></canvas></div><div>'+msg[status]+'</div>';
+ html+='<h3>2 · '+t('Kartları oku · deneysel','Read cards · experimental')+'</h3><div class="note">'+t('Otomatik okunan listeyi kontrol et. Eksik kartın simgesini çerçevele veya elle ekle.','Check the detected list. Drag around missing icons or add cards manually.')+'</div><div class="tpShot"><canvas id="tpCards"></canvas></div><div>'+msg[status]+'</div>';
  html+='<select id="tpPick">'+options('Garrison')+'</select> <button id="tpAdd">+ '+t('Kart','Card')+'</button><div>'+cards.map((c,i)=>'<button data-drop="'+i+'">'+label(c)+' ×</button>').join(' ')+'</div>';
  html+='<h3>3 · '+t('Sonraki hamle','Next move')+'</h3>';
  if(!seen.size)html+=t('Girişteki I5 yolunu kontrol et.','Check the I5 entrance path.');
@@ -52,7 +53,7 @@ export function wireTemple(render:()=>void){
    ctx.drawImage(img,0,0,canvas.width,900);
    frame={data:ctx.getImageData(0,0,canvas.width,900).data,w:canvas.width,h:900};
    map=readMap(frame);
-   if(map){source=canvas;blocked=links(frame,map)}else {reset();status='missing'}
+   if(map){source=canvas;blocked=links(frame,map);cards=consoleCards(frame,map);if(cards.length)status="found"}else {reset();status='missing'}
   }catch{status='error'}finally{if(url)URL.revokeObjectURL(url);busy=false;update()}
  }
  btn('Scan').onclick=()=>void scan();

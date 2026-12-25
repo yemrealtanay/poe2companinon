@@ -4,6 +4,12 @@ Sürüm numaraları [semver](https://semver.org/lang/tr/) kuralına uyar: `0.MIN
 
 ## [Yayınlanmadı]
 
+## [0.12.1] - 2026-12-25
+
+### Early Access · Temple Planner
+- Kart paneli açıkken küçük Temple haritasının bulunamaması düzeltildi. Soldaki kartlar artık otomatik taranır. Öneri almadan önce listeyi kontrol et.
+- Fixed map detection with the Temple card panel open. Visible cards on the left are scanned automatically. Check the list before requesting suggestions.
+
 ## [0.12.0] - 2026-12-25
 
 ### Early Access · Temple Planner

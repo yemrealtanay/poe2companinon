@@ -50,8 +50,8 @@ export function readMap(f:Frame){
  const board:Board={};
  let best=0,X=0,Y=0,D=0;
  // Locate the top diamond, then fit all room outlines to the isometric grid.
- for(let d=f.h*.055;d<=f.h*.064;d+=.25){
-  for(let y=Math.round(f.h*.075);y<f.h*.17;y+=2)for(let x=Math.round(f.w*.22);x<f.w*.78;x+=2){
+ for(let d=f.h*.038;d<=f.h*.064;d+=.25){
+  for(let y=Math.round(f.h*.075);y<f.h*.245;y+=2)for(let x=Math.round(f.w*.22);x<f.w*.78;x+=2){
    if(!gold(f,x,y-d*.65)||outline(f,x,y,d)<9)continue;
    let score=0;
    for(const i of cells){
@@ -72,7 +72,7 @@ export function readMap(f:Frame){
    if(m.score>hit.score)hit=m;
   }
 
-  board[i]=edges<=11?'Path':hit.score>.60?hit.name:'?';
+  board[i]=edges<=11&&hit.score<.68?'Path':hit.score>.60?hit.name:'?';
 
  }
  return {board,X,Y,D,best}
@@ -149,4 +149,36 @@ export function plan(board:Board,blocked:Set<string>,cards:string[]){
   options.push({card,at,via,pair:pair!==undefined,score})
  }
  return options.sort((a,b)=>b.score-a.score||a.at-b.at)
+}
+
+
+
+// The console has a separate vertical strip. Find the outer gold sockets
+// independently of the board, keeping identical cards in separate slots.
+export function consoleCards(f:Frame,map:NonNullable<ReturnType<typeof readMap>>){
+ const hits:{x:number;y:number;n:number}[]=[];
+ const unit=f.h/900;
+ const limit=Math.min(360*unit,map.X-map.D*9-45*unit);
+ for(let x=Math.round(50*unit);x<limit;x++)for(let y=Math.round(80*unit);y<f.h-45*unit;y++){
+  if(!gold(f,x+46*unit,y)&&!gold(f,x+47*unit,y))continue;
+  let n=0;
+  for(const a of [-1,1])for(const b of [-1,1])for(let j=1;j<10;j++){
+   const xx=x+a*46*unit*j/10,yy=y+b*40*unit*(1-j/10);
+   n+=gold(f,xx,yy)||gold(f,xx,yy+1)||gold(f,xx,yy-1)
+  }
+  if(n>=27)hits.push({x,y,n})
+ }
+ const cards:{y:number;name:string}[]=[];
+ for(const {x,y} of hits.sort((a,b)=>b.n-a.n)){
+  if(cards.some(p=>Math.abs(p.y-y)<65*unit))continue;
+  const [icon]=readCards(f,x-24*unit,y-24*unit,48*unit,48*unit);
+  if(icon){cards.push({y,name:icon});continue}
+  let arrow=0;
+  for(const sign of [-1,1])for(let j=2;j<=19;j++){
+   const xx=x+(18-j)*unit,yy=y+sign*j*.86*unit;
+   arrow+=gold(f,xx,yy)||gold(f,xx+1,yy)||gold(f,xx-1,yy)
+  }
+  if(arrow>=22)cards.push({y,name:'Path'})
+ }
+ return cards.sort((a,b)=>a.y-b.y).map(c=>c.name)
 }
