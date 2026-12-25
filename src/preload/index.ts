@@ -2,6 +2,7 @@ import { contextBridge, ipcRenderer, type IpcRendererEvent } from 'electron';
 import { IPC, type AppSnapshot, type CompanionApi } from '../shared/ipc';
 
 const api: CompanionApi = {
+  templeFrame:()=>ipcRenderer.invoke(IPC.templeFrame),
   rewardList:()=>ipcRenderer.invoke(IPC.rewardList),
   rewardPrices:(categories)=>ipcRenderer.invoke(IPC.rewardPrices,categories),
   onRewards:(cb)=>{

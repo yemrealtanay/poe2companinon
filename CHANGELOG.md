@@ -4,6 +4,12 @@ Sürüm numaraları [semver](https://semver.org/lang/tr/) kuralına uyar: `0.MIN
 
 ## [Yayınlanmadı]
 
+## [0.12.0] - 2026-12-25
+
+### Early Access · Temple Planner
+- Temple sekmesinde oyun penceresini tara veya ekran görüntüsü aç. Odaları ve bağlantıları kontrol et. Kart simgelerini çerçevele ya da elle ekle. Tek hamle için üçe kadar öneriyi haritada karşılaştır. Kart tanıma deneysel. Kademe ve yön koşullarını oyunda doğrula.
+- Scan the game window or open a screenshot in Temple. Review rooms and connections, select card icons or add them manually, then compare up to three alternatives for one move. Card recognition is experimental. Verify tiers and directions in game. Images stay on your device.
+
 ## [0.11.0] - 2026-12-24
 
 ### Early Access · Rewards / Ödüller

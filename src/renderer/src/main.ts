@@ -1,3 +1,4 @@
+import {temple,wireTemple} from './temple';
 import {addGear,gearPrice,receive,rewards,wireRewards} from './rewards';
 import { dashboard, intake, loot, lab, wireCoach, aiContext, recordDeath } from './coach';
 import { fallbackLeagues } from '../../shared/leagues';
@@ -9,7 +10,7 @@ import { chatSummary, scenarioForm, wireCopy, wireScenario } from './tools';
 import { priceEvidence } from '../../shared/evidence';
 import type { AppSnapshot, FocusId, ItemPriceView, ItemView, SourceStatus, UpdateView } from '../../shared/ipc';
 
-type Tab = 'rewards' | 'campaign' | 'defence' | 'status' | 'item' | 'equipment' | 'reads' | 'market' | 'settings';
+type Tab = 'temple' | 'rewards' | 'campaign' | 'defence' | 'status' | 'item' | 'equipment' | 'reads' | 'market' | 'settings';
 
 const api = window.companion;
 const content = document.getElementById('content')!;
@@ -812,6 +813,7 @@ function render(): void {
   const html =
     tab === 'status'
       ? dashboard(snap,esc)+renderStatus(snap)
+      : tab === 'temple' ? temple(snap.settings.language==='en')
       : tab === 'rewards' ? rewards(snap)
       : tab === 'campaign' ? renderCampaign(snap)
       : tab === 'item'
@@ -863,6 +865,7 @@ function checked(id: string): boolean {
 }
 
 function wire(): void {
+  if(snap && tab==='temple')wireTemple(render);
   if(snap && tab==='rewards')wireRewards(snap,esc,render);
   document.getElementById('reward-gear')?.addEventListener('click',()=>{
     if(snap?.item){addGear(snap.item,snap);setTab('rewards');}

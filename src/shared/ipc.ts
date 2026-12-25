@@ -6,6 +6,7 @@
 export const IPC = {
   rewardScan:'rewards:scan',
   rewardPrices:'rewards:prices',
+  templeFrame:'temple:frame',
   rewardList:'rewards:list',
   getSnapshot: 'app:get-snapshot',
   snapshot: 'app:snapshot',
@@ -457,6 +458,7 @@ export interface DetectedPaths {
 /** API exposed by the preload script as `window.companion`. */
 export interface CompanionApi {
   onRewards(cb:(scan:import('./rewards').RewardScan)=>void):()=>void;
+  templeFrame():Promise<string>;
   rewardList():Promise<import('./rewards').Reward[]>;
   rewardPrices(categories:string[]):Promise<import('./rewards').Quotes>;
   getSnapshot(): Promise<AppSnapshot>;

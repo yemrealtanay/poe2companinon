@@ -149,6 +149,10 @@ function applyOverlaySettings(win: BrowserWindow): void {
 
 let scanning=false;
 let previousScan=0;
+async function gameFrame(){
+  const windows=await desktopCapturer.getSources({types:['window'],thumbnailSize:{width:2560,height:1080},fetchWindowIcons:false});
+  return windows.find(w=>/^Path of Exile 2(?: \((?:Steam|DirectX 1[12]|Vulkan)\))?$/i.test(w.name.trim()))?.thumbnail;
+}
 async function scanRewards(){
   if(scanning||Date.now()-previousScan<1000)return;
   previousScan=Date.now();
@@ -167,10 +171,8 @@ async function scanRewards(){
   };
   try{
     if(!controller.settings.get().overlay.rewardEnabled)return await show({hits:[],error:'consent'});
-    const windows=await desktopCapturer.getSources({types:['window'],thumbnailSize:{width:2560,height:1080},fetchWindowIcons:false});
-    const game=windows.find(w=>/^Path of Exile 2(?: \((?:Steam|DirectX 1[12]|Vulkan)\))?$/i.test(w.name.trim()));
-    if(!game)return await show({hits:[],error:'game'});
-    const frame=game.thumbnail;
+    const frame=await gameFrame();
+    if(!frame)return await show({hits:[],error:'game'});
     if(frame.isEmpty())throw Error();
     const {width,height}=frame.getSize();
     const bitmap=frame.toBitmap({scaleFactor:1});
@@ -465,6 +467,15 @@ function registerIpc(): void {
       await fsp.writeFile(filePath,JSON.stringify(gear,null,2),'utf8');
       return 'ok';
     }catch{return 'error';}
+  });
+  let capturingTemple=false;
+  ipcMain.handle(IPC.templeFrame,async(event)=>{
+    if(capturingTemple||event.sender!==overlay?.webContents)return '';
+    capturingTemple=true;
+    try{
+      const frame=await gameFrame();
+      return frame&&!frame.isEmpty()?frame.toDataURL():'';
+    }finally{capturingTemple=false}
   });
   ipcMain.handle(IPC.rewardList,()=>catalogue);
   const allowedCategories=new Set(catalogue.map(o=>o.cat));

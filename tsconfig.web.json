@@ -5,5 +5,5 @@
     "lib": ["ES2023", "DOM", "DOM.Iterable"],
     "types": []
   },
-  "include": ["src/renderer/**/*", "src/shared/**/*", "src/preload/api.d.ts", "src/core/item/types.ts"]
+  "include": ["src/renderer/**/*", "src/shared/**/*", "src/shared/templePrints.json", "src/preload/api.d.ts", "src/core/item/types.ts"]
 }

@@ -193,3 +193,9 @@ section.quest {border-left:3px solid #ceab6c}
 #ea-feedback:hover {text-decoration:underline}
 
 .league-row {margin:4px 0 7px}.league-row label {margin:0}.league-row select {min-width:0;padding:4px 6px}
+#tp canvas { display:block; width:100%; cursor:crosshair; touch-action:none }
+#tp .tpShot { overflow:auto; margin:7px 0; border:1px solid var(--border) }
+#tp #tpCards { width: max(100%,680px) }
+#tp button,#tp select {margin:3px 0;max-width:100%}
+#tp .tpChoice {display:block;width:100%;white-space:normal;text-align:left;color:#ffdb99}
+#tp input[hidden] {display:none}
