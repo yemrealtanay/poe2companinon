@@ -1,3 +1,4 @@
+import {templeOcr} from './templeOcr';
 import { existsSync, promises as fsp } from 'node:fs';
 import { join } from 'node:path';
 import {
@@ -469,6 +470,7 @@ function registerIpc(): void {
     }catch{return 'error';}
   });
   let capturingTemple=false;
+  ipcMain.handle(IPC.templeOcr,(event,png:unknown)=>event.sender===overlay?.webContents?templeOcr(png):'');
   ipcMain.handle(IPC.templeFrame,async(event)=>{
     if(capturingTemple||event.sender!==overlay?.webContents)return '';
     capturingTemple=true;

@@ -4,6 +4,12 @@ Sürüm numaraları [semver](https://semver.org/lang/tr/) kuralına uyar: `0.MIN
 
 ## [Yayınlanmadı]
 
+## [0.13.0] - 2026-12-25
+
+### Early Access · Temple History
+- Temple geçmişinde lig başına son 30 farklı taramayı karşılaştır. Eklenen ve kaybolan odaları, bağlantıları, görünen II ve III kademelerini ve desteklenen bonusları incele. Bonuslar Windows metin tanıma ile yerelde okunur. Görüntü saklanmaz.
+- Compare up to 30 distinct scans per league. Track room and link changes, visible tier II and III markers, and supported modifiers. Bonus detection uses local Windows OCR. No screenshots are stored.
+
 ## [0.12.1] - 2026-12-25
 
 ### Early Access · Temple Planner

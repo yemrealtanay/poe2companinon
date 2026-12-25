@@ -1,6 +1,7 @@
 /* global document */
 const english = document.documentElement.lang === 'en';
 const englishNotes = {
+  'v0.13.0':'Temple History compares rooms, connections, visible tiers and selected bonuses across your last 30 scans per league.',
   'v0.12.1':'Fixed detection of smaller Temple maps and added automatic card detection in the left panel.',
   'v0.12.0':'Scan a Temple layout locally, review rooms and connections, and compare up to three placement suggestions. Card recognition is experimental.',
   'v0.11.0':'Opt into F9 reward scans. Compare Chaos and Divine totals or Chaos per 1,000 Tribute. Verify quantities and tiers. No AI or image uploads.',

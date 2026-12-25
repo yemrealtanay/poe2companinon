@@ -1,3 +1,4 @@
+import {historyPanel,wireHistory,record,correct,forgetActive} from './templeHistory';
 import {consoleCards,cells,center,connected,coord,links,neighbours,plan,readCards,readMap,rooms,type Frame} from '../../shared/temple';
 
 let map:ReturnType<typeof readMap>, frame:Frame, source:HTMLCanvasElement|undefined;
@@ -8,12 +9,13 @@ const aliases:Record<string,string>={Synthflesh:'Prosthetic Research / Synthfles
 const label=(name:string)=>aliases[name]??name.replace(/([a-z])([A-Z])/g,'$1 $2');
 const options=(value:string)=>['Path',...rooms].map(n=>'<option value="'+n+'" '+(n===value?'selected':'')+'>'+label(n)+'</option>').join('');
 const edge=(i:number,j:number)=>Math.min(i,j)+'-'+Math.max(i,j);
-export function temple(en:boolean){
+export function temple(en:boolean,league:string){
+ const history=historyPanel(en,league,label);
  const t=(tr:string,eng:string)=>en?eng:tr;
  const msg={error:t('Oyun penceresi veya görüntü okunamadı.','Game window or image unavailable.'),missing:t('Harita bulunamadı. Temple Console açıkken tekrar tara veya tam ekran görüntüsünü aç.','Map not found. Scan with Temple Console open or load a full screenshot.'),none:t('Simge tanınmadı. Daha dar seç veya elle ekle.','No match. Select more tightly or add manually.'),found:t('Okunan kartları kontrol et.','Review the detected cards.'),'':''};
- let html='<section id="tp" data-rev="'+revision+'"><h3>Temple Planner</h3><div class="note">'+t('Tek kare, yerel analiz. Görüntü gönderilmez.','One frame, local analysis. No upload.')+'</div><button id="tpScan" '+(busy?'disabled':'')+'>'+ (busy?'…':t('PoE2 penceresini tara','Scan PoE2 window'))+'</button> <button id="tpFile">'+t('Görüntü aç','Open image')+'</button><input hidden type="file" accept="image/png,image/jpeg,image/webp" id="tpInput">';
- if(source)html+=' <button id="tpClear">'+t('Temizle','Clear')+'</button>';
- if(!map||!source)return html+'<p>'+msg[status]+'</p></section>';
+ let html='<section id="tp" data-rev="'+revision+'"><h3>Temple Planner</h3><div class="note">'+t('Tek kare, yerel analiz. Son 30 kayıt lig bazında saklanır. Görüntü kaydedilmez.','Local analysis. Keeps 30 records per league, without images.')+'</div><button id="tpScan" '+(busy?'disabled':'')+'>'+ (busy?'…':t('PoE2 penceresini tara','Scan PoE2 window'))+'</button> <button id="tpFile">'+t('Görüntü aç','Open image')+'</button><input hidden type="file" accept="image/png,image/jpeg,image/webp" id="tpInput">';
+ if(source)html+=' <button id="tpClear">'+t('Temizle','Clear')+' </button> <button id="tpHistory">'+t('Geçmiş','History')+'</button>';
+ if(!map||!source)return html+'<p>'+msg[status]+'</p>'+history+'</section>';
  const board=map.board,seen=connected(board,blocked);
  const choices=reviewed?plan(board,blocked,cards):[];
  const top=choices.slice(0,3);
@@ -30,13 +32,14 @@ export function temple(en:boolean){
   html+=top.map((o,i)=>'<button class="tpChoice" data-focus="'+o.at+'">'+(i+1)+'. '+label(o.card)+' → '+coord(o.at)+' · '+(o.pair?t('Olası etkileşim','Potential synergy'):t('Yola komşu','Beside path'))+' · '+label(board[o.via]!)+' '+coord(o.via)+'</button>').join('')||t('Güvenilir aday bulunamadı.','No supported candidate.');
   html+='<div class="note">'+t('Bunlar tek hamle için alternatifler. Tier, özel koşullar ve yol yönünü oyun önizlemesinde kontrol et. Her hamleden sonra tekrar tara.','Alternatives for one move. Check tiers, conditions and path directions in the game preview. Rescan after each move.')+'</div>'
  }
- return html+'</section>'
+ return html+history+'</section>'
 }
 export function wireTemple(render:()=>void){
  const root=document.querySelector<HTMLElement>('#tp')!;
  const btn=(id:string)=>root.querySelector<HTMLButtonElement>('#tp'+id)!;
  const update=()=>{revision++;render()};
- const reset=()=>{source=undefined;frame={data:[],w:0,h:0};map=undefined;cards=[];blocked.clear();selected=76;status='';reviewed=false;focus=-1};
+ wireHistory(root,update);
+ const reset=()=>{forgetActive();source=undefined;frame={data:[],w:0,h:0};map=undefined;cards=[];blocked.clear();selected=76;status='';reviewed=false;focus=-1};
  async function scan(file?:File){
   if(busy)return;
   reset();busy=true;update();
@@ -53,7 +56,7 @@ export function wireTemple(render:()=>void){
    ctx.drawImage(img,0,0,canvas.width,900);
    frame={data:ctx.getImageData(0,0,canvas.width,900).data,w:canvas.width,h:900};
    map=readMap(frame);
-   if(map){source=canvas;blocked=links(frame,map);cards=consoleCards(frame,map);if(cards.length)status="found"}else {reset();status='missing'}
+   if(map){source=canvas;blocked=links(frame,map);cards=consoleCards(frame,map);record(img,frame,map,blocked,update);if(cards.length)status="found"}else {reset();status='missing'}
   }catch{status='error'}finally{if(url)URL.revokeObjectURL(url);busy=false;update()}
  }
  btn('Scan').onclick=()=>void scan();
@@ -61,6 +64,7 @@ export function wireTemple(render:()=>void){
  btn('File').onclick=()=>input.click();
  input.onchange=()=>{if(input.files?.[0])void scan(input.files[0])};
  if(!map||!source)return;
+ btn('History').onclick=()=>root.querySelector('.th')?.scrollIntoView({block:'start'});
  btn('Clear').onclick=()=>{reset();update()};
  const {X,Y,D,board}=map;
  const canvas=root.querySelector<HTMLCanvasElement>('#tpMap')!,ctx=canvas.getContext('2d')!;
@@ -91,10 +95,10 @@ export function wireTemple(render:()=>void){
   const val=select('Edit').value;
   if(val)board[selected]=val;else delete board[selected];
   for(const j of neighbours(selected))blocked.delete(edge(j,selected));
-  change()
+  correct(board,blocked,selected);change()
  };
  root.querySelectorAll<HTMLButtonElement>('[data-link]').forEach(b=>b.onclick=()=>{
-  const k=edge(selected,Number(b.dataset.link));if(blocked.has(k))blocked.delete(k);else blocked.add(k);change()
+  const k=edge(selected,Number(b.dataset.link));if(blocked.has(k))blocked.delete(k);else blocked.add(k);correct(board,blocked);change()
  });
  btn('Add').onclick=()=>{cards.push(select('Pick').value);change()};
  root.querySelectorAll<HTMLButtonElement>('[data-drop]').forEach(b=>b.onclick=()=>{cards.splice(Number(b.dataset.drop),1);change()});

@@ -813,7 +813,7 @@ function render(): void {
   const html =
     tab === 'status'
       ? dashboard(snap,esc)+renderStatus(snap)
-      : tab === 'temple' ? temple(snap.settings.language==='en')
+      : tab === 'temple' ? temple(snap.settings.language==='en',snap.settings.league)
       : tab === 'rewards' ? rewards(snap)
       : tab === 'campaign' ? renderCampaign(snap)
       : tab === 'item'
